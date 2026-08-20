@@ -406,9 +406,6 @@ export function Dashboard() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <Button variant="outline" size="sm" className="rounded-full border-slate-300 font-medium" onClick={openTemplateManager}>
-                  <ListChecks className="size-4 text-slate-600" /> Master To-Do
-                </Button>
                 <MonthSelector
                   periods={periods}
                   currentMonthYear={activeMonthYear}
@@ -459,76 +456,92 @@ export function Dashboard() {
                   </Card>
                 ) : (
                   <>
-                    {/* Minimalist Clean Cards Grid */}
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                      {/* Card 1: Total Pemasukan Kotor */}
-                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-slate-500">Total Pemasukan</p>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
-                            Kotor
-                          </span>
+                    {/* 2-Row Optimized Cards Grid for Desktop */}
+                    <div className="space-y-4">
+                      {/* Row 1: 3 Cards Utama (Kotor, Bersih, Sisa) */}
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                        {/* Card 1: Total Pemasukan Kotor */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Total Pemasukan</p>
+                            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                              Kotor
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+                              {formatIDR(totalGrossIncome)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Basis A (Semua Item)</p>
                         </div>
-                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
-                          {formatIDR(totalGrossIncome)}
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-400">Basis A (Semua Item)</p>
+
+                        {/* Card 2: Pemasukan Bersih */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Pemasukan Bersih</p>
+                            <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                              Net
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-emerald-600">
+                              {formatIDR(snapshot.totalNetIncome)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Basis B (Pasca Potongan)</p>
+                        </div>
+
+                        {/* Card 3: Sisa / Belum Teralokasi */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0 sm:col-span-2 lg:col-span-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Sisa Uang (Belum Teralokasi)</p>
+                            <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                              Free Cash
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-indigo-600">
+                              {formatIDR(unallocated)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Sisa Uang Bulanan</p>
+                        </div>
                       </div>
 
-                      {/* Card 2: Pemasukan Bersih */}
-                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-slate-500">Pemasukan Bersih</p>
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                            Net
-                          </span>
+                      {/* Row 2: 2 Cards Alokasi Pendukung (Tabungan & Pengeluaran) */}
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                        {/* Card 4: Total Tabungan */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Total Tabungan</p>
+                            <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-blue-700">
+                              Alokasi
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+                              {formatIDR(tabunganTotal)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Grup Tabungan Masa Depan</p>
                         </div>
-                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-emerald-600">
-                          {formatIDR(snapshot.totalNetIncome)}
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-400">Basis B (Pasca Potongan)</p>
-                      </div>
 
-                      {/* Card 3: Total Tabungan */}
-                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-slate-500">Total Tabungan</p>
-                          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                            Alokasi
-                          </span>
+                        {/* Card 5: Total Pengeluaran */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Total Pengeluaran</p>
+                            <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-700">
+                              Rutin
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+                              {formatIDR(pengeluaranTotal)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Grup Pos Pengeluaran Rutin</p>
                         </div>
-                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
-                          {formatIDR(tabunganTotal)}
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-400">Grup Tabungan Masa Depan</p>
-                      </div>
-
-                      {/* Card 4: Total Pengeluaran */}
-                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-slate-500">Total Pengeluaran</p>
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-                            Rutin
-                          </span>
-                        </div>
-                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
-                          {formatIDR(pengeluaranTotal)}
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-400">Grup Pos Pengeluaran</p>
-                      </div>
-
-                      {/* Card 5: Sisa / Belum Teralokasi */}
-                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-slate-500">Sisa Uang</p>
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
-                            Free Cash
-                          </span>
-                        </div>
-                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-indigo-600">
-                          {formatIDR(unallocated)}
-                        </p>
-                        <p className="mt-1 text-[11px] text-slate-400">Tidak Teralokasi</p>
                       </div>
                     </div>
 
