@@ -215,7 +215,6 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
             <TableRow>
               <TableHead className="w-8" />
               <TableHead>Potongan</TableHead>
-              <TableHead>Tipe</TableHead>
               <TableHead className="text-right">Nominal</TableHead>
               <TableHead className="w-20" />
             </TableRow>
@@ -228,20 +227,26 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
                   <TableCell>
                     <ArrowDownCircle className="size-4 text-red-500" />
                   </TableCell>
-                  <TableCell>{item.title}</TableCell>
                   <TableCell>
-                    {item.deductionType === "PERCENTAGE" ? (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="secondary">{item.percentageValue}%</Badge>
-                        <Badge variant="outline" className="text-[10px]">
-                          {targetItem ? targetItem.title : "Semua Pemasukan"}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{item.title}</span>
+                      {item.deductionType === "PERCENTAGE" ? (
+                        <div className="flex items-center gap-1">
+                          <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-violet-700 bg-violet-100">
+                            {item.percentageValue}%
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px] text-slate-500 border-slate-200">
+                            {targetItem ? targetItem.title : "Semua Pemasukan"}
+                          </Badge>
+                        </div>
+                      ) : (
+                        <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-slate-600 border-slate-300">
+                          $
                         </Badge>
-                      </div>
-                    ) : (
-                      <Badge variant="outline">Nominal</Badge>
-                    )}
+                      )}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right tabular-nums font-semibold">
                     {formatIDR(item.amount)}
                   </TableCell>
                   <TableCell className="w-20 text-right">
@@ -271,7 +276,7 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
             })}
             {deductionItems.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={4} className="text-center text-sm text-slate-400">
                   Belum ada item potongan
                 </TableCell>
               </TableRow>

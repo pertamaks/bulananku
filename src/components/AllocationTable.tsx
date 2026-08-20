@@ -133,15 +133,21 @@ export function AllocationTable({ allocations, onEdit, onDelete }: Props) {
   function renderRows(rows: PeriodSnapshot["allocations"]) {
     return rows.map((allocation) => (
       <TableRow key={allocation.id} className="group">
-        <TableCell>{allocation.title}</TableCell>
         <TableCell>
-          {allocation.allocationType === "PERCENTAGE" ? (
-            <Badge variant="secondary">{allocation.percentageValue}%</Badge>
-          ) : (
-            <Badge variant="outline">Nominal</Badge>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{allocation.title}</span>
+            {allocation.allocationType === "PERCENTAGE" ? (
+              <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-blue-700 bg-blue-100">
+                {allocation.percentageValue}%
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-slate-600 border-slate-300">
+                $
+              </Badge>
+            )}
+          </div>
         </TableCell>
-        <TableCell className="text-right tabular-nums">
+        <TableCell className="text-right tabular-nums font-semibold">
           {formatIDR(allocation.allocatedAmount)}
         </TableCell>
         <TableCell className="w-20 text-right">
@@ -207,7 +213,6 @@ export function AllocationTable({ allocations, onEdit, onDelete }: Props) {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Item</TableHead>
-                      <TableHead>Tipe</TableHead>
                       <TableHead className="text-right">Nominal</TableHead>
                       <TableHead className="w-20" />
                     </TableRow>
@@ -217,8 +222,8 @@ export function AllocationTable({ allocations, onEdit, onDelete }: Props) {
                     {rows.length === 0 && (
                       <TableRow>
                         <TableCell
-                          colSpan={4}
-                          className="text-center text-muted-foreground"
+                          colSpan={3}
+                          className="text-center text-sm text-slate-400"
                         >
                           Belum ada alokasi
                         </TableCell>
