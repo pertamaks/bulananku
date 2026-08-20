@@ -127,18 +127,28 @@
   html {
     @apply font-sans;
   }
-  /* Modern styling for native date and month picker indicators */
-  input[type="date"]::-webkit-calendar-picker-indicator,
-  input[type="month"]::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    filter: opacity(0.65);
-    transition: filter 0.2s ease, transform 0.2s ease;
-    padding: 2px;
-    border-radius: 6px;
+  /* Custom scrollbar styling & hide scrollbars globally for dialogs/popovers */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
   }
-  input[type="date"]::-webkit-calendar-picker-indicator:hover,
-  input[type="month"]::-webkit-calendar-picker-indicator:hover {
-    filter: opacity(1);
-    transform: scale(1.08);
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.85 0 0);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.7 0 0);
+  }
+  
+  /* Utility class to hide scrollbars completely */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }

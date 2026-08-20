@@ -385,15 +385,14 @@ export function Dashboard() {
   const activeMonthName = activeMonthYear ? formatMonthYear(activeMonthYear) : undefined;
 
   return (
-    <div className="min-h-screen bg-[hsl(250,50%,95%)] p-2 sm:p-4 lg:p-6 text-slate-800">
-      <div className="mx-auto flex min-h-[92vh] max-w-7xl overflow-hidden rounded-3xl border border-slate-200/60 bg-slate-50/95 shadow-2xl backdrop-blur-xl">
-        <AppSidebar
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          activeMonthYearName={activeMonthName}
-        />
+    <div className="flex h-screen w-full overflow-hidden bg-slate-100/70 text-slate-800">
+      <AppSidebar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        activeMonthYearName={activeMonthName}
+      />
 
-        <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-8 md:pt-8">
+      <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-8 md:pt-8">
           <div className="space-y-6">
             {/* Top Bar Header */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/60 pb-5">
@@ -606,7 +605,6 @@ export function Dashboard() {
             )}
           </div>
         </main>
-      </div>
 
       {newPeriodOpen && (
         <NewPeriodDialog

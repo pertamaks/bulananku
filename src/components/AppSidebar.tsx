@@ -60,11 +60,11 @@ export function AppSidebar({
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Sidebar Container - Slim Frameless Layout */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-slate-950 text-slate-300 transition-all duration-300 ease-in-out md:static ${
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        } ${isCollapsed ? "md:w-20" : "w-64"}`}
+        } ${isCollapsed ? "md:w-16" : "w-52"}`}
       >
         {/* Brand Header */}
         <div className="flex h-20 items-center justify-between px-5 border-b border-slate-800/80">

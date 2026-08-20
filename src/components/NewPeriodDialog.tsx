@@ -140,7 +140,7 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] sm:max-w-2xl overflow-y-auto rounded-3xl border-slate-200/80 bg-white/95 p-6 shadow-2xl backdrop-blur-xl">
+      <DialogContent className="max-h-[85vh] sm:max-w-2xl overflow-y-auto no-scrollbar rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xl">
         {/* noValidate: step mismatches on prefilled derived percentages must
             not silently block submission — we validate manually instead. */}
         <form onSubmit={handleSubmit} noValidate>
@@ -250,7 +250,7 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                     </Button>
                   </div>
                   {rows.map((item) => (
-                    <div key={item.id} className="flex flex-col gap-2 rounded-md border p-2">
+                    <div key={item.id} className="flex flex-col gap-2 rounded-2xl border border-slate-200/60 bg-slate-50/50 p-2.5">
                       <div className="flex items-center gap-2">
                         <Input
                           placeholder="Judul"
@@ -282,12 +282,16 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                               )
                             }
                           >
-                            <SelectTrigger className="w-32">
+                            <SelectTrigger className="w-16 rounded-xl border-slate-300 px-2 justify-between">
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
-                              <SelectItem value="FIXED">Nominal</SelectItem>
+                            <SelectContent className="rounded-2xl min-w-16">
+                              <SelectItem value="PERCENTAGE">
+                                <span className="font-bold text-violet-700">%</span>
+                              </SelectItem>
+                              <SelectItem value="FIXED">
+                                <span className="font-bold text-slate-700">$</span>
+                              </SelectItem>
                             </SelectContent>
                           </Select>
                         )}
@@ -295,7 +299,7 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                           type="number"
                           min={0}
                           step="any"
-                          className="w-32"
+                          className="w-32 rounded-xl"
                           value={item.value}
                           onChange={(event) =>
                             setIncomes((prev) =>
@@ -311,18 +315,19 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                           type="button"
                           variant="ghost"
                           size="icon"
+                          className="rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50"
                           onClick={() =>
                             setIncomes((prev) =>
                               prev.filter((row) => row.id !== item.id),
                             )
                           }
                         >
-                          <Trash2 className="size-4 text-muted-foreground" />
+                          <Trash2 className="size-4" />
                         </Button>
                       </div>
                       {section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" && (
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="text-muted-foreground">Sumber Pemasukan:</span>
+                          <span className="text-slate-500">Sumber Pemasukan:</span>
                           <Select
                             value={item.targetIncomeId ?? "ALL"}
                             onValueChange={(value) =>
@@ -335,10 +340,10 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                               )
                             }
                           >
-                            <SelectTrigger className="h-8 text-xs">
+                            <SelectTrigger className="h-8 text-xs rounded-xl border-slate-300">
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="rounded-2xl">
                               <SelectItem value="ALL">
                                 Semua Pemasukan (Total Basis A)
                               </SelectItem>
@@ -369,11 +374,12 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
               return (
                 <section key={section.group} className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label>{section.label}</Label>
+                    <Label className="text-xs font-semibold text-slate-700">{section.label}</Label>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
+                      className="rounded-xl text-xs text-slate-600 hover:text-slate-900"
                       onClick={() =>
                         // new rows rise to the top of their section
                         setAllocations((prev) => [
@@ -388,13 +394,14 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                         ])
                       }
                     >
-                      <Plus /> Tambah
+                      <Plus className="size-3.5" /> Tambah
                     </Button>
                   </div>
                   {rows.map((item) => (
                     <div key={item.id} className="flex items-center gap-2">
                       <Input
                         placeholder="Judul"
+                        className="rounded-xl border-slate-300"
                         value={item.title}
                         onChange={(event) =>
                           setAllocations((prev) =>
@@ -422,19 +429,23 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                           )
                         }
                       >
-                        <SelectTrigger className="w-32">
+                        <SelectTrigger className="w-16 rounded-xl border-slate-300 px-2 justify-between">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
-                          <SelectItem value="FIXED">Nominal</SelectItem>
+                        <SelectContent className="rounded-2xl min-w-16">
+                          <SelectItem value="PERCENTAGE">
+                            <span className="font-bold text-blue-700">%</span>
+                          </SelectItem>
+                          <SelectItem value="FIXED">
+                            <span className="font-bold text-slate-700">$</span>
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                       <Input
                         type="number"
                         min={0}
                         step="any"
-                        className="w-32"
+                        className="w-32 rounded-xl"
                         value={item.value}
                         onChange={(event) =>
                           setAllocations((prev) =>
@@ -450,13 +461,14 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                         type="button"
                         variant="ghost"
                         size="icon"
+                        className="rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50"
                         onClick={() =>
                           setAllocations((prev) =>
                             prev.filter((row) => row.id !== item.id),
                           )
                         }
                       >
-                        <Trash2 className="size-4 text-muted-foreground" />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
                   ))}
