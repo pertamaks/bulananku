@@ -24,6 +24,7 @@ export type IncomeSetting = {
   amount: number;
   deductionType: AllocationType;
   percentageValue: number | null;
+  targetIncomeId?: string | null;
 };
 
 export type AllocationSetting = {
@@ -54,12 +55,27 @@ export function computeMonthlySnapshot(
       .reduce((sum, i) => sum + i.amount, 0),
   );
 
-  // Potongan: PERCENTAGE -> % × Basis A; FIXED -> nominal.
-  const finalIncomes = incomes.map((i) =>
-    i.type === "DEDUCTION" && i.deductionType === "PERCENTAGE"
-      ? { ...i, amount: round2((basisA * (i.percentageValue ?? 0)) / 100) }
-      : { ...i, amount: round2(i.amount) },
-  );
+  const incomeItemsMap = new Map<string, number>();
+  incomes.forEach((i) => {
+    if (i.type === "INCOME" && i.id) {
+      incomeItemsMap.set(i.id, i.amount);
+    }
+  });
+
+  // Potongan: PERCENTAGE -> % × (Specific Income || Basis A); FIXED -> nominal.
+  const finalIncomes = incomes.map((i) => {
+    if (i.type === "DEDUCTION" && i.deductionType === "PERCENTAGE") {
+      let baseAmount = basisA;
+      if (i.targetIncomeId && incomeItemsMap.has(i.targetIncomeId)) {
+        baseAmount = incomeItemsMap.get(i.targetIncomeId)!;
+      }
+      return {
+        ...i,
+        amount: round2((baseAmount * (i.percentageValue ?? 0)) / 100),
+      };
+    }
+    return { ...i, amount: round2(i.amount) };
+  });
   const basisB = round2(
     basisA -
       finalIncomes

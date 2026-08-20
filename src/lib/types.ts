@@ -24,7 +24,14 @@ export type PeriodSummary = Pick<
 /** POST /api/periods payload — todos omitted = seed from active templates */
 export type NewPeriodPayload = {
   monthYear: string;
-  incomes: { title: string; amount: number; type: IncomeType }[];
+  incomes: {
+    title: string;
+    amount: number;
+    type: IncomeType;
+    deductionType?: AllocationType;
+    percentageValue?: number | null;
+    targetIncomeId?: string | null;
+  }[];
   allocationSettings: {
     title: string;
     group: GroupType;
@@ -44,6 +51,7 @@ export type DraftIncome = {
   deductionType: AllocationType;
   // nominal for INCOME/FIXED rows; percentage for PERCENTAGE deductions
   value: string;
+  targetIncomeId?: string | null;
 };
 export type DraftAllocation = {
   id: string;

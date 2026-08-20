@@ -13,6 +13,7 @@ type IncomeInput = {
   type: IncomeType;
   deductionType?: AllocationType;
   percentageValue?: number | null;
+  targetIncomeId?: string | null;
 };
 type AllocationSettingInput = {
   title: string;
@@ -83,6 +84,10 @@ export async function POST(request: Request) {
         item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
           ? (item.percentageValue ?? 0)
           : null,
+      targetIncomeId:
+        item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
+          ? item.targetIncomeId
+          : null,
     })),
     allocationSettings.map((setting) => ({
       title: setting.title,
@@ -109,6 +114,7 @@ export async function POST(request: Request) {
           type: item.type,
           deductionType: item.deductionType,
           percentageValue: item.percentageValue,
+          targetIncomeId: item.targetIncomeId,
         })),
       });
     }

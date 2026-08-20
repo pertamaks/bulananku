@@ -49,6 +49,7 @@ type Props = {
       type: IncomeType;
       deductionType?: AllocationType;
       percentageValue?: number;
+      targetIncomeId?: string | null;
     },
   ) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
@@ -59,6 +60,7 @@ type EditForm = {
   type: IncomeType;
   deductionType: AllocationType;
   value: string;
+  targetIncomeId: string;
 };
 
 export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Props) {
@@ -68,6 +70,7 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
     type: "INCOME",
     deductionType: "FIXED",
     value: "0",
+    targetIncomeId: "ALL",
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -85,6 +88,7 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
           ? (item.percentageValue ?? 0)
           : item.amount,
       ),
+      targetIncomeId: item.targetIncomeId ?? "ALL",
     });
   }
 
@@ -104,6 +108,12 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
         deductionType: form.deductionType,
         percentageValue:
           form.deductionType === "PERCENTAGE" ? Number(form.value) || 0 : undefined,
+        targetIncomeId:
+          form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
+            ? form.targetIncomeId === "ALL"
+              ? null
+              : form.targetIncomeId
+            : null,
       });
       setEditing(null);
     } catch (err) {
@@ -211,46 +221,54 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
             </TableRow>
           </TableHeader>
           <TableBody>
-            {deductionItems.map((item) => (
-              <TableRow key={item.id} className="group">
-                <TableCell>
-                  <ArrowDownCircle className="size-4 text-red-500" />
-                </TableCell>
-                <TableCell>{item.title}</TableCell>
-                <TableCell>
-                  {item.deductionType === "PERCENTAGE" ? (
-                    <Badge variant="secondary">{item.percentageValue}%</Badge>
-                  ) : (
-                    <Badge variant="outline">Nominal</Badge>
-                  )}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatIDR(item.amount)}
-                </TableCell>
-                <TableCell className="w-20 text-right">
-                  <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      aria-label="Edit"
-                      onClick={() => openEdit(item)}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      aria-label="Hapus"
-                      onClick={() => handleDelete(item)}
-                    >
-                      <Trash2 className="size-3.5 text-red-500" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
+            {deductionItems.map((item) => {
+              const targetItem = incomeItems.find((inc) => inc.id === item.targetIncomeId);
+              return (
+                <TableRow key={item.id} className="group">
+                  <TableCell>
+                    <ArrowDownCircle className="size-4 text-red-500" />
+                  </TableCell>
+                  <TableCell>{item.title}</TableCell>
+                  <TableCell>
+                    {item.deductionType === "PERCENTAGE" ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="secondary">{item.percentageValue}%</Badge>
+                        <Badge variant="outline" className="text-[10px]">
+                          {targetItem ? targetItem.title : "Semua Pemasukan"}
+                        </Badge>
+                      </div>
+                    ) : (
+                      <Badge variant="outline">Nominal</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatIDR(item.amount)}
+                  </TableCell>
+                  <TableCell className="w-20 text-right">
+                    <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        aria-label="Edit"
+                        onClick={() => openEdit(item)}
+                      >
+                        <Pencil className="size-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        aria-label="Hapus"
+                        onClick={() => handleDelete(item)}
+                      >
+                        <Trash2 className="size-3.5 text-red-500" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
             {deductionItems.length === 0 && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground">
@@ -316,25 +334,50 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
                 </div>
               </div>
               {form.type === "DEDUCTION" && (
-                <div className="space-y-2">
-                  <Label htmlFor="income-edit-deduction-type">Cara Potong</Label>
-                  <Select
-                    value={form.deductionType}
-                    onValueChange={(value) =>
-                      setForm({ ...form, deductionType: value as AllocationType })
-                    }
-                  >
-                    <SelectTrigger id="income-edit-deduction-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="PERCENTAGE">
-                        Persen dari total pemasukan (Basis A)
-                      </SelectItem>
-                      <SelectItem value="FIXED">Nominal tetap</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="income-edit-deduction-type">Cara Potong</Label>
+                    <Select
+                      value={form.deductionType}
+                      onValueChange={(value) =>
+                        setForm({ ...form, deductionType: value as AllocationType })
+                      }
+                    >
+                      <SelectTrigger id="income-edit-deduction-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
+                        <SelectItem value="FIXED">Nominal tetap</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {form.deductionType === "PERCENTAGE" && (
+                    <div className="space-y-2">
+                      <Label htmlFor="income-edit-target">Sumber Pemasukan Target</Label>
+                      <Select
+                        value={form.targetIncomeId}
+                        onValueChange={(value) =>
+                          setForm({ ...form, targetIncomeId: value })
+                        }
+                      >
+                        <SelectTrigger id="income-edit-target">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ALL">
+                            Semua Pemasukan (Total Basis A)
+                          </SelectItem>
+                          {incomeItems.map((inc) => (
+                            <SelectItem key={inc.id} value={inc.id}>
+                              {inc.title} ({formatIDR(inc.amount)})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </>
               )}
             </div>
             <DialogFooter>

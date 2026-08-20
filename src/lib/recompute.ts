@@ -22,6 +22,7 @@ export async function recomputePeriod(periodId: string) {
       amount: i.amount,
       deductionType: i.deductionType,
       percentageValue: i.percentageValue,
+      targetIncomeId: i.targetIncomeId,
     })),
     period.allocations.map((a) => ({
       id: a.id,

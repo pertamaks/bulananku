@@ -64,6 +64,7 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
           ? (item.percentageValue ?? 0)
           : item.amount,
       ),
+      targetIncomeId: item.targetIncomeId ?? "ALL",
     })) ?? [],
   );
   const [allocations, setAllocations] = useState<DraftAllocation[]>(() =>
@@ -104,6 +105,12 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
               item.deductionType === "PERCENTAGE"
                 ? Number(item.value) || 0
                 : null,
+            targetIncomeId:
+              item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
+                ? item.targetIncomeId === "ALL"
+                  ? null
+                  : item.targetIncomeId
+                : null,
           })),
         allocationSettings: allocations
           .filter((item) => item.title.trim())
@@ -128,6 +135,8 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
       setSubmitting(false);
     }
   }
+
+  const draftIncomeItems = incomes.filter((item) => item.type === "INCOME");
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
@@ -181,6 +190,7 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                             type: section.type,
                             deductionType: "FIXED",
                             value: "0",
+                            targetIncomeId: "ALL",
                           },
                           ...prev,
                         ])
@@ -190,74 +200,107 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                     </Button>
                   </div>
                   {rows.map((item) => (
-                    <div key={item.id} className="flex items-center gap-2">
-                      <Input
-                        placeholder="Judul"
-                        value={item.title}
-                        onChange={(event) =>
-                          setIncomes((prev) =>
-                            prev.map((row) =>
-                              row.id === item.id
-                                ? { ...row, title: event.target.value }
-                                : row,
-                            ),
-                          )
-                        }
-                      />
-                      {section.type === "DEDUCTION" && (
-                        <Select
-                          value={item.deductionType}
-                          onValueChange={(value) =>
+                    <div key={item.id} className="flex flex-col gap-2 rounded-md border p-2">
+                      <div className="flex items-center gap-2">
+                        <Input
+                          placeholder="Judul"
+                          value={item.title}
+                          onChange={(event) =>
                             setIncomes((prev) =>
                               prev.map((row) =>
                                 row.id === item.id
-                                  ? {
-                                      ...row,
-                                      deductionType:
-                                        value as DraftIncome["deductionType"],
-                                    }
+                                  ? { ...row, title: event.target.value }
                                   : row,
                               ),
                             )
                           }
+                        />
+                        {section.type === "DEDUCTION" && (
+                          <Select
+                            value={item.deductionType}
+                            onValueChange={(value) =>
+                              setIncomes((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? {
+                                        ...row,
+                                        deductionType:
+                                          value as DraftIncome["deductionType"],
+                                      }
+                                    : row,
+                                ),
+                              )
+                            }
+                          >
+                            <SelectTrigger className="w-32">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
+                              <SelectItem value="FIXED">Nominal</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                        <Input
+                          type="number"
+                          min={0}
+                          step="any"
+                          className="w-32"
+                          value={item.value}
+                          onChange={(event) =>
+                            setIncomes((prev) =>
+                              prev.map((row) =>
+                                row.id === item.id
+                                  ? { ...row, value: event.target.value }
+                                  : row,
+                              ),
+                            )
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() =>
+                            setIncomes((prev) =>
+                              prev.filter((row) => row.id !== item.id),
+                            )
+                          }
                         >
-                          <SelectTrigger className="w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
-                            <SelectItem value="FIXED">Nominal</SelectItem>
-                          </SelectContent>
-                        </Select>
+                          <Trash2 className="size-4 text-muted-foreground" />
+                        </Button>
+                      </div>
+                      {section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" && (
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="text-muted-foreground">Sumber Pemasukan:</span>
+                          <Select
+                            value={item.targetIncomeId ?? "ALL"}
+                            onValueChange={(value) =>
+                              setIncomes((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? { ...row, targetIncomeId: value }
+                                    : row,
+                                ),
+                              )
+                            }
+                          >
+                            <SelectTrigger className="h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="ALL">
+                                Semua Pemasukan (Total Basis A)
+                              </SelectItem>
+                              {draftIncomeItems.map((inc) => (
+                                <SelectItem key={inc.id} value={inc.id}>
+                                  {inc.title || "Pemasukan Tanpa Judul"}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       )}
-                      <Input
-                        type="number"
-                        min={0}
-                        step="any"
-                        className="w-40"
-                        value={item.value}
-                        onChange={(event) =>
-                          setIncomes((prev) =>
-                            prev.map((row) =>
-                              row.id === item.id
-                                ? { ...row, value: event.target.value }
-                                : row,
-                            ),
-                          )
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() =>
-                          setIncomes((prev) =>
-                            prev.filter((row) => row.id !== item.id),
-                          )
-                        }
-                      >
-                        <Trash2 className="size-4 text-muted-foreground" />
-                      </Button>
                     </div>
                   ))}
                 </section>

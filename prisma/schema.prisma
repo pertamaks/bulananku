@@ -34,6 +34,7 @@ model IncomeItem {
   // PERCENTAGE -> percentageValue × Basis A; FIXED -> amount.
   deductionType   AllocationType @default(FIXED)
   percentageValue Float? // e.g., 10 for 10% of Basis A
+  targetIncomeId  String? // Nullable link to specific IncomeItem id (or title/reference) if deduction belongs to a specific income item
 }
 
 enum GroupType {

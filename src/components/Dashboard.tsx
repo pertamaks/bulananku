@@ -230,6 +230,7 @@ export function Dashboard() {
       type: "INCOME" | "DEDUCTION";
       deductionType?: "PERCENTAGE" | "FIXED";
       percentageValue?: number;
+      targetIncomeId?: string | null;
     },
   ) {
     await mutate(`/api/incomes/${id}`, "PATCH", payload);
@@ -345,6 +346,14 @@ export function Dashboard() {
     selectMonth(payload.monthYear);
   }
 
+  const totalGrossIncome =
+    snapshot?.incomes
+      .filter((i) => i.type === "INCOME")
+      .reduce((sum, i) => sum + i.amount, 0) ?? 0;
+  const totalDeductions =
+    snapshot?.incomes
+      .filter((i) => i.type === "DEDUCTION")
+      .reduce((sum, i) => sum + i.amount, 0) ?? 0;
   const tabunganTotal =
     snapshot?.allocations
       .filter((a) => a.group === "TABUNGAN")
@@ -356,6 +365,12 @@ export function Dashboard() {
   // Sisa = Basis C − Σ pengeluaran = Pemasukan Bersih − Σ semua alokasi
   const unallocated =
     (snapshot?.totalNetIncome ?? 0) - tabunganTotal - pengeluaranTotal;
+
+  // Indikator kesetaraan: Total Pemasukan Kotor == Potongan + Tabungan + Pengeluaran + Sisa (Unallocated)
+  const totalAllocatedAndDeducted =
+    totalDeductions + tabunganTotal + pengeluaranTotal + unallocated;
+  const isBalanced =
+    Math.abs(totalGrossIncome - totalAllocatedAndDeducted) < 0.01;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
@@ -405,7 +420,17 @@ export function Dashboard() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <Card>
+              <CardContent className="space-y-1 py-5">
+                <p className="text-sm text-muted-foreground">
+                  Total Pemasukan (Kotor)
+                </p>
+                <p className="text-2xl font-bold tabular-nums text-emerald-600">
+                  {formatIDR(totalGrossIncome)}
+                </p>
+              </CardContent>
+            </Card>
             <Card>
               <CardContent className="space-y-1 py-5">
                 <p className="text-sm text-muted-foreground">
@@ -443,7 +468,7 @@ export function Dashboard() {
             <Card>
               <CardContent className="space-y-1 py-5">
                 <p className="text-sm text-muted-foreground">
-                  Uang Bulanan (Tidak Teralokasi)
+                  Sisa (Belum Teralokasi)
                 </p>
                 <p
                   className={`text-2xl font-bold tabular-nums ${
@@ -454,6 +479,26 @@ export function Dashboard() {
                 </p>
               </CardContent>
             </Card>
+          </div>
+
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-sm ${
+              isBalanced
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
+                : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300"
+            }`}
+          >
+            <div className="flex items-center gap-2 font-medium">
+              <span>{isBalanced ? "✓ Balance (Sesuai)" : "⚠️ Tidak Seimbang"}</span>
+              <span className="text-xs font-normal opacity-80">
+                (Pemasukan = Potongan + Tabungan + Pengeluaran + Sisa)
+              </span>
+            </div>
+            <div className="text-xs tabular-nums opacity-90">
+              {formatIDR(totalGrossIncome)} = {formatIDR(totalDeductions)} +{" "}
+              {formatIDR(tabunganTotal)} + {formatIDR(pengeluaranTotal)} +{" "}
+              {formatIDR(unallocated)}
+            </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">

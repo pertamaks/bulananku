@@ -24,6 +24,7 @@ export async function PATCH(
     type?: "INCOME" | "DEDUCTION";
     deductionType?: AllocationType;
     percentageValue?: number;
+    targetIncomeId?: string | null;
   };
   try {
     body = await request.json();
@@ -50,6 +51,9 @@ export async function PATCH(
         : {}),
       ...(body.percentageValue !== undefined
         ? { percentageValue: body.percentageValue }
+        : {}),
+      ...(body.targetIncomeId !== undefined
+        ? { targetIncomeId: body.targetIncomeId }
         : {}),
     },
   });
