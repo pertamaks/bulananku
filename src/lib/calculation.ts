@@ -1,0 +1,166 @@
+import type {
+  AllocationType,
+  GroupType,
+  IncomeType,
+  LoanStatus,
+} from "@prisma/client";
+
+/**
+ * Basis chain (user-defined allocation concept):
+ *
+ *   Basis A = Σ pemasukan
+ *   Basis B = A − Σ potongan        <- potongan: nominal atau % × A
+ *   Basis C = B − Σ tabungan        <- tabungan: nominal atau % × B
+ *   Sisa    = C − Σ pengeluaran     <- pengeluaran: nominal atau % × C
+ *              ("Uang Bulanan (Tidak Teralokasi)")
+ *
+ * Percentages within a group all use the full base of that group.
+ */
+
+export type IncomeSetting = {
+  id?: string;
+  title: string;
+  type: IncomeType;
+  amount: number;
+  deductionType: AllocationType;
+  percentageValue: number | null;
+};
+
+export type AllocationSetting = {
+  id?: string;
+  title: string;
+  group: GroupType;
+  allocationType: AllocationType;
+  percentageValue: number | null;
+  fixedValue: number | null;
+};
+
+export type MonthlySnapshot = {
+  basisA: number;
+  basisB: number; // also stored as MonthlyPeriod.totalNetIncome
+  basisC: number;
+  unallocated: number;
+  incomes: (IncomeSetting & { amount: number })[];
+  allocations: (AllocationSetting & { allocatedAmount: number })[];
+};
+
+export function computeMonthlySnapshot(
+  incomes: IncomeSetting[],
+  allocations: AllocationSetting[],
+): MonthlySnapshot {
+  const basisA = round2(
+    incomes
+      .filter((i) => i.type === "INCOME")
+      .reduce((sum, i) => sum + i.amount, 0),
+  );
+
+  // Potongan: PERCENTAGE -> % × Basis A; FIXED -> nominal.
+  const finalIncomes = incomes.map((i) =>
+    i.type === "DEDUCTION" && i.deductionType === "PERCENTAGE"
+      ? { ...i, amount: round2((basisA * (i.percentageValue ?? 0)) / 100) }
+      : { ...i, amount: round2(i.amount) },
+  );
+  const basisB = round2(
+    basisA -
+      finalIncomes
+        .filter((i) => i.type === "DEDUCTION")
+        .reduce((sum, i) => sum + i.amount, 0),
+  );
+
+  const groupAmount = (
+    a: AllocationSetting,
+    base: number,
+  ): AllocationSetting & { allocatedAmount: number } => ({
+    ...a,
+    allocatedAmount:
+      a.allocationType === "PERCENTAGE"
+        ? round2((base * (a.percentageValue ?? 0)) / 100)
+        : round2(a.fixedValue ?? 0),
+  });
+
+  // Tabungan: % × Basis B; Pengeluaran: % × Basis C.
+  const finalTabungan = allocations
+    .filter((a) => a.group === "TABUNGAN")
+    .map((a) => groupAmount(a, basisB));
+  const basisC = round2(
+    basisB - finalTabungan.reduce((sum, a) => sum + a.allocatedAmount, 0),
+  );
+  const finalPengeluaran = allocations
+    .filter((a) => a.group === "PENGELUARAN")
+    .map((a) => groupAmount(a, basisC));
+  const unallocated = round2(
+    basisC - finalPengeluaran.reduce((sum, a) => sum + a.allocatedAmount, 0),
+  );
+
+  return {
+    basisA,
+    basisB,
+    basisC,
+    unallocated,
+    incomes: finalIncomes,
+    allocations: [...finalTabungan, ...finalPengeluaran],
+  };
+}
+
+/**
+ * SRD 3.4: Remaining = Total Amount - (Paid Months * Monthly Installment)
+ */
+export function calculateLoanRemaining(loan: {
+  totalAmount: number;
+  paidMonths: number;
+  monthlyInstallment: number;
+}): number {
+  const paid = loan.paidMonths * loan.monthlyInstallment;
+  return round2(Math.max(loan.totalAmount - paid, 0));
+}
+
+/**
+ * SRD 3.4: status becomes LUNAS automatically when
+ * Paid Months == Term Months or Remaining == 0.
+ */
+export function deriveLoanStatus(loan: {
+  termMonths: number;
+  paidMonths: number;
+  totalAmount: number;
+  monthlyInstallment: number;
+}): LoanStatus {
+  const remaining = calculateLoanRemaining(loan);
+  if (loan.paidMonths >= loan.termMonths || remaining <= 0) {
+    return "LUNAS";
+  }
+  return "BELUM_LUNAS";
+}
+
+export function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+/** Indonesian Rupiah formatting, e.g. Rp 12.345.678 */
+export function formatIDR(value: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: value % 1 === 0 ? 0 : 2,
+  }).format(value);
+}
+
+/** "2026-08" -> "Agustus 2026" */
+const MONTH_NAMES = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+];
+
+export function formatMonthYear(monthYear: string): string {
+  const [year, month] = monthYear.split("-").map(Number);
+  return `${MONTH_NAMES[(month ?? 1) - 1]} ${year}`;
+}
