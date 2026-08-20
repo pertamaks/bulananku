@@ -17,8 +17,12 @@ import type { NewPeriodPayload, PeriodSnapshot, PeriodSummary } from "@/lib/type
 import type { InternalLoan, TodoTemplate } from "@prisma/client";
 import { ListChecks } from "lucide-react";
 
+import { AppSidebar } from "@/components/AppSidebar";
+import { SettingsView } from "@/components/SettingsView";
+
 export function Dashboard() {
   const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<"dashboard" | "settings">("dashboard");
   const [periods, setPeriods] = useState<PeriodSummary[]>([]);
   const [currentMonthYear, setCurrentMonthYear] = useState(
     searchParams.get("month") ?? "",
@@ -63,6 +67,17 @@ export function Dashboard() {
         setLoading(false);
       });
   }, []);
+
+  const loadTemplates = useCallback(() => {
+    fetch("/api/todo-template", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: TodoTemplate[]) => setTemplates(data))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadTemplates();
+  }, [loadTemplates]);
 
   useEffect(() => {
     fetch("/api/periods", { cache: "no-store" })
@@ -112,12 +127,7 @@ export function Dashboard() {
   }
 
   async function openTemplateManager() {
-    try {
-      const response = await fetch("/api/todo-template", { cache: "no-store" });
-      if (response.ok) setTemplates(await response.json());
-    } catch {
-      // dialog still opens; list may be empty
-    }
+    loadTemplates();
     setTemplateOpen(true);
   }
 
@@ -372,167 +382,218 @@ export function Dashboard() {
   const isBalanced =
     Math.abs(totalGrossIncome - totalAllocatedAndDeducted) < 0.01;
 
+  const activeMonthName = activeMonthYear ? formatMonthYear(activeMonthYear) : undefined;
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">bulananku</h1>
-          <p className="text-sm text-muted-foreground">
-            Manajemen keuangan rumah tangga
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={openTemplateManager}>
-            <ListChecks className="size-4" /> To-Do Awal Bulan
-          </Button>
-          <MonthSelector
-            periods={periods}
-            currentMonthYear={activeMonthYear}
-            onSelect={selectMonth}
-            onNewPeriod={openNewPeriod}
-            onDeletePeriod={handleDeletePeriod}
-          />
-        </div>
-      </header>
+    <div className="min-h-screen bg-[hsl(250,50%,95%)] p-2 sm:p-4 lg:p-6 text-slate-800">
+      <div className="mx-auto flex min-h-[92vh] max-w-7xl overflow-hidden rounded-3xl border border-slate-200/60 bg-slate-50/95 shadow-2xl backdrop-blur-xl">
+        <AppSidebar
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          activeMonthYearName={activeMonthName}
+        />
 
-      {error && (
-        <Card className="border-red-200">
-          <CardContent className="py-4 text-sm text-red-600">
-            {error}
-          </CardContent>
-        </Card>
-      )}
+        <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-8 md:pt-8">
+          <div className="space-y-6">
+            {/* Top Bar Header */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/60 pb-5">
+              <div>
+                <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                  Selamat Datang! 👋
+                </h1>
+                <p className="text-xs font-medium text-slate-500 sm:text-sm">
+                  Kelola dan pantau arus keuangan keluarga dengan mudah
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Button variant="outline" size="sm" className="rounded-full border-slate-300 font-medium" onClick={openTemplateManager}>
+                  <ListChecks className="size-4 text-slate-600" /> Master To-Do
+                </Button>
+                <MonthSelector
+                  periods={periods}
+                  currentMonthYear={activeMonthYear}
+                  onSelect={selectMonth}
+                  onNewPeriod={openNewPeriod}
+                  onDeletePeriod={handleDeletePeriod}
+                />
+                <div className="ml-2 hidden sm:flex size-10 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 font-bold text-white shadow-md">
+                  HK
+                </div>
+              </div>
+            </div>
 
-      {loading ? (
-        <div className="grid gap-4 md:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-xl" />
-          ))}
-        </div>
-      ) : !snapshot ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 py-16">
-            <p className="text-muted-foreground">
-              Belum ada periode. Mulai dengan membuat bulan pertama.
-            </p>
-            <Button onClick={openNewPeriod}>Buat Periode Pertama</Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <Card>
-              <CardContent className="space-y-1 py-5">
-                <p className="text-sm text-muted-foreground">
-                  Total Pemasukan (Kotor)
-                </p>
-                <p className="text-2xl font-bold tabular-nums text-emerald-600">
-                  {formatIDR(totalGrossIncome)}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="space-y-1 py-5">
-                <p className="text-sm text-muted-foreground">
-                  Pemasukan Bersih
-                </p>
-                <p
-                  className={`text-2xl font-bold tabular-nums ${
-                    snapshot.totalNetIncome >= 0
-                      ? "text-emerald-600"
-                      : "text-red-600"
-                  }`}
-                >
-                  {formatIDR(snapshot.totalNetIncome)}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="space-y-1 py-5">
-                <p className="text-sm text-muted-foreground">Total Tabungan</p>
-                <p className="text-2xl font-bold tabular-nums">
-                  {formatIDR(tabunganTotal)}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="space-y-1 py-5">
-                <p className="text-sm text-muted-foreground">
-                  Total Pengeluaran
-                </p>
-                <p className="text-2xl font-bold tabular-nums">
-                  {formatIDR(pengeluaranTotal)}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="space-y-1 py-5">
-                <p className="text-sm text-muted-foreground">
-                  Sisa (Belum Teralokasi)
-                </p>
-                <p
-                  className={`text-2xl font-bold tabular-nums ${
-                    unallocated >= 0 ? "text-blue-600" : "text-red-600"
-                  }`}
-                >
-                  {formatIDR(unallocated)}
-                </p>
-              </CardContent>
-            </Card>
+            {activeTab === "settings" ? (
+              <SettingsView
+                templates={templates}
+                onAdd={addTemplate}
+                onRename={renameTemplate}
+                onToggleActive={toggleTemplateActive}
+                onDelete={deleteTemplate}
+              />
+            ) : (
+              <>
+                {error && (
+                  <Card className="border-red-200 bg-red-50">
+                    <CardContent className="py-4 text-sm text-red-600">
+                      {error}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {loading ? (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Skeleton key={i} className="h-32 rounded-2xl" />
+                    ))}
+                  </div>
+                ) : !snapshot ? (
+                  <Card className="rounded-3xl border-dashed">
+                    <CardContent className="flex flex-col items-center gap-4 py-16">
+                      <p className="text-slate-500">
+                        Belum ada periode. Mulai dengan membuat bulan pertama.
+                      </p>
+                      <Button className="rounded-full bg-violet-600 hover:bg-violet-700" onClick={openNewPeriod}>
+                        Buat Periode Pertama
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <>
+                    {/* Minimalist Clean Cards Grid */}
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                      {/* Card 1: Total Pemasukan Kotor */}
+                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold text-slate-500">Total Pemasukan</p>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                            Kotor
+                          </span>
+                        </div>
+                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+                          {formatIDR(totalGrossIncome)}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">Basis A (Semua Item)</p>
+                      </div>
+
+                      {/* Card 2: Pemasukan Bersih */}
+                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold text-slate-500">Pemasukan Bersih</p>
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                            Net
+                          </span>
+                        </div>
+                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-emerald-600">
+                          {formatIDR(snapshot.totalNetIncome)}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">Basis B (Pasca Potongan)</p>
+                      </div>
+
+                      {/* Card 3: Total Tabungan */}
+                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold text-slate-500">Total Tabungan</p>
+                          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                            Alokasi
+                          </span>
+                        </div>
+                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+                          {formatIDR(tabunganTotal)}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">Grup Tabungan Masa Depan</p>
+                      </div>
+
+                      {/* Card 4: Total Pengeluaran */}
+                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold text-slate-500">Total Pengeluaran</p>
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                            Rutin
+                          </span>
+                        </div>
+                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
+                          {formatIDR(pengeluaranTotal)}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">Grup Pos Pengeluaran</p>
+                      </div>
+
+                      {/* Card 5: Sisa / Belum Teralokasi */}
+                      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-semibold text-slate-500">Sisa Uang</p>
+                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                            Free Cash
+                          </span>
+                        </div>
+                        <p className="mt-3 text-2xl font-bold tabular-nums tracking-tight text-indigo-600">
+                          {formatIDR(unallocated)}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">Tidak Teralokasi</p>
+                      </div>
+                    </div>
+
+                    {/* Balance Status Banner */}
+                    <div
+                      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3 text-xs font-medium shadow-sm transition-all ${
+                        isBalanced
+                          ? "border-slate-200/80 bg-white text-slate-800"
+                          : "border-amber-200 bg-amber-50 text-amber-900"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className={`flex size-5 items-center justify-center rounded-full text-[11px] font-bold ${isBalanced ? "bg-emerald-600 text-white" : "bg-amber-600 text-white"}`}>
+                          {isBalanced ? "✓" : "!"}
+                        </span>
+                        <div>
+                          <p className="font-semibold text-xs text-slate-900">
+                            {isBalanced ? "Status Kesetaraan: Sesuai (Balanced)" : "Status Kesetaraan: Tidak Seimbang"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-[11px] font-medium text-slate-700">
+                        {formatIDR(totalGrossIncome)} = {formatIDR(totalDeductions)} +{" "}
+                        {formatIDR(tabunganTotal)} + {formatIDR(pengeluaranTotal)} +{" "}
+                        {formatIDR(unallocated)}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-6 lg:grid-cols-3">
+                      <div className="space-y-6 lg:col-span-2">
+                        <IncomeSection
+                          incomes={snapshot.incomes}
+                          totalNetIncome={snapshot.totalNetIncome}
+                          onEdit={editIncome}
+                          onDelete={deleteIncome}
+                        />
+                        <AllocationTable
+                          allocations={snapshot.allocations}
+                          onEdit={editAllocation}
+                          onDelete={deleteAllocation}
+                        />
+                      </div>
+                      <div className="space-y-6">
+                        <TodoChecklist
+                          todos={snapshot.todos}
+                          onToggle={toggleTodo}
+                          onRename={renameTodo}
+                          onDelete={deleteTodo}
+                        />
+                        <LoanTracker
+                          loans={loans}
+                          onAddLoan={addLoan}
+                          onPayInstallment={payInstallment}
+                          onEditLoan={editLoan}
+                          onDeleteLoan={deleteLoan}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
           </div>
-
-          <div
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-sm ${
-              isBalanced
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
-                : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300"
-            }`}
-          >
-            <div className="flex items-center gap-2 font-medium">
-              <span>{isBalanced ? "✓ Balance (Sesuai)" : "⚠️ Tidak Seimbang"}</span>
-              <span className="text-xs font-normal opacity-80">
-                (Pemasukan = Potongan + Tabungan + Pengeluaran + Sisa)
-              </span>
-            </div>
-            <div className="text-xs tabular-nums opacity-90">
-              {formatIDR(totalGrossIncome)} = {formatIDR(totalDeductions)} +{" "}
-              {formatIDR(tabunganTotal)} + {formatIDR(pengeluaranTotal)} +{" "}
-              {formatIDR(unallocated)}
-            </div>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
-              <IncomeSection
-                incomes={snapshot.incomes}
-                totalNetIncome={snapshot.totalNetIncome}
-                onEdit={editIncome}
-                onDelete={deleteIncome}
-              />
-              <AllocationTable
-                allocations={snapshot.allocations}
-                onEdit={editAllocation}
-                onDelete={deleteAllocation}
-              />
-            </div>
-            <div className="space-y-6">
-              <TodoChecklist
-                todos={snapshot.todos}
-                onToggle={toggleTodo}
-                onRename={renameTodo}
-                onDelete={deleteTodo}
-              />
-              <LoanTracker
-                loans={loans}
-                onAddLoan={addLoan}
-                onPayInstallment={payInstallment}
-                onEditLoan={editLoan}
-                onDeleteLoan={deleteLoan}
-              />
-            </div>
-          </div>
-        </>
-      )}
+        </main>
+      </div>
 
       {newPeriodOpen && (
         <NewPeriodDialog
