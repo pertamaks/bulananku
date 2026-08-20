@@ -22,6 +22,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { calculateLoanRemaining, formatIDR } from "@/lib/calculation";
 import type { InternalLoan } from "@prisma/client";
 
@@ -242,31 +249,64 @@ export function LoanTracker({
               <Plus /> Kasbon Baru
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="sm:max-w-md rounded-3xl border-slate-200/80 bg-white/95 p-6 shadow-2xl backdrop-blur-xl">
             <form onSubmit={handleSubmit} noValidate>
               <DialogHeader>
-                <DialogTitle>Tambah Kasbon</DialogTitle>
-                <DialogDescription>
+                <DialogTitle className="text-xl font-bold text-slate-900">Tambah Kasbon</DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">
                   Kasbon berdiri sendiri — tidak terikat periode bulanan.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="loan-source">Sumber Tabungan</Label>
-                  <Input
-                    id="loan-source"
-                    list="loan-sources"
-                    placeholder="e.g., Tabungan Rumah"
-                    value={form.sourceName}
-                    onChange={(event) =>
-                      setForm({ ...form, sourceName: event.target.value })
-                    }
-                  />
-                  <datalist id="loan-sources">
-                    {sourceSuggestions.map((source) => (
-                      <option key={source} value={source} />
-                    ))}
-                  </datalist>
+                  <Label htmlFor="loan-source">Sumber Tabungan (Wadah Kasbon)</Label>
+                  {sourceSuggestions.length > 0 ? (
+                    <div className="space-y-2">
+                      <Select
+                        value={sourceSuggestions.includes(form.sourceName) ? form.sourceName : (form.sourceName ? "CUSTOM" : "")}
+                        onValueChange={(val) => {
+                          if (val === "CUSTOM") {
+                            setForm({ ...form, sourceName: "" });
+                          } else {
+                            setForm({ ...form, sourceName: val });
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="w-full rounded-xl border-slate-300">
+                          <SelectValue placeholder="Pilih wadah tabungan..." />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-2xl">
+                          {sourceSuggestions.map((source) => (
+                            <SelectItem key={source} value={source}>
+                              {source}
+                            </SelectItem>
+                          ))}
+                          <SelectItem value="CUSTOM">+ Sumber / Wadah Baru...</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {(!sourceSuggestions.includes(form.sourceName) || form.sourceName === "") && (
+                        <Input
+                          id="loan-source"
+                          placeholder="Ketik sumber tabungan baru (e.g., Tabungan Rumah)"
+                          className="rounded-xl border-slate-300"
+                          value={form.sourceName}
+                          onChange={(event) =>
+                            setForm({ ...form, sourceName: event.target.value })
+                          }
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <Input
+                      id="loan-source"
+                      placeholder="e.g., Tabungan Rumah"
+                      className="rounded-xl border-slate-300"
+                      value={form.sourceName}
+                      onChange={(event) =>
+                        setForm({ ...form, sourceName: event.target.value })
+                      }
+                    />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="loan-item">Nama Item</Label>

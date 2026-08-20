@@ -140,13 +140,13 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] sm:max-w-2xl overflow-y-auto">
+      <DialogContent className="max-h-[85vh] sm:max-w-2xl overflow-y-auto rounded-3xl border-slate-200/80 bg-white/95 p-6 shadow-2xl backdrop-blur-xl">
         {/* noValidate: step mismatches on prefilled derived percentages must
             not silently block submission — we validate manually instead. */}
         <form onSubmit={handleSubmit} noValidate>
           <DialogHeader>
-            <DialogTitle>Buat Periode Baru</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-xl font-bold text-slate-900">Buat Periode Baru</DialogTitle>
+            <DialogDescription className="text-xs text-slate-500">
               Nilai awal disalin dari {previous ? `periode ${previous.monthYear}` : "template kosong"}.
               To-Do Awal Bulan otomatis dibuat dari daftar template yang sudah
               diatur. Semua perhitungan di-snapshot untuk bulan ini dan tidak
@@ -156,14 +156,64 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
           <div className="space-y-6 py-4">
             <div className="space-y-2">
-              <Label htmlFor="new-month">Bulan</Label>
-              <Input
-                id="new-month"
-                type="month"
-                value={monthYear}
-                onChange={(event) => setMonthYear(event.target.value)}
-                required
-              />
+              <Label className="text-xs font-semibold text-slate-700">Pilih Bulan &amp; Tahun Periode</Label>
+              <div className="grid grid-cols-2 gap-3">
+                {/* Month Dropdown */}
+                <Select
+                  value={monthYear ? monthYear.split("-")[1] : ""}
+                  onValueChange={(m) => {
+                    const currentYear = monthYear ? monthYear.split("-")[0] : String(new Date().getFullYear());
+                    setMonthYear(`${currentYear}-${m}`);
+                  }}
+                >
+                  <SelectTrigger className="w-full rounded-xl border-slate-300 font-semibold shadow-xs">
+                    <SelectValue placeholder="Pilih Bulan" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    {[
+                      { value: "01", label: "Januari" },
+                      { value: "02", label: "Februari" },
+                      { value: "03", label: "Maret" },
+                      { value: "04", label: "April" },
+                      { value: "05", label: "Mei" },
+                      { value: "06", label: "Juni" },
+                      { value: "07", label: "Juli" },
+                      { value: "08", label: "Agustus" },
+                      { value: "09", label: "September" },
+                      { value: "10", label: "Oktober" },
+                      { value: "11", label: "November" },
+                      { value: "12", label: "Desember" },
+                    ].map((m) => (
+                      <SelectItem key={m.value} value={m.value}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {/* Year Dropdown */}
+                <Select
+                  value={monthYear ? monthYear.split("-")[0] : String(new Date().getFullYear())}
+                  onValueChange={(y) => {
+                    const currentMonth = monthYear ? monthYear.split("-")[1] : "01";
+                    setMonthYear(`${y}-${currentMonth}`);
+                  }}
+                >
+                  <SelectTrigger className="w-full rounded-xl border-slate-300 font-semibold shadow-xs">
+                    <SelectValue placeholder="Pilih Tahun" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    {Array.from({ length: 7 }, (_, i) => {
+                      const yr = String(new Date().getFullYear() - 1 + i);
+                      return (
+                        <SelectItem key={yr} value={yr}>
+                          {yr}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             {(

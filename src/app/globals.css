@@ -127,4 +127,18 @@
   html {
     @apply font-sans;
   }
+  /* Modern styling for native date and month picker indicators */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="month"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: opacity(0.65);
+    transition: filter 0.2s ease, transform 0.2s ease;
+    padding: 2px;
+    border-radius: 6px;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="month"]::-webkit-calendar-picker-indicator:hover {
+    filter: opacity(1);
+    transform: scale(1.08);
+  }
 }

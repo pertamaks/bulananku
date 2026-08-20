@@ -30,10 +30,10 @@ export function MonthSelector({
   return (
     <div className="flex items-center gap-2">
       <Select value={currentMonthYear} onValueChange={onSelect}>
-        <SelectTrigger className="w-[200px]" aria-label="Pilih bulan">
+        <SelectTrigger className="w-[210px] rounded-xl border-slate-300 shadow-xs font-semibold" aria-label="Pilih bulan">
           <SelectValue placeholder="Pilih bulan" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="rounded-2xl">
           {periods.map((period) => (
             <SelectItem key={period.id} value={period.monthYear}>
               {formatMonthYear(period.monthYear)}
@@ -44,14 +44,17 @@ export function MonthSelector({
       <Button
         variant="outline"
         size="icon"
+        className="size-9 rounded-xl border-slate-300 shadow-xs hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all"
         onClick={onNewPeriod}
         aria-label="Buat periode baru"
+        title="Buat Periode Baru"
       >
-        <Plus />
+        <Plus className="size-4" />
       </Button>
       <Button
         variant="outline"
         size="icon"
+        className="size-9 rounded-xl border-slate-300 shadow-xs hover:bg-rose-50 hover:border-rose-300 transition-all disabled:opacity-40"
         onClick={onDeletePeriod}
         disabled={!currentMonthYear}
         aria-label="Hapus periode ini"
@@ -61,7 +64,7 @@ export function MonthSelector({
             : "Hapus periode"
         }
       >
-        <Trash2 className="size-4 text-red-500" />
+        <Trash2 className="size-4 text-rose-500" />
       </Button>
     </div>
   );
