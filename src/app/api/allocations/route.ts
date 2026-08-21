@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { AllocationGroup, AllocationType } from "@prisma/client";
+import type { GroupType, AllocationType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recomputePeriod } from "@/lib/recompute";
 
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     periodId: string;
     title: string;
     amount: number;
-    group: AllocationGroup;
+    group: GroupType;
     allocationType?: AllocationType;
     percentageValue?: number;
   };
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const newAllocation = await prisma.monthlyAllocation.create({
+  const newAllocation = await prisma.budgetAllocation.create({
     data: {
       periodId: body.periodId,
       title: body.title,
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       group: body.group,
       allocationType: body.allocationType ?? "PERCENTAGE",
       percentageValue: body.percentageValue ?? 0,
-      isLoanSnapshot: false,
+      allocatedAmount: body.amount,
     },
   });
 
