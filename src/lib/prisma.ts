@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const d1ClientCache = new WeakMap<object, PrismaClient>();
 
 function getD1Binding() {
   try {
@@ -17,18 +18,31 @@ function getD1Binding() {
   return g.bulananku_db ?? g.DB;
 }
 
-function createPrismaClient() {
-  const d1 = getD1Binding();
-  if (d1) {
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const d1 = getD1Binding();
+    let client: PrismaClient;
+
+    if (d1 && typeof d1 === "object") {
+      let cached = d1ClientCache.get(d1 as object);
+      if (!cached) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        cached = new PrismaClient({ adapter: new PrismaD1(d1 as any) });
+        d1ClientCache.set(d1 as object, cached);
+      }
+      client = cached;
+    } else {
+      if (!globalForPrisma.prisma) {
+        globalForPrisma.prisma = new PrismaClient();
+      }
+      client = globalForPrisma.prisma;
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const adapter = new PrismaD1(d1 as any);
-    return new PrismaClient({ adapter });
-  }
-  return new PrismaClient();
-}
-
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+    const value = (client as any)[prop];
+    if (typeof value === "function") {
+      return value.bind(client);
+    }
+    return value;
+  },
+});
