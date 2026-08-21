@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
+export const runtime = "edge";
 
 /**
  * PATCH /api/allocations/[id] — edit one snapshotted allocation.

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { computeMonthlySnapshot } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
+export const runtime = "edge";
 
 const MONTH_YEAR_RE = /^\d{4}-\d{2}$/;
 

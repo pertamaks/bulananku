@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+export const runtime = "edge";
 
 /** List the master to-do templates (used to seed new periods). */
 export async function GET() {

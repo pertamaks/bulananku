@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { deriveLoanStatus } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
+export const runtime = "edge";
 
 /** List all kasbon (standalone — not tied to any monthly period). */
 export async function GET() {
