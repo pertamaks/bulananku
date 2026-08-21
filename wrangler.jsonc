@@ -1,9 +1,16 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bulananku",
-  "compatibility_date": "2026-08-20",
-  "pages_build_output_dir": ".vercel/output/static",
-  "observability": {
-    "enabled": true
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "bulananku",
+	"compatibility_date": "2026-08-20",
+	"pages_build_output_dir": ".vercel/output/static",
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "bulananku-db",
+			"database_id": "c603bbc0-fa96-41ad-aeec-345f30c22f57"
+		}
+	]
 }
