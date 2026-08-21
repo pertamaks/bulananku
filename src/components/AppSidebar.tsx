@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Settings, Wallet, Menu, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { LayoutDashboard, Settings, Wallet, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -67,11 +67,16 @@ export function AppSidebar({
         } ${isCollapsed ? "md:w-16" : "w-52"}`}
       >
         {/* Brand Header */}
-        <div className="flex h-20 items-center justify-between px-5 border-b border-slate-800/80">
+        <div className="flex h-20 items-center justify-between px-4 border-b border-slate-800/80">
           <div className={`flex items-center gap-3 ${isCollapsed ? "justify-center w-full" : ""}`}>
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+            <button
+              type="button"
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+              title={isCollapsed ? "Perluas Sidebar" : "Ciutkan Sidebar"}
+            >
               <Wallet className="size-5" />
-            </div>
+            </button>
             {!isCollapsed && (
               <div>
                 <h2 className="text-lg font-bold tracking-tight text-white">bulananku</h2>
@@ -81,17 +86,6 @@ export function AppSidebar({
               </div>
             )}
           </div>
-
-          {/* Desktop Collapse Toggle Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden size-7 text-slate-400 hover:bg-slate-800 hover:text-white md:flex"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            title={isCollapsed ? "Perluas Sidebar" : "Ciutkan Sidebar"}
-          >
-            {isCollapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
-          </Button>
         </div>
 
         {/* Navigation Items */}

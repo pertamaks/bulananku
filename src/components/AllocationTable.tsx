@@ -228,20 +228,6 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
             </Button>
           )}
         </div>
-        <div className="text-right text-xs text-muted-foreground">
-          <p>
-            Tabungan:{" "}
-            <span className="font-semibold text-foreground tabular-nums">
-              {formatIDR(tabunganTotal)}
-            </span>
-          </p>
-          <p>
-            Pengeluaran:{" "}
-            <span className="font-semibold text-foreground tabular-nums">
-              {formatIDR(pengeluaranTotal)}
-            </span>
-          </p>
-        </div>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="TABUNGAN">

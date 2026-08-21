@@ -144,9 +144,9 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
       <TableRow key={item.id} className="group">
         <TableCell>
           {item.type === "INCOME" ? (
-            <ArrowUpCircle className="size-4 text-emerald-500" />
+            <ArrowDownCircle className="size-4 text-emerald-500" />
           ) : (
-            <ArrowDownCircle className="size-4 text-red-500" />
+            <ArrowUpCircle className="size-4 text-red-500" />
           )}
         </TableCell>
         <TableCell>{item.title}</TableCell>
@@ -243,16 +243,6 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
             </Button>
           )}
         </div>
-        <div className="text-right">
-          <p className="text-xs text-muted-foreground">Pemasukan Bersih</p>
-          <p
-            className={`font-semibold tabular-nums ${
-              totalNetIncome >= 0 ? "text-emerald-600" : "text-red-600"
-            }`}
-          >
-            {formatIDR(totalNetIncome)}
-          </p>
-        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <Table>
@@ -291,7 +281,7 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
               return (
                 <TableRow key={item.id} className="group">
                   <TableCell>
-                    <ArrowDownCircle className="size-4 text-red-500" />
+                    <ArrowUpCircle className="size-4 text-red-500" />
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
