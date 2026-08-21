@@ -15,7 +15,6 @@ import { TodoTemplateManager } from "@/components/TodoTemplateManager";
 import { formatIDR, formatMonthYear } from "@/lib/calculation";
 import type { NewPeriodPayload, PeriodSnapshot, PeriodSummary } from "@/lib/types";
 import type { InternalLoan, TodoTemplate } from "@prisma/client";
-import { ListChecks } from "lucide-react";
 
 import { AppSidebar } from "@/components/AppSidebar";
 import { SettingsView } from "@/components/SettingsView";
@@ -228,6 +227,58 @@ export function Dashboard() {
     if (!response.ok) {
       const data = (await response.json()) as { error?: string };
       throw new Error(data.error ?? "Gagal menyimpan perubahan");
+    }
+    if (activeMonthYear) loadSnapshot(activeMonthYear);
+  }
+
+  async function addIncome(payload: {
+    title: string;
+    amount: number;
+    type: "INCOME" | "DEDUCTION";
+    deductionType?: "PERCENTAGE" | "FIXED";
+    percentageValue?: number;
+    targetIncomeId?: string | null;
+  }) {
+    if (!snapshot) return;
+    const response = await fetch("/api/incomes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        periodId: snapshot.id,
+        ...payload,
+      }),
+    });
+    if (!response.ok) {
+      const data = (await response.json()) as { error?: string };
+      throw new Error(data.error ?? "Gagal menambah item");
+    }
+    if (activeMonthYear) loadSnapshot(activeMonthYear);
+  }
+
+  async function addAllocation(payload: {
+    title: string;
+    group: "TABUNGAN" | "PENGELUARAN";
+    allocationType: "PERCENTAGE" | "FIXED";
+    percentageValue?: number;
+    fixedValue?: number;
+  }) {
+    if (!snapshot) return;
+    const amount = payload.allocationType === "FIXED" ? (payload.fixedValue ?? 0) : 0;
+    const response = await fetch("/api/allocations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        periodId: snapshot.id,
+        title: payload.title,
+        group: payload.group,
+        allocationType: payload.allocationType,
+        percentageValue: payload.percentageValue ?? 0,
+        amount,
+      }),
+    });
+    if (!response.ok) {
+      const data = (await response.json()) as { error?: string };
+      throw new Error(data.error ?? "Gagal menambah alokasi");
     }
     if (activeMonthYear) loadSnapshot(activeMonthYear);
   }
@@ -596,11 +647,13 @@ export function Dashboard() {
                         <IncomeSection
                           incomes={snapshot.incomes}
                           totalNetIncome={snapshot.totalNetIncome}
+                          onAdd={addIncome}
                           onEdit={editIncome}
                           onDelete={deleteIncome}
                         />
                         <AllocationTable
                           allocations={snapshot.allocations}
+                          onAdd={addAllocation}
                           onEdit={editAllocation}
                           onDelete={deleteAllocation}
                         />

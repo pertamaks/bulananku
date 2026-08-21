@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, PiggyBank, ReceiptText, Trash2 } from "lucide-react";
+import { Pencil, PiggyBank, Plus, ReceiptText, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,6 +50,7 @@ type EditPayload = {
 
 type Props = {
   allocations: PeriodSnapshot["allocations"];
+  onAdd?: (payload: EditPayload) => Promise<void>;
   onEdit: (id: string, payload: EditPayload) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 };
@@ -63,7 +64,7 @@ type EditForm = {
 
 
 
-export function AllocationTable({ allocations, onEdit, onDelete }: Props) {
+export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props) {
   const [editing, setEditing] = useState<BudgetAllocation | null>(null);
   const [form, setForm] = useState<EditForm>({
     title: "",
@@ -176,10 +177,57 @@ export function AllocationTable({ allocations, onEdit, onDelete }: Props) {
     ));
   }
 
+  const [addOpen, setAddOpen] = useState(false);
+  const [addForm, setAddForm] = useState({
+    title: "",
+    group: "TABUNGAN" as GroupType,
+    allocationType: "PERCENTAGE" as AllocationType,
+    value: "",
+  });
+
+  async function handleAddSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!addForm.title.trim() || !onAdd) return;
+    const parsedVal = Number(addForm.value) || 0;
+    setSubmitting(true);
+    try {
+      await onAdd({
+        title: addForm.title.trim(),
+        group: addForm.group,
+        allocationType: addForm.allocationType,
+        percentageValue: addForm.allocationType === "PERCENTAGE" ? parsedVal : 0,
+        fixedValue: addForm.allocationType === "FIXED" ? parsedVal : 0,
+      });
+      setAddOpen(false);
+      setAddForm({
+        title: "",
+        group: "TABUNGAN",
+        allocationType: "PERCENTAGE",
+        value: "",
+      });
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Gagal menambah alokasi");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">Alokasi Dana</CardTitle>
+        <div className="flex items-center gap-3">
+          <CardTitle className="text-base">Alokasi Dana</CardTitle>
+          {onAdd && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-xl gap-1 text-xs"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus className="size-3.5" /> Tambah
+            </Button>
+          )}
+        </div>
         <div className="text-right text-xs text-muted-foreground">
           <p>
             Tabungan:{" "}
@@ -313,6 +361,92 @@ export function AllocationTable({ allocations, onEdit, onDelete }: Props) {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      {/* Modal Add Allocation */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          <form id="add-allocation-form" onSubmit={handleAddSubmit} noValidate className="flex flex-col flex-1">
+            <DialogHeader className="p-6 pb-2 border-b border-slate-100">
+              <DialogTitle className="text-xl font-bold text-slate-900">Tambah Alokasi Dana</DialogTitle>
+              <DialogDescription className="text-xs text-slate-500">
+                Alokasi baru akan otomatis dikalkulasi ke dalam periode bulan ini.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 p-6 py-4">
+              <div className="space-y-2">
+                <Label>Kelompok Alokasi</Label>
+                <Select
+                  value={addForm.group}
+                  onValueChange={(val) =>
+                    setAddForm({ ...addForm, group: val as GroupType })
+                  }
+                >
+                  <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    <SelectItem value="TABUNGAN">Tabungan (Investasi/Darurat)</SelectItem>
+                    <SelectItem value="PENGELUARAN">Pengeluaran (Operasional/Dapur)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="allocation-add-title">Judul Item</Label>
+                <Input
+                  id="allocation-add-title"
+                  placeholder="e.g. Tabungan Umroh, Listrik, Internet"
+                  className="rounded-xl border-slate-300"
+                  value={addForm.title}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, title: e.target.value })
+                  }
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Tipe Perhitungan</Label>
+                <Select
+                  value={addForm.allocationType}
+                  onValueChange={(val) =>
+                    setAddForm({ ...addForm, allocationType: val as AllocationType })
+                  }
+                >
+                  <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    <SelectItem value="PERCENTAGE">Persentase (%)</SelectItem>
+                    <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="allocation-add-value">
+                  {addForm.allocationType === "PERCENTAGE" ? "Persentase (%)" : "Nominal (Rp)"}
+                </Label>
+                <Input
+                  id="allocation-add-value"
+                  type="number"
+                  min={0}
+                  step="any"
+                  placeholder={addForm.allocationType === "PERCENTAGE" ? "10" : "1500000"}
+                  className="rounded-xl border-slate-300"
+                  value={addForm.value}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, value: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </form>
+          <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+            <Button type="submit" form="add-allocation-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+              Tambah Alokasi
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </Card>

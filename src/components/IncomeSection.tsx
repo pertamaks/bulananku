@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownCircle, ArrowUpCircle, Pencil, Trash2, Wallet } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, Pencil, Plus, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,6 +41,14 @@ import type { AllocationType, IncomeItem, IncomeType } from "@prisma/client";
 type Props = {
   incomes: IncomeItem[];
   totalNetIncome: number;
+  onAdd?: (payload: {
+    title: string;
+    amount: number;
+    type: IncomeType;
+    deductionType?: AllocationType;
+    percentageValue?: number;
+    targetIncomeId?: string | null;
+  }) => Promise<void>;
   onEdit: (
     id: string,
     payload: {
@@ -63,7 +71,7 @@ type EditForm = {
   targetIncomeId: string;
 };
 
-export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Props) {
+export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete }: Props) {
   const [editing, setEditing] = useState<IncomeItem | null>(null);
   const [form, setForm] = useState<EditForm>({
     title: "",
@@ -171,12 +179,70 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
     ));
   }
 
+  const [addOpen, setAddOpen] = useState(false);
+  const [addForm, setAddForm] = useState({
+    title: "",
+    type: "INCOME" as IncomeType,
+    deductionType: "FIXED" as AllocationType,
+    value: "",
+    targetIncomeId: "ALL",
+  });
+
+  async function handleAddSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!addForm.title.trim() || !onAdd) return;
+    const parsedVal = Number(addForm.value) || 0;
+    setSubmitting(true);
+    try {
+      if (addForm.type === "INCOME") {
+        await onAdd({
+          title: addForm.title.trim(),
+          type: "INCOME",
+          amount: parsedVal,
+        });
+      } else {
+        await onAdd({
+          title: addForm.title.trim(),
+          type: "DEDUCTION",
+          amount: addForm.deductionType === "FIXED" ? parsedVal : 0,
+          deductionType: addForm.deductionType,
+          percentageValue: addForm.deductionType === "PERCENTAGE" ? parsedVal : 0,
+          targetIncomeId: addForm.targetIncomeId,
+        });
+      }
+      setAddOpen(false);
+      setAddForm({
+        title: "",
+        type: "INCOME",
+        deductionType: "FIXED",
+        value: "",
+        targetIncomeId: "ALL",
+      });
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Gagal menambah item");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Wallet className="size-4" /> Pemasukan &amp; Potongan
-        </CardTitle>
+        <div className="flex items-center gap-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Wallet className="size-4" /> Pemasukan &amp; Potongan
+          </CardTitle>
+          {onAdd && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-xl gap-1 text-xs"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus className="size-3.5" /> Tambah
+            </Button>
+          )}
+        </div>
         <div className="text-right">
           <p className="text-xs text-muted-foreground">Pemasukan Bersih</p>
           <p
@@ -391,6 +457,120 @@ export function IncomeSection({ incomes, totalNetIncome, onEdit, onDelete }: Pro
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      {/* Modal Add Item */}
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          <form id="add-income-form" onSubmit={handleAddSubmit} noValidate className="flex flex-col flex-1">
+            <DialogHeader className="p-6 pb-2 border-b border-slate-100">
+              <DialogTitle className="text-xl font-bold text-slate-900">Tambah Pemasukan / Potongan</DialogTitle>
+              <DialogDescription className="text-xs text-slate-500">
+                Item baru akan otomatis dikalkulasi ke dalam periode bulan ini.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 p-6 py-4">
+              <div className="space-y-2">
+                <Label>Kategori Item</Label>
+                <Select
+                  value={addForm.type}
+                  onValueChange={(val) =>
+                    setAddForm({ ...addForm, type: val as IncomeType })
+                  }
+                >
+                  <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    <SelectItem value="INCOME">Pemasukan (Gaji/Omset)</SelectItem>
+                    <SelectItem value="DEDUCTION">Potongan (Zakat/Pajak)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="income-add-title">Judul Item</Label>
+                <Input
+                  id="income-add-title"
+                  placeholder="e.g. Gaji Pokok, Bonus, Zakat"
+                  className="rounded-xl border-slate-300"
+                  value={addForm.title}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, title: e.target.value })
+                  }
+                />
+              </div>
+
+              {addForm.type === "DEDUCTION" && (
+                <div className="space-y-2">
+                  <Label>Tipe Potongan</Label>
+                  <Select
+                    value={addForm.deductionType}
+                    onValueChange={(val) =>
+                      setAddForm({ ...addForm, deductionType: val as AllocationType })
+                    }
+                  >
+                    <SelectTrigger className="rounded-xl border-slate-300">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl">
+                      <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
+                      <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="income-add-value">
+                  {addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE"
+                    ? "Persentase (%)"
+                    : "Nominal (Rp)"}
+                </Label>
+                <Input
+                  id="income-add-value"
+                  type="number"
+                  min={0}
+                  step="any"
+                  placeholder={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? "2.5" : "5000000"}
+                  className="rounded-xl border-slate-300"
+                  value={addForm.value}
+                  onChange={(e) =>
+                    setAddForm({ ...addForm, value: e.target.value })
+                  }
+                />
+              </div>
+
+              {addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" && (
+                <div className="space-y-2">
+                  <Label>Sumber Pemasukan Target</Label>
+                  <Select
+                    value={addForm.targetIncomeId}
+                    onValueChange={(val) =>
+                      setAddForm({ ...addForm, targetIncomeId: val })
+                    }
+                  >
+                    <SelectTrigger className="rounded-xl border-slate-300">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl">
+                      <SelectItem value="ALL">Semua Pemasukan (Basis A)</SelectItem>
+                      {incomeItems.map((inc) => (
+                        <SelectItem key={inc.id} value={inc.id}>
+                          {inc.title} ({formatIDR(inc.amount)})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+          </form>
+          <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+            <Button type="submit" form="add-income-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+              Tambah Item
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </Card>
