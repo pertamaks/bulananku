@@ -7,7 +7,8 @@ function createPrismaClient() {
   // Check if running on Cloudflare Pages / Worker Edge with D1 binding
   const env = (globalThis as unknown as { process?: { env?: Record<string, string> }; DB?: unknown }).DB;
   if (env) {
-    const adapter = new PrismaD1(env as Parameters<typeof PrismaD1>[0]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const adapter = new PrismaD1(env as any);
     return new PrismaClient({ adapter });
   }
   return new PrismaClient();
