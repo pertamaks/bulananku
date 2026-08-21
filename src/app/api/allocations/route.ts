@@ -47,7 +47,6 @@ export async function POST(request: Request) {
     data: {
       periodId: body.periodId,
       title: body.title,
-      amount: body.amount,
       group: body.group,
       allocationType: body.allocationType ?? "PERCENTAGE",
       percentageValue: body.percentageValue ?? 0,
