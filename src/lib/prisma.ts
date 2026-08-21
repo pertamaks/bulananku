@@ -3,12 +3,25 @@ import { PrismaD1 } from "@prisma/adapter-d1";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
+function getD1Binding() {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { getRequestContext } = require("@cloudflare/next-on-pages");
+    const ctx = getRequestContext();
+    if (ctx?.env?.bulananku_db) return ctx.env.bulananku_db;
+    if (ctx?.env?.DB) return ctx.env.DB;
+  } catch {
+    // Fallback if not inside Cloudflare request context
+  }
+  const g = globalThis as unknown as { bulananku_db?: unknown; DB?: unknown };
+  return g.bulananku_db ?? g.DB;
+}
+
 function createPrismaClient() {
-  // Check if running on Cloudflare Pages / Worker Edge with D1 binding
-  const env = (globalThis as unknown as { process?: { env?: Record<string, string> }; DB?: unknown }).DB;
-  if (env) {
+  const d1 = getD1Binding();
+  if (d1) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const adapter = new PrismaD1(env as any);
+    const adapter = new PrismaD1(d1 as any);
     return new PrismaClient({ adapter });
   }
   return new PrismaClient();
