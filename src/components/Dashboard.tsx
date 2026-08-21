@@ -464,9 +464,6 @@ export function Dashboard() {
                   onNewPeriod={openNewPeriod}
                   onDeletePeriod={handleDeletePeriod}
                 />
-                <div className="ml-2 hidden sm:flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-md">
-                  HK
-                </div>
               </div>
             </>
           ) : (
@@ -478,11 +475,6 @@ export function Dashboard() {
                 <p className="text-xs font-medium text-slate-500">
                   Kelola master template to-do awal bulan dan preferensi sistem
                 </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="ml-2 hidden sm:flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-md">
-                  HK
-                </div>
               </div>
             </>
           )}
