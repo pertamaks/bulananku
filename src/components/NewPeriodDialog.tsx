@@ -140,11 +140,11 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] sm:max-w-2xl overflow-y-auto no-scrollbar rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xl">
+      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
         {/* noValidate: step mismatches on prefilled derived percentages must
             not silently block submission — we validate manually instead. */}
-        <form onSubmit={handleSubmit} noValidate>
-          <DialogHeader>
+        <form id="new-period-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden">
+          <DialogHeader className="p-6 pb-2 shrink-0 border-b border-slate-100">
             <DialogTitle className="text-xl font-bold text-slate-900">Buat Periode Baru</DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
               Nilai awal disalin dari {previous ? `periode ${previous.monthYear}` : "template kosong"}.
@@ -154,7 +154,8 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-6 py-4">
+          {/* Scrollable Inner Body with Inner Edge Fade Blur */}
+          <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-6 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-slate-700">Pilih Bulan &amp; Tahun Periode</Label>
               <div className="grid grid-cols-2 gap-3">
@@ -478,13 +479,12 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
             {error && <p className="text-sm text-red-600">{error}</p>}
           </div>
-
-          <DialogFooter>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Menyimpan..." : "Buat Periode"}
-            </Button>
-          </DialogFooter>
         </form>
+        <DialogFooter className="p-5 px-6 pb-6 shrink-0 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+          <Button type="submit" form="new-period-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+            {submitting ? "Menyimpan..." : "Buat Periode"}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

@@ -392,32 +392,34 @@ export function Dashboard() {
         activeMonthYearName={activeMonthName}
       />
 
-      <main className="flex-1 overflow-y-auto p-4 pt-16 md:p-8 md:pt-8">
-          <div className="space-y-6">
-            {/* Top Bar Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/60 pb-5">
-              <div>
-                <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-                  Selamat Datang! 👋
-                </h1>
-                <p className="text-xs font-medium text-slate-500 sm:text-sm">
-                  Kelola dan pantau arus keuangan keluarga dengan mudah
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <MonthSelector
-                  periods={periods}
-                  currentMonthYear={activeMonthYear}
-                  onSelect={selectMonth}
-                  onNewPeriod={openNewPeriod}
-                  onDeletePeriod={handleDeletePeriod}
-                />
-                <div className="ml-2 hidden sm:flex size-10 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 font-bold text-white shadow-md">
-                  HK
-                </div>
-              </div>
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {/* Fixed Top Bar Header */}
+        <header className="sticky top-0 z-30 flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 bg-slate-100/90 px-4 py-4 backdrop-blur-md md:px-8">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+              Selamat Datang! 👋
+            </h1>
+            <p className="text-xs font-medium text-slate-500">
+              Kelola dan pantau arus keuangan keluarga dengan mudah
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <MonthSelector
+              periods={periods}
+              currentMonthYear={activeMonthYear}
+              onSelect={selectMonth}
+              onNewPeriod={openNewPeriod}
+              onDeletePeriod={handleDeletePeriod}
+            />
+            <div className="ml-2 hidden sm:flex size-9 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-md">
+              HK
             </div>
+          </div>
+        </header>
 
+        {/* Scrollable Dashboard Body with Inner Edge Fade Blur Mask */}
+        <main className="flex-1 overflow-y-auto no-scrollbar p-4 md:p-8 pt-4 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
+          <div className="space-y-6">
             {activeTab === "settings" ? (
               <SettingsView
                 templates={templates}
@@ -624,6 +626,7 @@ export function Dashboard() {
           onDelete={deleteTemplate}
         />
       )}
+      </div>
     </div>
   );
 }

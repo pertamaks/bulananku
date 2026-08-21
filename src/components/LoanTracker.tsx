@@ -249,15 +249,15 @@ export function LoanTracker({
               <Plus /> Kasbon Baru
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-md rounded-3xl border-slate-200/80 bg-white/95 p-6 shadow-2xl backdrop-blur-xl">
-            <form onSubmit={handleSubmit} noValidate>
-              <DialogHeader>
+          <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+            <form id="add-loan-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1">
+              <DialogHeader className="p-6 pb-2 border-b border-slate-100">
                 <DialogTitle className="text-xl font-bold text-slate-900">Tambah Kasbon</DialogTitle>
                 <DialogDescription className="text-xs text-slate-500">
                   Kasbon berdiri sendiri — tidak terikat periode bulanan.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 py-4">
+              <div className="space-y-4 p-6 py-4">
                 <div className="space-y-2">
                   <Label htmlFor="loan-source">Sumber Tabungan (Wadah Kasbon)</Label>
                   {sourceSuggestions.length > 0 ? (
@@ -313,6 +313,7 @@ export function LoanTracker({
                   <Input
                     id="loan-item"
                     placeholder="e.g., iPhone, Skuter"
+                    className="rounded-xl border-slate-300"
                     value={form.itemName}
                     onChange={(event) =>
                       setForm({ ...form, itemName: event.target.value })
@@ -328,6 +329,7 @@ export function LoanTracker({
                       min={0}
                       step="any"
                       placeholder="5000000"
+                      className="rounded-xl border-slate-300"
                       value={form.totalAmount}
                       onChange={(event) =>
                         setForm({ ...form, totalAmount: event.target.value })
@@ -341,6 +343,7 @@ export function LoanTracker({
                       type="number"
                       min={0}
                       placeholder="12"
+                      className="rounded-xl border-slate-300"
                       value={form.termMonths}
                       onChange={(event) =>
                         setForm({ ...form, termMonths: event.target.value })
@@ -356,6 +359,7 @@ export function LoanTracker({
                     min={0}
                     step="any"
                     placeholder="420000"
+                    className="rounded-xl border-slate-300"
                     value={form.monthlyInstallment}
                     onChange={(event) =>
                       setForm({ ...form, monthlyInstallment: event.target.value })
@@ -363,12 +367,12 @@ export function LoanTracker({
                   />
                 </div>
               </div>
-              <DialogFooter>
-                <Button type="submit" disabled={submitting}>
-                  Simpan Kasbon
-                </Button>
-              </DialogFooter>
             </form>
+            <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+              <Button type="submit" form="add-loan-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+                Simpan Kasbon
+              </Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       </CardHeader>
@@ -411,20 +415,21 @@ export function LoanTracker({
       </CardContent>
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="sm:max-w-md">
-          <form onSubmit={handleEditSave} noValidate>
-            <DialogHeader>
-              <DialogTitle>Edit Kasbon</DialogTitle>
-              <DialogDescription>
+        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          <form id="edit-loan-form" onSubmit={handleEditSave} noValidate className="flex flex-col flex-1">
+            <DialogHeader className="p-6 pb-2 border-b border-slate-100">
+              <DialogTitle className="text-xl font-bold text-slate-900">Edit Kasbon</DialogTitle>
+              <DialogDescription className="text-xs text-slate-500">
                 Status lunas dihitung ulang otomatis dari tenor dan bulan terbayar.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="space-y-4 p-6 py-4">
               <div className="space-y-2">
                 <Label htmlFor="loan-edit-source">Sumber Tabungan</Label>
                 <Input
                   id="loan-edit-source"
                   list="loan-edit-sources"
+                  className="rounded-xl border-slate-300"
                   value={editForm.sourceName}
                   onChange={(event) =>
                     setEditForm({ ...editForm, sourceName: event.target.value })
@@ -440,6 +445,7 @@ export function LoanTracker({
                 <Label htmlFor="loan-edit-item">Nama Item</Label>
                 <Input
                   id="loan-edit-item"
+                  className="rounded-xl border-slate-300"
                   value={editForm.itemName}
                   onChange={(event) =>
                     setEditForm({ ...editForm, itemName: event.target.value })
@@ -454,6 +460,7 @@ export function LoanTracker({
                     type="number"
                     min={0}
                     step="any"
+                    className="rounded-xl border-slate-300"
                     value={editForm.totalAmount}
                     onChange={(event) =>
                       setEditForm({ ...editForm, totalAmount: event.target.value })
@@ -466,6 +473,7 @@ export function LoanTracker({
                     id="loan-edit-term"
                     type="number"
                     min={0}
+                    className="rounded-xl border-slate-300"
                     value={editForm.termMonths}
                     onChange={(event) =>
                       setEditForm({ ...editForm, termMonths: event.target.value })
@@ -479,6 +487,7 @@ export function LoanTracker({
                     type="number"
                     min={0}
                     step="any"
+                    className="rounded-xl border-slate-300"
                     value={editForm.monthlyInstallment}
                     onChange={(event) =>
                       setEditForm({ ...editForm, monthlyInstallment: event.target.value })
@@ -491,6 +500,7 @@ export function LoanTracker({
                     id="loan-edit-paid"
                     type="number"
                     min={0}
+                    className="rounded-xl border-slate-300"
                     value={editForm.paidMonths}
                     onChange={(event) =>
                       setEditForm({ ...editForm, paidMonths: event.target.value })
@@ -499,12 +509,12 @@ export function LoanTracker({
                 </div>
               </div>
             </div>
-            <DialogFooter>
-              <Button type="submit" disabled={submitting}>
-                Simpan
-              </Button>
-            </DialogFooter>
           </form>
+          <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+            <Button type="submit" form="edit-loan-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+              Simpan
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </Card>
