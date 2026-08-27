@@ -1,8 +1,7 @@
 "use client";
 
-import { LayoutDashboard, Settings, Wallet, Menu, X } from "lucide-react";
+import { LayoutDashboard, Settings, Wallet } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 
 type Props = {
   activeTab: "dashboard" | "settings";
@@ -15,7 +14,6 @@ export function AppSidebar({
   onTabChange,
   activeMonthYearName,
 }: Props) {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const navItems = [
@@ -33,38 +31,11 @@ export function AppSidebar({
 
   return (
     <>
-      {/* Mobile Header Bar & Hamburger Toggle */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950 px-4 text-white shadow-sm md:hidden">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <Wallet className="size-4" />
-          </div>
-          <span className="font-bold tracking-tight text-white">bulananku</span>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-9 text-slate-300 hover:bg-slate-800 hover:text-white"
-          aria-label="Toggle menu"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </Button>
-      </div>
-
-      {/* Mobile Backdrop */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      {/* Sidebar Container - Slim Frameless Layout */}
+      {/* ── DESKTOP SIDEBAR (md and above) ── */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-slate-950 text-slate-300 transition-all duration-300 ease-in-out md:static ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        } ${isCollapsed ? "md:w-16" : "w-52"}`}
+        className={`hidden md:flex flex-col bg-slate-950 text-slate-300 transition-all duration-300 ease-in-out ${
+          isCollapsed ? "w-16" : "w-52"
+        }`}
       >
         {/* Brand Header */}
         <div className="flex h-20 items-center justify-between px-4 border-b border-slate-800/80">
@@ -103,10 +74,7 @@ export function AppSidebar({
                 key={item.id}
                 type="button"
                 title={isCollapsed ? item.label : undefined}
-                onClick={() => {
-                  onTabChange(item.id);
-                  setMobileOpen(false);
-                }}
+                onClick={() => onTabChange(item.id)}
                 className={`flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                   isCollapsed ? "justify-center px-0 rounded-xl" : ""
                 } ${
@@ -140,6 +108,35 @@ export function AppSidebar({
           </div>
         )}
       </aside>
+
+      {/* ── MOBILE BOTTOM TAB BAR (below md) ── */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch border-t border-slate-200/80 bg-white/95 backdrop-blur-md shadow-[0_-4px_24px_rgba(0,0,0,0.06)] md:hidden">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onTabChange(item.id)}
+              className={`flex flex-1 flex-col items-center justify-center gap-1 transition-all duration-200 ${
+                isActive ? "text-emerald-600" : "text-slate-400"
+              }`}
+            >
+              <div className={`flex items-center justify-center rounded-xl transition-all duration-200 ${
+                isActive ? "bg-emerald-50 px-4 py-1" : "px-4 py-1"
+              }`}>
+                <Icon className={`size-5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
+              </div>
+              <span className={`text-[11px] font-semibold leading-none ${
+                isActive ? "text-emerald-600" : "text-slate-400"
+              }`}>
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
     </>
   );
 }

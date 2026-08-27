@@ -444,6 +444,17 @@ export function Dashboard() {
       />
 
       <div className="flex flex-1 flex-col overflow-hidden">
+        {/* Mobile-only branding strip (replaces the old hamburger top bar) */}
+        <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md md:hidden">
+          <div className="flex size-7 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          </div>
+          <span className="font-bold text-sm tracking-tight text-slate-900">bulananku</span>
+          {activeMonthName && (
+            <span className="ml-auto text-xs font-medium text-slate-400">{activeMonthName}</span>
+          )}
+        </div>
+
         {/* Fixed Top Bar Header */}
         <header className="sticky top-0 z-30 flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 bg-slate-100/90 px-4 py-4 backdrop-blur-md md:px-8">
           {activeTab === "dashboard" ? (
@@ -481,7 +492,7 @@ export function Dashboard() {
         </header>
 
         {/* Scrollable Dashboard Body with Inner Edge Fade Blur Mask */}
-        <main className="flex-1 overflow-y-auto no-scrollbar p-4 md:p-8 pt-4 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
+        <main className="flex-1 overflow-y-auto no-scrollbar p-4 md:p-8 pt-4 pb-20 md:pb-8 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
           <div className="space-y-6">
             {activeTab === "settings" ? (
               <SettingsView
