@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { calculateLoanRemaining, formatIDR } from "@/lib/calculation";
-import type { InternalLoan } from "@prisma/client";
+import type { InternalLoan } from "@/lib/types";
 
 type AddPayload = {
   sourceName: string;
@@ -379,7 +379,7 @@ export function LoanTracker({
       <CardContent className="space-y-4">
         {unpaid.length === 0 && (
           <p className="text-center text-sm text-muted-foreground">
-            Tidak ada kasbon berjalan 🎉
+            Tidak ada kasbon berjalan
           </p>
         )}
         {unpaid.map(renderLoan)}

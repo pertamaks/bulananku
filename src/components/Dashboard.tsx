@@ -14,7 +14,7 @@ import { TodoChecklist } from "@/components/TodoChecklist";
 import { TodoTemplateManager } from "@/components/TodoTemplateManager";
 import { formatIDR, formatMonthYear } from "@/lib/calculation";
 import type { NewPeriodPayload, PeriodSnapshot, PeriodSummary } from "@/lib/types";
-import type { InternalLoan, TodoTemplate } from "@prisma/client";
+import type { InternalLoan, TodoTemplate } from "@/lib/types";
 
 import { AppSidebar } from "@/components/AppSidebar";
 import { SettingsView } from "@/components/SettingsView";
@@ -54,7 +54,7 @@ export function Dashboard() {
             (data as { error?: string }).error ?? "Gagal memuat periode",
           );
         }
-        setSnapshot(data);
+        setSnapshot(data as PeriodSnapshot);
         setError(null);
         setLoading(false);
       })
@@ -69,8 +69,8 @@ export function Dashboard() {
 
   const loadTemplates = useCallback(() => {
     fetch("/api/todo-template", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((data: TodoTemplate[]) => setTemplates(data))
+      .then((response) => response.json() as Promise<TodoTemplate[]>)
+      .then((data) => setTemplates(data))
       .catch(() => { });
   }, []);
 
@@ -80,8 +80,8 @@ export function Dashboard() {
 
   useEffect(() => {
     fetch("/api/periods", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((data: PeriodSummary[]) => {
+      .then((response) => response.json() as Promise<PeriodSummary[]>)
+      .then((data) => {
         setPeriods(data);
         if (data.length === 0) setLoading(false); // no period to load
       })
@@ -90,8 +90,8 @@ export function Dashboard() {
 
   const loadLoans = useCallback(() => {
     fetch("/api/loans", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((data: InternalLoan[]) => setLoans(data))
+      .then((response) => response.json() as Promise<InternalLoan[]>)
+      .then((data) => setLoans(data))
       .catch(() => setError("Gagal memuat daftar kasbon"));
   }, []);
 
@@ -382,9 +382,9 @@ export function Dashboard() {
       const data = (await response.json()) as { error?: string };
       throw new Error(data.error ?? "Gagal menghapus periode");
     }
-    const refreshed = await fetch("/api/periods", {
+    const refreshed = (await fetch("/api/periods", {
       cache: "no-store",
-    }).then((res) => res.json());
+    }).then((res) => res.json())) as PeriodSummary[];
     setPeriods(refreshed);
     setSnapshot(null);
     setCurrentMonthYear("");
@@ -420,9 +420,9 @@ export function Dashboard() {
     if (!response.ok) {
       throw new Error(data.error ?? "Gagal membuat periode");
     }
-    const refreshed = await fetch("/api/periods", {
+    const refreshed = (await fetch("/api/periods", {
       cache: "no-store",
-    }).then((res) => res.json());
+    }).then((res) => res.json())) as PeriodSummary[];
     setPeriods(refreshed);
     selectMonth(payload.monthYear);
   }

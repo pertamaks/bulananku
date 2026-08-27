@@ -3,7 +3,7 @@ import type {
   GroupType,
   IncomeType,
   LoanStatus,
-} from "@prisma/client";
+} from "@/lib/types";
 
 /**
  * Basis chain (user-defined allocation concept):

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { eq, asc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { monthlyPeriod, monthlyTodo, todoTemplate } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
@@ -17,6 +19,7 @@ export async function POST(request: Request) {
   }
 
   const { action, payload } = body;
+  const db = getDb();
 
   switch (action) {
     case "ADD": {
@@ -25,10 +28,17 @@ export async function POST(request: Request) {
       const name = taskName?.trim();
       if (!name) return NextResponse.json({ error: "Nama tugas wajib diisi" }, { status: 400 });
 
-      const period = await prisma.monthlyPeriod.findUnique({ where: { id: periodId } });
+      const period = await db.query.monthlyPeriod.findFirst({
+        where: eq(monthlyPeriod.id, periodId),
+      });
       if (!period) return NextResponse.json({ error: "Periode tidak ditemukan" }, { status: 404 });
 
-      const todo = await prisma.monthlyTodo.create({ data: { periodId, taskName: name } });
+      const newId = crypto.randomUUID();
+      await db.insert(monthlyTodo).values({ id: newId, periodId, taskName: name });
+
+      const todo = await db.query.monthlyTodo.findFirst({
+        where: eq(monthlyTodo.id, newId),
+      });
       return NextResponse.json(todo, { status: 201 });
     }
 
@@ -36,15 +46,15 @@ export async function POST(request: Request) {
       const { periodId } = payload || {};
       if (!periodId) return NextResponse.json({ error: "periodId wajib diisi" }, { status: 400 });
 
-      const period = await prisma.monthlyPeriod.findUnique({
-        where: { id: periodId },
-        include: { todos: { select: { taskName: true } } },
+      const period = await db.query.monthlyPeriod.findFirst({
+        where: eq(monthlyPeriod.id, periodId),
+        with: { todos: true },
       });
       if (!period) return NextResponse.json({ error: "Periode tidak ditemukan" }, { status: 404 });
 
-      const templates = await prisma.todoTemplate.findMany({
-        where: { isActive: true },
-        orderBy: { createdAt: "asc" },
+      const templates = await db.query.todoTemplate.findMany({
+        where: eq(todoTemplate.isActive, true),
+        orderBy: [asc(todoTemplate.createdAt)],
       });
 
       if (templates.length === 0) return NextResponse.json({ created: 0, message: "Tidak ada template aktif" });
@@ -54,9 +64,16 @@ export async function POST(request: Request) {
 
       if (toCreate.length === 0) return NextResponse.json({ created: 0, message: "Semua template sudah ada di periode ini" });
 
-      await prisma.monthlyTodo.createMany({
-        data: toCreate.map((t) => ({ periodId, taskName: t.taskName })),
-      });
+      await db.batch(
+        toCreate.map((t) =>
+          db.insert(monthlyTodo).values({
+            id: crypto.randomUUID(),
+            periodId,
+            taskName: t.taskName,
+            isDone: false,
+          }) as any,
+        ),
+      );
       return NextResponse.json({ created: toCreate.length });
     }
 
@@ -64,15 +81,25 @@ export async function POST(request: Request) {
       const { id, taskName, isDone } = payload || {};
       if (!id) return NextResponse.json({ error: "id wajib diisi" }, { status: 400 });
 
-      const todo = await prisma.monthlyTodo.findUnique({ where: { id } });
+      const todo = await db.query.monthlyTodo.findFirst({
+        where: eq(monthlyTodo.id, id),
+      });
       if (!todo) return NextResponse.json({ error: "Todo tidak ditemukan" }, { status: 404 });
 
-      const updated = await prisma.monthlyTodo.update({
-        where: { id },
-        data: {
-          ...(taskName !== undefined ? { taskName } : {}),
-          ...(isDone !== undefined ? { isDone } : taskName === undefined ? { isDone: !todo.isDone } : {}),
-        },
+      const updateData: Partial<typeof monthlyTodo.$inferInsert> = {};
+      if (taskName !== undefined) updateData.taskName = taskName;
+      if (isDone !== undefined) {
+        updateData.isDone = isDone;
+      } else if (taskName === undefined) {
+        updateData.isDone = !todo.isDone;
+      }
+
+      if (Object.keys(updateData).length > 0) {
+        await db.update(monthlyTodo).set(updateData).where(eq(monthlyTodo.id, id));
+      }
+
+      const updated = await db.query.monthlyTodo.findFirst({
+        where: eq(monthlyTodo.id, id),
       });
       return NextResponse.json(updated);
     }
@@ -81,10 +108,12 @@ export async function POST(request: Request) {
       const { id } = payload || {};
       if (!id) return NextResponse.json({ error: "id wajib diisi" }, { status: 400 });
 
-      const todo = await prisma.monthlyTodo.findUnique({ where: { id } });
+      const todo = await db.query.monthlyTodo.findFirst({
+        where: eq(monthlyTodo.id, id),
+      });
       if (!todo) return NextResponse.json({ error: "Todo tidak ditemukan" }, { status: 404 });
 
-      await prisma.monthlyTodo.delete({ where: { id } });
+      await db.delete(monthlyTodo).where(eq(monthlyTodo.id, id));
       return NextResponse.json({ ok: true });
     }
 

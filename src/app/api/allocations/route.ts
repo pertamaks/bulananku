@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import type { GroupType, AllocationType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { monthlyPeriod, budgetAllocation } from "@/db/schema";
+import type { GroupType, AllocationType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +35,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const period = await prisma.monthlyPeriod.findUnique({
-    where: { id: body.periodId },
+  const db = getDb();
+
+  const period = await db.query.monthlyPeriod.findFirst({
+    where: eq(monthlyPeriod.id, body.periodId),
   });
 
   if (!period) {
@@ -44,18 +48,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const newAllocation = await prisma.budgetAllocation.create({
-    data: {
-      periodId: body.periodId,
-      title: body.title,
-      group: body.group,
-      allocationType: body.allocationType ?? "PERCENTAGE",
-      percentageValue: body.percentageValue ?? 0,
-      allocatedAmount: body.amount,
-    },
+  const newId = crypto.randomUUID();
+  await db.insert(budgetAllocation).values({
+    id: newId,
+    periodId: body.periodId,
+    title: body.title,
+    group: body.group,
+    allocationType: body.allocationType ?? "PERCENTAGE",
+    percentageValue: body.percentageValue ?? 0,
+    allocatedAmount: body.amount,
   });
 
-  await recomputePeriod(period.id);
+  await recomputePeriod(db, period.id);
 
-  return NextResponse.json(newAllocation, { status: 201 });
+  const created = await db.query.budgetAllocation.findFirst({
+    where: eq(budgetAllocation.id, newId),
+  });
+
+  return NextResponse.json(created, { status: 201 });
 }

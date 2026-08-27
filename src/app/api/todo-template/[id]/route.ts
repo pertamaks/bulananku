@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { todoTemplate } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
@@ -23,7 +25,10 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const template = await prisma.todoTemplate.findUnique({ where: { id } });
+  const db = getDb();
+  const template = await db.query.todoTemplate.findFirst({
+    where: eq(todoTemplate.id, id),
+  });
   if (!template) {
     return NextResponse.json(
       { error: "Template tidak ditemukan" },
@@ -38,14 +43,17 @@ export async function PATCH(
     );
   }
 
-  const updated = await prisma.todoTemplate.update({
-    where: { id },
-    data: {
-      ...(body.taskName !== undefined ? { taskName: body.taskName.trim() } : {}),
-      ...(body.isActive !== undefined ? { isActive: body.isActive } : {}),
-    },
-  });
+  const updateData: Partial<typeof todoTemplate.$inferInsert> = {};
+  if (body.taskName !== undefined) updateData.taskName = body.taskName.trim();
+  if (body.isActive !== undefined) updateData.isActive = body.isActive;
 
+  if (Object.keys(updateData).length > 0) {
+    await db.update(todoTemplate).set(updateData).where(eq(todoTemplate.id, id));
+  }
+
+  const updated = await db.query.todoTemplate.findFirst({
+    where: eq(todoTemplate.id, id),
+  });
   return NextResponse.json(updated);
 }
 
@@ -55,8 +63,11 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const db = getDb();
 
-  const template = await prisma.todoTemplate.findUnique({ where: { id } });
+  const template = await db.query.todoTemplate.findFirst({
+    where: eq(todoTemplate.id, id),
+  });
   if (!template) {
     return NextResponse.json(
       { error: "Template tidak ditemukan" },
@@ -64,7 +75,7 @@ export async function DELETE(
     );
   }
 
-  await prisma.todoTemplate.delete({ where: { id } });
+  await db.delete(todoTemplate).where(eq(todoTemplate.id, id));
 
   return NextResponse.json({ ok: true });
 }

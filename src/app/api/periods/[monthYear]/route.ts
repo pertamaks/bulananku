@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { eq, desc, asc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { monthlyPeriod, incomeItem, budgetAllocation, monthlyTodo } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
@@ -14,16 +16,17 @@ export async function GET(
   { params }: { params: Promise<{ monthYear: string }> },
 ) {
   const { monthYear } = await params;
+  const db = getDb();
 
-  const period = await prisma.monthlyPeriod.findUnique({
-    where: { monthYear },
-    include: {
+  const period = await db.query.monthlyPeriod.findFirst({
+    where: eq(monthlyPeriod.monthYear, monthYear),
+    with: {
       // INCOME rows first (I > D alphabetically, so desc puts them on top)
-      incomes: { orderBy: { type: "desc" } },
+      incomes: { orderBy: [desc(incomeItem.type)] },
       allocations: {
-        orderBy: [{ group: "asc" }, { title: "asc" }],
+        orderBy: [asc(budgetAllocation.group), asc(budgetAllocation.title)],
       },
-      todos: { orderBy: { taskName: "asc" } },
+      todos: { orderBy: [asc(monthlyTodo.taskName)] },
     },
   });
 
@@ -46,9 +49,10 @@ export async function DELETE(
   { params }: { params: Promise<{ monthYear: string }> },
 ) {
   const { monthYear } = await params;
+  const db = getDb();
 
-  const period = await prisma.monthlyPeriod.findUnique({
-    where: { monthYear },
+  const period = await db.query.monthlyPeriod.findFirst({
+    where: eq(monthlyPeriod.monthYear, monthYear),
   });
   if (!period) {
     return NextResponse.json(
@@ -57,7 +61,7 @@ export async function DELETE(
     );
   }
 
-  await prisma.monthlyPeriod.delete({ where: { monthYear } });
+  await db.delete(monthlyPeriod).where(eq(monthlyPeriod.monthYear, monthYear));
 
   return NextResponse.json({ ok: true });
 }

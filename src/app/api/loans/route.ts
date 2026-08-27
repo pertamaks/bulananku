@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { asc, desc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { internalLoan } from "@/db/schema";
 import { deriveLoanStatus } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
@@ -7,9 +9,12 @@ export const runtime = "edge";
 
 /** List all kasbon (standalone — not tied to any monthly period). */
 export async function GET() {
-  const loans = await prisma.internalLoan.findMany({
-    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-  });
+  const db = getDb();
+  const loans = await db
+    .select()
+    .from(internalLoan)
+    .orderBy(asc(internalLoan.status), desc(internalLoan.createdAt));
+
   return NextResponse.json(loans);
 }
 
@@ -62,16 +67,22 @@ export async function POST(request: Request) {
     monthlyInstallment: installment,
   });
 
-  const loan = await prisma.internalLoan.create({
-    data: {
-      sourceName: sourceName.trim(),
-      itemName: itemName.trim(),
-      totalAmount,
-      termMonths: months,
-      paidMonths: 0,
-      monthlyInstallment: installment,
-      status,
-    },
+  const db = getDb();
+  const newId = crypto.randomUUID();
+
+  await db.insert(internalLoan).values({
+    id: newId,
+    sourceName: sourceName.trim(),
+    itemName: itemName.trim(),
+    totalAmount,
+    termMonths: months,
+    paidMonths: 0,
+    monthlyInstallment: installment,
+    status,
+  });
+
+  const loan = await db.query.internalLoan.findFirst({
+    where: (table, { eq }) => eq(table.id, newId),
   });
 
   return NextResponse.json(loan, { status: 201 });

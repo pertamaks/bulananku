@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import type { AllocationType, GroupType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { budgetAllocation } from "@/db/schema";
+import type { AllocationType, GroupType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
@@ -31,8 +33,10 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const allocation = await prisma.budgetAllocation.findUnique({
-    where: { id },
+  const db = getDb();
+
+  const allocation = await db.query.budgetAllocation.findFirst({
+    where: eq(budgetAllocation.id, id),
   });
   if (!allocation) {
     return NextResponse.json(
@@ -42,28 +46,32 @@ export async function PATCH(
   }
 
   const nextType = body.allocationType ?? allocation.allocationType;
-  await prisma.budgetAllocation.update({
-    where: { id },
-    data: {
-      ...(body.title !== undefined ? { title: body.title } : {}),
-      ...(body.group ? { group: body.group } : {}),
-      ...(body.allocationType ? { allocationType: body.allocationType } : {}),
-      ...(nextType === "PERCENTAGE"
-        ? body.percentageValue !== undefined || body.allocationType
-          ? { percentageValue: body.percentageValue ?? allocation.percentageValue ?? 0 }
-          : {}
-        : body.fixedValue !== undefined || body.allocationType
-          ? {
-              percentageValue: null,
-              allocatedAmount: body.fixedValue ?? allocation.allocatedAmount,
-            }
-          : {}),
-    },
+  const updateData: Partial<typeof budgetAllocation.$inferInsert> = {};
+
+  if (body.title !== undefined) updateData.title = body.title;
+  if (body.group) updateData.group = body.group;
+  if (body.allocationType) updateData.allocationType = body.allocationType;
+
+  if (nextType === "PERCENTAGE") {
+    if (body.percentageValue !== undefined || body.allocationType) {
+      updateData.percentageValue = body.percentageValue ?? allocation.percentageValue ?? 0;
+    }
+  } else {
+    if (body.fixedValue !== undefined || body.allocationType) {
+      updateData.percentageValue = null;
+      updateData.allocatedAmount = body.fixedValue ?? allocation.allocatedAmount;
+    }
+  }
+
+  if (Object.keys(updateData).length > 0) {
+    await db.update(budgetAllocation).set(updateData).where(eq(budgetAllocation.id, id));
+  }
+
+  await recomputePeriod(db, allocation.periodId);
+
+  const updated = await db.query.budgetAllocation.findFirst({
+    where: eq(budgetAllocation.id, id),
   });
-
-  await recomputePeriod(allocation.periodId);
-
-  const updated = await prisma.budgetAllocation.findUnique({ where: { id } });
   return NextResponse.json(updated);
 }
 
@@ -73,8 +81,11 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const db = getDb();
 
-  const allocation = await prisma.budgetAllocation.findUnique({ where: { id } });
+  const allocation = await db.query.budgetAllocation.findFirst({
+    where: eq(budgetAllocation.id, id),
+  });
   if (!allocation) {
     return NextResponse.json(
       { error: "Alokasi tidak ditemukan" },
@@ -82,8 +93,8 @@ export async function DELETE(
     );
   }
 
-  await prisma.budgetAllocation.delete({ where: { id } });
-  await recomputePeriod(allocation.periodId);
+  await db.delete(budgetAllocation).where(eq(budgetAllocation.id, id));
+  await recomputePeriod(db, allocation.periodId);
 
   return NextResponse.json({ ok: true });
 }

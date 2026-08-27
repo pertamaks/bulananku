@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/table";
 import { formatIDR } from "@/lib/calculation";
 import { Badge } from "@/components/ui/badge";
-import type { AllocationType, IncomeItem, IncomeType } from "@prisma/client";
+import type { AllocationType, IncomeItem, IncomeType } from "@/lib/types";
 
 type Props = {
   incomes: IncomeItem[];

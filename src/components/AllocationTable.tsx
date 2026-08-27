@@ -38,7 +38,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatIDR } from "@/lib/calculation";
 import type { PeriodSnapshot } from "@/lib/types";
-import type { AllocationType, BudgetAllocation, GroupType } from "@prisma/client";
+import type { AllocationType, BudgetAllocation, GroupType } from "@/lib/types";
 
 type EditPayload = {
   title: string;

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { internalLoan } from "@/db/schema";
 import { calculateLoanRemaining, deriveLoanStatus } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +37,10 @@ export async function PATCH(
     body = { action: "pay" };
   }
 
-  const loan = await prisma.internalLoan.findUnique({ where: { id } });
+  const db = getDb();
+  const loan = await db.query.internalLoan.findFirst({
+    where: eq(internalLoan.id, id),
+  });
   if (!loan) {
     return NextResponse.json({ error: "Kasbon tidak ditemukan" }, { status: 404 });
   }
@@ -49,13 +54,21 @@ export async function PATCH(
     }
     const delta = body.action === "unpay" ? -1 : 1;
     const paidMonths = Math.max(0, loan.paidMonths + delta);
-    const updated = await prisma.internalLoan.update({
-      where: { id },
-      data: {
+    const newStatus = deriveLoanStatus({ ...loan, paidMonths });
+
+    await db
+      .update(internalLoan)
+      .set({
         paidMonths,
-        status: deriveLoanStatus({ ...loan, paidMonths }),
-      },
+        status: newStatus,
+      })
+      .where(eq(internalLoan.id, id));
+
+    const updated = await db.query.internalLoan.findFirst({
+      where: eq(internalLoan.id, id),
     });
+    if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
     return NextResponse.json({
       ...updated,
       remaining: calculateLoanRemaining(updated),
@@ -87,18 +100,25 @@ export async function PATCH(
         : loan.monthlyInstallment,
   };
 
-  const updated = await prisma.internalLoan.update({
-    where: { id },
-    data: {
+  const newStatus = deriveLoanStatus(next);
+
+  await db
+    .update(internalLoan)
+    .set({
       sourceName: next.sourceName,
       itemName: next.itemName,
       totalAmount: next.totalAmount,
       termMonths: next.termMonths,
       paidMonths: next.paidMonths,
       monthlyInstallment: next.monthlyInstallment,
-      status: deriveLoanStatus(next),
-    },
+      status: newStatus,
+    })
+    .where(eq(internalLoan.id, id));
+
+  const updated = await db.query.internalLoan.findFirst({
+    where: eq(internalLoan.id, id),
   });
+  if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   return NextResponse.json({
     ...updated,
@@ -112,13 +132,16 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const db = getDb();
 
-  const loan = await prisma.internalLoan.findUnique({ where: { id } });
+  const loan = await db.query.internalLoan.findFirst({
+    where: eq(internalLoan.id, id),
+  });
   if (!loan) {
     return NextResponse.json({ error: "Kasbon tidak ditemukan" }, { status: 404 });
   }
 
-  await prisma.internalLoan.delete({ where: { id } });
+  await db.delete(internalLoan).where(eq(internalLoan.id, id));
 
   return NextResponse.json({ ok: true });
 }

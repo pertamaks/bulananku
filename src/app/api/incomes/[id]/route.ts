@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import type { AllocationType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { incomeItem } from "@/db/schema";
+import type { AllocationType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +35,11 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const item = await prisma.incomeItem.findUnique({ where: { id } });
+  const db = getDb();
+
+  const item = await db.query.incomeItem.findFirst({
+    where: eq(incomeItem.id, id),
+  });
   if (!item) {
     return NextResponse.json(
       { error: "Item pemasukan tidak ditemukan" },
@@ -41,27 +47,23 @@ export async function PATCH(
     );
   }
 
-  await prisma.incomeItem.update({
-    where: { id },
-    data: {
-      ...(body.title !== undefined ? { title: body.title } : {}),
-      ...(body.type ? { type: body.type } : {}),
-      ...(typeof body.amount === "number" ? { amount: body.amount } : {}),
-      ...(body.deductionType
-        ? { deductionType: body.deductionType }
-        : {}),
-      ...(body.percentageValue !== undefined
-        ? { percentageValue: body.percentageValue }
-        : {}),
-      ...(body.targetIncomeId !== undefined
-        ? { targetIncomeId: body.targetIncomeId }
-        : {}),
-    },
+  const updateData: Partial<typeof incomeItem.$inferInsert> = {};
+  if (body.title !== undefined) updateData.title = body.title;
+  if (body.type) updateData.type = body.type;
+  if (typeof body.amount === "number") updateData.amount = body.amount;
+  if (body.deductionType) updateData.deductionType = body.deductionType;
+  if (body.percentageValue !== undefined) updateData.percentageValue = body.percentageValue;
+  if (body.targetIncomeId !== undefined) updateData.targetIncomeId = body.targetIncomeId;
+
+  if (Object.keys(updateData).length > 0) {
+    await db.update(incomeItem).set(updateData).where(eq(incomeItem.id, id));
+  }
+
+  await recomputePeriod(db, item.periodId);
+
+  const updated = await db.query.incomeItem.findFirst({
+    where: eq(incomeItem.id, id),
   });
-
-  await recomputePeriod(item.periodId);
-
-  const updated = await prisma.incomeItem.findUnique({ where: { id } });
   return NextResponse.json(updated);
 }
 
@@ -71,8 +73,11 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const db = getDb();
 
-  const item = await prisma.incomeItem.findUnique({ where: { id } });
+  const item = await db.query.incomeItem.findFirst({
+    where: eq(incomeItem.id, id),
+  });
   if (!item) {
     return NextResponse.json(
       { error: "Item pemasukan tidak ditemukan" },
@@ -80,8 +85,8 @@ export async function DELETE(
     );
   }
 
-  await prisma.incomeItem.delete({ where: { id } });
-  await recomputePeriod(item.periodId);
+  await db.delete(incomeItem).where(eq(incomeItem.id, id));
+  await recomputePeriod(db, item.periodId);
 
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import type { AllocationType, GroupType, IncomeType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { eq, desc, asc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { monthlyPeriod, incomeItem, budgetAllocation, monthlyTodo, todoTemplate } from "@/db/schema";
+import type { AllocationType, GroupType, IncomeType } from "@/lib/types";
 import { computeMonthlySnapshot } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
@@ -53,8 +55,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const existing = await prisma.monthlyPeriod.findUnique({
-    where: { monthYear },
+  const db = getDb();
+
+  const existing = await db.query.monthlyPeriod.findFirst({
+    where: eq(monthlyPeriod.monthYear, monthYear),
   });
   if (existing) {
     return NextResponse.json(
@@ -67,9 +71,9 @@ export async function POST(request: Request) {
   // ("To-Do Awal Bulan" master list).
   let todos = body.todos;
   if (todos === undefined) {
-    const templates = await prisma.todoTemplate.findMany({
-      where: { isActive: true },
-      orderBy: { createdAt: "asc" },
+    const templates = await db.query.todoTemplate.findMany({
+      where: eq(todoTemplate.isActive, true),
+      orderBy: [asc(todoTemplate.createdAt)],
     });
     todos = templates.map((t) => ({ taskName: t.taskName }));
   }
@@ -102,47 +106,60 @@ export async function POST(request: Request) {
     })),
   );
 
-  const period = await prisma.$transaction(async (tx) => {
-    const created = await tx.monthlyPeriod.create({
-      data: { monthYear, totalNetIncome: snapshot.basisB },
-    });
-    if (snapshot.incomes.length > 0) {
-      await tx.incomeItem.createMany({
-        data: snapshot.incomes.map((item) => ({
-          periodId: created.id,
-          title: item.title,
-          amount: item.amount,
-          type: item.type,
-          deductionType: item.deductionType,
-          percentageValue: item.percentageValue,
-          targetIncomeId: item.targetIncomeId,
-        })),
-      });
-    }
-    if (snapshot.allocations.length > 0) {
-      await tx.budgetAllocation.createMany({
-        data: snapshot.allocations.map((item) => ({
-          periodId: created.id,
-          title: item.title,
-          group: item.group,
-          allocationType: item.allocationType,
-          percentageValue: item.percentageValue,
-          allocatedAmount: item.allocatedAmount,
-        })),
-      });
-    }
-    if (todos.length > 0) {
-      await tx.monthlyTodo.createMany({
-        data: todos.map((todo) => ({
-          periodId: created.id,
-          taskName: todo.taskName,
-        })),
-      });
-    }
-    return tx.monthlyPeriod.findUniqueOrThrow({
-      where: { id: created.id },
-      include: { incomes: true, allocations: true, todos: true },
-    });
+  const periodId = crypto.randomUUID();
+
+  const batchOperations = [
+    db.insert(monthlyPeriod).values({
+      id: periodId,
+      monthYear,
+      totalNetIncome: snapshot.basisB,
+    }),
+  ];
+
+  for (const item of snapshot.incomes) {
+    batchOperations.push(
+      db.insert(incomeItem).values({
+        id: crypto.randomUUID(),
+        periodId,
+        title: item.title,
+        amount: item.amount,
+        type: item.type,
+        deductionType: item.deductionType,
+        percentageValue: item.percentageValue,
+        targetIncomeId: item.targetIncomeId,
+      }) as any,
+    );
+  }
+
+  for (const item of snapshot.allocations) {
+    batchOperations.push(
+      db.insert(budgetAllocation).values({
+        id: crypto.randomUUID(),
+        periodId,
+        title: item.title,
+        group: item.group,
+        allocationType: item.allocationType,
+        percentageValue: item.percentageValue,
+        allocatedAmount: item.allocatedAmount,
+      }) as any,
+    );
+  }
+
+  for (const todo of todos) {
+    batchOperations.push(
+      db.insert(monthlyTodo).values({
+        id: crypto.randomUUID(),
+        periodId,
+        taskName: todo.taskName,
+      }) as any,
+    );
+  }
+
+  await db.batch(batchOperations as any);
+
+  const period = await db.query.monthlyPeriod.findFirst({
+    where: eq(monthlyPeriod.id, periodId),
+    with: { incomes: true, allocations: true, todos: true },
   });
 
   return NextResponse.json(period, { status: 201 });
@@ -150,9 +167,15 @@ export async function POST(request: Request) {
 
 /** List all periods (for the month selector). */
 export async function GET() {
-  const periods = await prisma.monthlyPeriod.findMany({
-    orderBy: { monthYear: "desc" },
-    select: { id: true, monthYear: true, totalNetIncome: true },
-  });
+  const db = getDb();
+  const periods = await db
+    .select({
+      id: monthlyPeriod.id,
+      monthYear: monthlyPeriod.monthYear,
+      totalNetIncome: monthlyPeriod.totalNetIncome,
+    })
+    .from(monthlyPeriod)
+    .orderBy(desc(monthlyPeriod.monthYear));
+
   return NextResponse.json(periods);
 }

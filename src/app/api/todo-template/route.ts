@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { asc } from "drizzle-orm";
+import { getDb } from "@/db";
+import { todoTemplate } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 
 /** List the master to-do templates (used to seed new periods). */
 export async function GET() {
-  const templates = await prisma.todoTemplate.findMany({
-    orderBy: { createdAt: "asc" },
-  });
+  const db = getDb();
+  const templates = await db
+    .select()
+    .from(todoTemplate)
+    .orderBy(asc(todoTemplate.createdAt));
+
   return NextResponse.json(templates);
 }
 
@@ -29,6 +34,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const template = await prisma.todoTemplate.create({ data: { taskName } });
+  const db = getDb();
+  const newId = crypto.randomUUID();
+
+  await db.insert(todoTemplate).values({
+    id: newId,
+    taskName,
+    isActive: true,
+  });
+
+  const template = await db.query.todoTemplate.findFirst({
+    where: (table, { eq }) => eq(table.id, newId),
+  });
+
   return NextResponse.json(template, { status: 201 });
 }

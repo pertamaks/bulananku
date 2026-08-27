@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import type { IncomeType, AllocationType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { monthlyPeriod, incomeItem } from "@/db/schema";
+import type { IncomeType, AllocationType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
@@ -34,8 +36,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const period = await prisma.monthlyPeriod.findUnique({
-    where: { id: body.periodId },
+  const db = getDb();
+
+  const period = await db.query.monthlyPeriod.findFirst({
+    where: eq(monthlyPeriod.id, body.periodId),
   });
 
   if (!period) {
@@ -45,19 +49,23 @@ export async function POST(request: Request) {
     );
   }
 
-  const newIncome = await prisma.incomeItem.create({
-    data: {
-      periodId: body.periodId,
-      title: body.title,
-      amount: body.amount,
-      type: body.type,
-      deductionType: body.deductionType ?? "FIXED",
-      percentageValue: body.percentageValue ?? 0,
-      targetIncomeId: body.targetIncomeId ?? null,
-    },
+  const newId = crypto.randomUUID();
+  await db.insert(incomeItem).values({
+    id: newId,
+    periodId: body.periodId,
+    title: body.title,
+    amount: body.amount,
+    type: body.type,
+    deductionType: body.deductionType ?? "FIXED",
+    percentageValue: body.percentageValue ?? 0,
+    targetIncomeId: body.targetIncomeId ?? null,
   });
 
-  await recomputePeriod(period.id);
+  await recomputePeriod(db, period.id);
 
-  return NextResponse.json(newIncome, { status: 201 });
+  const created = await db.query.incomeItem.findFirst({
+    where: eq(incomeItem.id, newId),
+  });
+
+  return NextResponse.json(created, { status: 201 });
 }
