@@ -70,7 +70,7 @@ function SelectContent({
         data-slot="select-content"
         data-align-trigger={position === "item-aligned"}
         className={cn(
-          "relative z-50 max-h-60 min-w-40 overflow-x-hidden overflow-y-auto no-scrollbar rounded-2xl border border-slate-200/80 bg-white/95 text-slate-900 shadow-xl backdrop-blur-lg duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100 p-1.5 [mask-image:linear-gradient(to_bottom,transparent_0%,black_12px,black_calc(100%-12px),transparent_100%)]",
+          "relative z-50 max-h-60 min-w-40 overflow-x-hidden overflow-y-auto no-scrollbar rounded-2xl border border-slate-200/80 bg-white/95 text-slate-900 shadow-xl backdrop-blur-lg duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100 p-1.5",
           position === "popper" && "data-[side=bottom]:translate-y-1.5 data-[side=top]:-translate-y-1.5",
           className
         )}
