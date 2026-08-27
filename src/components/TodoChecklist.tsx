@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ListChecks, Pencil, Trash2 } from "lucide-react";
+import { ListChecks, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -27,12 +27,21 @@ type Props = {
   onToggle: (id: string) => void;
   onRename: (id: string, taskName: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
+  onAdd: (taskName: string) => Promise<void>;
+  onSeedFromTemplates: () => Promise<void>;
+  hasActiveTemplates: boolean;
 };
 
-export function TodoChecklist({ todos, onToggle, onRename, onDelete }: Props) {
+export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSeedFromTemplates, hasActiveTemplates }: Props) {
   const [editing, setEditing] = useState<MonthlyTodo | null>(null);
   const [taskName, setTaskName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // Inline add state
+  const [addingNew, setAddingNew] = useState(false);
+  const [newTaskName, setNewTaskName] = useState("");
+  const [addSubmitting, setAddSubmitting] = useState(false);
+  const [seedSubmitting, setSeedSubmitting] = useState(false);
 
   const doneCount = todos.filter((todo) => todo.isDone).length;
 
@@ -64,6 +73,29 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete }: Props) {
       void onDelete(todo.id).catch((err: unknown) =>
         window.alert(err instanceof Error ? err.message : "Gagal menghapus"),
       );
+    }
+  }
+
+  async function handleAddSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    const name = newTaskName.trim();
+    if (!name) return;
+    setAddSubmitting(true);
+    try {
+      await onAdd(name);
+      setNewTaskName("");
+      setAddingNew(false);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Gagal menambah tugas");
+    } finally {
+      setAddSubmitting(false);
+    }
+  }
+
+  function handleAddKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      setAddingNew(false);
+      setNewTaskName("");
     }
   }
 
@@ -115,10 +147,79 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete }: Props) {
             </div>
           </div>
         ))}
-        {todos.length === 0 && (
-          <p className="text-center text-sm text-muted-foreground">
-            Belum ada tugas
-          </p>
+
+        {todos.length === 0 && !addingNew && (
+          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center">
+            <ListChecks className="mx-auto mb-2 size-7 text-slate-300" />
+            <p className="text-sm font-medium text-slate-500">Belum ada tugas untuk bulan ini</p>
+            {hasActiveTemplates && (
+              <>
+                <p className="mt-1 text-xs text-slate-400">
+                  Generate otomatis dari master template, atau tambah manual.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="mt-3"
+                  disabled={seedSubmitting}
+                  onClick={async () => {
+                    setSeedSubmitting(true);
+                    try {
+                      await onSeedFromTemplates();
+                    } catch (err) {
+                      window.alert(err instanceof Error ? err.message : "Gagal generate todo");
+                    } finally {
+                      setSeedSubmitting(false);
+                    }
+                  }}
+                >
+                  {seedSubmitting ? "Generating…" : "Generate dari Template"}
+                </Button>
+              </>
+            )}
+            {!hasActiveTemplates && (
+              <p className="mt-1 text-xs text-slate-400">
+                Tambah tugas manual, atau aktifkan template di Pengaturan.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Inline add row */}
+        {addingNew ? (
+          <form onSubmit={handleAddSubmit} className="flex items-center gap-2 pt-1">
+            <Input
+              autoFocus
+              value={newTaskName}
+              onChange={(e) => setNewTaskName(e.target.value)}
+              onKeyDown={handleAddKeyDown}
+              placeholder="Nama tugas baru…"
+              className="h-8 text-sm"
+              disabled={addSubmitting}
+            />
+            <Button type="submit" size="sm" className="h-8 px-3" disabled={addSubmitting || !newTaskName.trim()}>
+              {addSubmitting ? "…" : "Tambah"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2 text-muted-foreground"
+              onClick={() => { setAddingNew(false); setNewTaskName(""); }}
+              disabled={addSubmitting}
+            >
+              Batal
+            </Button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAddingNew(true)}
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
+          >
+            <Plus className="size-3.5" />
+            <span>Tambah tugas…</span>
+          </button>
         )}
       </CardContent>
 

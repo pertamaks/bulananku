@@ -326,6 +326,34 @@ export function Dashboard() {
     await mutate(`/api/todos/${id}`, "DELETE");
   }
 
+  async function addTodo(taskName: string) {
+    if (!snapshot) return;
+    const response = await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ periodId: snapshot.id, taskName }),
+    });
+    if (!response.ok) {
+      const data = (await response.json()) as { error?: string };
+      throw new Error(data.error ?? "Gagal menambah tugas");
+    }
+    if (activeMonthYear) loadSnapshot(activeMonthYear);
+  }
+
+  async function seedTodosFromTemplates() {
+    if (!snapshot) return;
+    const response = await fetch("/api/todos/seed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ periodId: snapshot.id }),
+    });
+    if (!response.ok) {
+      const data = (await response.json()) as { error?: string };
+      throw new Error(data.error ?? "Gagal generate todo dari template");
+    }
+    if (activeMonthYear) loadSnapshot(activeMonthYear);
+  }
+
   async function editLoan(
     id: string,
     payload: {
@@ -667,6 +695,9 @@ export function Dashboard() {
                           onToggle={toggleTodo}
                           onRename={renameTodo}
                           onDelete={deleteTodo}
+                          onAdd={addTodo}
+                          onSeedFromTemplates={seedTodosFromTemplates}
+                          hasActiveTemplates={templates.some((t) => t.isActive)}
                         />
                         <LoanTracker
                           loans={loans}

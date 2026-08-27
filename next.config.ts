@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
+import { setupDevPlatform } from "@cloudflare/next-on-pages/next-dev";
+
+// Simulasi bindings Cloudflare Pages (termasuk D1) saat npm run dev
+if (process.env.NODE_ENV === "development") {
+  setupDevPlatform();
+}
 
 const nextConfig: NextConfig = {
-  // Allows a side-by-side production build while `next dev` holds locks on
-  // `.next` (Windows): NEXT_DIST_DIR=build-prod npm run build
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
 };
 
