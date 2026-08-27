@@ -34,7 +34,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatIDR } from "@/lib/calculation";
+import { formatIDR, formatThousands, parseThousands } from "@/lib/calculation";
 import { Badge } from "@/components/ui/badge";
 import type { AllocationType, IncomeItem, IncomeType } from "@/lib/types";
 
@@ -117,8 +117,8 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
         percentageValue:
           form.deductionType === "PERCENTAGE" ? Number(form.value) || 0 : undefined,
         targetIncomeId:
-          form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
-            ? form.targetIncomeId === "ALL"
+          form.type === "DEDUCTION"
+            ? form.targetIncomeId === "ALL" || !form.targetIncomeId
               ? null
               : form.targetIncomeId
             : null,
@@ -149,7 +149,19 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
             <ArrowUpCircle className="size-4 text-red-500" />
           )}
         </TableCell>
-        <TableCell>{item.title}</TableCell>
+        <TableCell>
+          <div className="flex items-center gap-2">
+            <span>{item.title}</span>
+            {item.type === "DEDUCTION" && item.targetIncomeId && (() => {
+              const target = incomes.find((i) => i.id === item.targetIncomeId);
+              return target ? (
+                <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  {target.title}
+                </span>
+              ) : null;
+            })()}
+          </div>
+        </TableCell>
         <TableCell className="text-right tabular-nums">
           {formatIDR(item.amount)}
         </TableCell>
@@ -389,11 +401,19 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
                   </Label>
                   <Input
                     id="income-edit-value"
-                    type="number"
+                    type={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "number" : "text"}
+                    inputMode={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
                     min={0}
                     step="any"
-                    value={form.value}
-                    onChange={(event) => setForm({ ...form, value: event.target.value })}
+                    value={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        value: form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
+                          ? event.target.value
+                          : parseThousands(event.target.value),
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -416,31 +436,29 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
                       </SelectContent>
                     </Select>
                   </div>
-                  {form.deductionType === "PERCENTAGE" && (
-                    <div className="space-y-2">
-                      <Label htmlFor="income-edit-target">Sumber Pemasukan Target</Label>
-                      <Select
-                        value={form.targetIncomeId}
-                        onValueChange={(value) =>
-                          setForm({ ...form, targetIncomeId: value })
-                        }
-                      >
-                        <SelectTrigger id="income-edit-target">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ALL">
-                            Semua Pemasukan (Total Basis A)
+                  <div className="space-y-2">
+                    <Label htmlFor="income-edit-target">Sumber Pemasukan Target</Label>
+                    <Select
+                      value={form.targetIncomeId}
+                      onValueChange={(value) =>
+                        setForm({ ...form, targetIncomeId: value })
+                      }
+                    >
+                      <SelectTrigger id="income-edit-target">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ALL">
+                          Semua Pemasukan (Total Basis A)
+                        </SelectItem>
+                        {incomeItems.map((inc) => (
+                          <SelectItem key={inc.id} value={inc.id}>
+                            {inc.title} ({formatIDR(inc.amount)})
                           </SelectItem>
-                          {incomeItems.map((inc) => (
-                            <SelectItem key={inc.id} value={inc.id}>
-                              {inc.title} ({formatIDR(inc.amount)})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </>
               )}
             </div>
@@ -475,8 +493,8 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">
-                    <SelectItem value="INCOME">Pemasukan (Gaji/Omset)</SelectItem>
-                    <SelectItem value="DEDUCTION">Potongan (Zakat/Pajak)</SelectItem>
+                    <SelectItem value="INCOME">Pemasukan</SelectItem>
+                    <SelectItem value="DEDUCTION">Potongan</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -522,19 +540,25 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
                 </Label>
                 <Input
                   id="income-add-value"
-                  type="number"
+                  type={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? "number" : "text"}
+                  inputMode={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
                   min={0}
                   step="any"
-                  placeholder={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? "2.5" : "5000000"}
+                  placeholder={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? "2.5" : "5.000.000"}
                   className="rounded-xl border-slate-300"
-                  value={addForm.value}
+                  value={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? addForm.value : formatThousands(addForm.value)}
                   onChange={(e) =>
-                    setAddForm({ ...addForm, value: e.target.value })
+                    setAddForm({
+                      ...addForm,
+                      value: addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE"
+                        ? e.target.value
+                        : parseThousands(e.target.value),
+                    })
                   }
                 />
               </div>
 
-              {addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" && (
+              {addForm.type === "DEDUCTION" && (
                 <div className="space-y-2">
                   <Label>Sumber Pemasukan Target</Label>
                   <Select

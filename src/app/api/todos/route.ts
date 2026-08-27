@@ -72,7 +72,7 @@ export async function POST(request: Request) {
             taskName: t.taskName,
             isDone: false,
           }) as any,
-        ),
+        ) as [any, ...any[]],
       );
       return NextResponse.json({ created: toCreate.length });
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { BanknoteArrowDown, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatThousands, parseThousands } from "@/lib/calculation";
 import type {
   DraftAllocation,
   DraftIncome,
@@ -53,20 +54,37 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
   const [monthYear, setMonthYear] = useState(() =>
     nextMonthYear(previous?.monthYear),
   );
-  const [incomes, setIncomes] = useState<DraftIncome[]>(() =>
-    previous?.incomes.map((item) => ({
-      id: newId(),
-      title: item.title,
-      type: item.type,
-      deductionType: item.type === "DEDUCTION" ? item.deductionType : "FIXED",
-      value: String(
-        item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
-          ? (item.percentageValue ?? 0)
-          : item.amount,
-      ),
-      targetIncomeId: item.targetIncomeId ?? "ALL",
-    })) ?? [],
-  );
+  const [incomes, setIncomes] = useState<DraftIncome[]>(() => {
+    if (!previous?.incomes) return [];
+    const idMap = new Map<string, string>();
+    const mapped = previous.incomes.map((item) => {
+      const draftId = newId();
+      idMap.set(item.id, draftId);
+      return {
+        id: draftId,
+        title: item.title,
+        type: item.type,
+        deductionType: item.type === "DEDUCTION" ? item.deductionType : "FIXED",
+        value: String(
+          item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
+            ? (item.percentageValue ?? 0)
+            : item.amount,
+        ),
+        targetIncomeId: item.targetIncomeId ?? "ALL",
+      };
+    });
+
+    return mapped.map((item) => {
+      let targetId = "ALL";
+      if (item.targetIncomeId && item.targetIncomeId !== "ALL" && idMap.has(item.targetIncomeId)) {
+        targetId = idMap.get(item.targetIncomeId)!;
+      }
+      return {
+        ...item,
+        targetIncomeId: targetId,
+      };
+    });
+  });
   const [allocations, setAllocations] = useState<DraftAllocation[]>(() =>
     previous?.allocations.map((allocation) => ({
       id: newId(),
@@ -106,8 +124,8 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                 ? Number(item.value) || 0
                 : null,
             targetIncomeId:
-              item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
-                ? item.targetIncomeId === "ALL"
+              item.type === "DEDUCTION"
+                ? item.targetIncomeId === "ALL" || !item.targetIncomeId
                   ? null
                   : item.targetIncomeId
                 : null,
@@ -219,15 +237,26 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
             {(
               [
-                { type: "INCOME", label: "Pemasukan" },
-                { type: "DEDUCTION", label: "Potongan" },
+                {
+                  type: "INCOME",
+                  label: "Pemasukan",
+                  desc: "Dari mana uang masuk.",
+                },
+                {
+                  type: "DEDUCTION",
+                  label: "Potongan",
+                  desc: "Apa yang langsung dipotong dari pemasukan.",
+                },
               ] as const
             ).map((section) => {
               const rows = incomes.filter((item) => item.type === section.type);
               return (
                 <section key={section.type} className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label>{section.label}</Label>
+                    <div>
+                      <Label className="text-xs font-semibold text-slate-700">{section.label}</Label>
+                      <p className="text-[11px] text-slate-400">{section.desc}</p>
+                    </div>
                     <Button
                       type="button"
                       variant="ghost"
@@ -267,6 +296,33 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                           }
                         />
                         {section.type === "DEDUCTION" && (
+                          <button
+                            type="button"
+                            title="Pilih sumber potongan"
+                            className={`p-1.5 rounded-lg transition-all cursor-pointer shrink-0 ${
+                              item.targetIncomeId && item.targetIncomeId !== "ALL"
+                                ? "text-emerald-600 hover:text-emerald-700 bg-emerald-50/80"
+                                : "text-slate-400 hover:text-slate-600 hover:bg-slate-100/60"
+                            }`}
+                            onClick={() =>
+                              setIncomes((prev) =>
+                                prev.map((row) => {
+                                  if (row.id !== item.id) return row;
+                                  const isCurrentlySpecific = row.targetIncomeId && row.targetIncomeId !== "ALL";
+                                  return {
+                                    ...row,
+                                    targetIncomeId: isCurrentlySpecific
+                                      ? "ALL"
+                                      : (draftIncomeItems[0]?.id ?? "ALL"),
+                                  };
+                                }),
+                              )
+                            }
+                          >
+                            <BanknoteArrowDown className="size-5" />
+                          </button>
+                        )}
+                        {section.type === "DEDUCTION" && (
                           <Select
                             value={item.deductionType}
                             onValueChange={(value) =>
@@ -274,10 +330,10 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                                 prev.map((row) =>
                                   row.id === item.id
                                     ? {
-                                        ...row,
-                                        deductionType:
-                                          value as DraftIncome["deductionType"],
-                                      }
+                                      ...row,
+                                      deductionType:
+                                        value as DraftIncome["deductionType"],
+                                    }
                                     : row,
                                 ),
                               )
@@ -297,16 +353,22 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                           </Select>
                         )}
                         <Input
-                          type="number"
+                          type={section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" ? "number" : "text"}
+                          inputMode={section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
                           min={0}
                           step="any"
                           className="w-32 rounded-xl"
-                          value={item.value}
+                          value={section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" ? item.value : formatThousands(item.value)}
                           onChange={(event) =>
                             setIncomes((prev) =>
                               prev.map((row) =>
                                 row.id === item.id
-                                  ? { ...row, value: event.target.value }
+                                  ? {
+                                      ...row,
+                                      value: section.type === "DEDUCTION" && row.deductionType === "PERCENTAGE"
+                                        ? event.target.value
+                                        : parseThousands(event.target.value),
+                                    }
                                   : row,
                               ),
                             )
@@ -326,11 +388,15 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                           <Trash2 className="size-4" />
                         </Button>
                       </div>
-                      {section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" && (
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="text-slate-500">Sumber Pemasukan:</span>
+                      {section.type === "DEDUCTION" && item.targetIncomeId && item.targetIncomeId !== "ALL" && (
+                        <div className="flex items-center gap-2 text-xs pt-1.5 border-t border-slate-200/50">
+                          <span className="text-slate-500 font-medium shrink-0">Sumber Pemasukan:</span>
                           <Select
-                            value={item.targetIncomeId ?? "ALL"}
+                            value={
+                              draftIncomeItems.some((inc) => inc.id === item.targetIncomeId)
+                                ? item.targetIncomeId
+                                : (draftIncomeItems[0]?.id ?? "ALL")
+                            }
                             onValueChange={(value) =>
                               setIncomes((prev) =>
                                 prev.map((row) =>
@@ -345,9 +411,6 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent className="rounded-2xl">
-                              <SelectItem value="ALL">
-                                Semua Pemasukan (Total Basis A)
-                              </SelectItem>
                               {draftIncomeItems.map((inc) => (
                                 <SelectItem key={inc.id} value={inc.id}>
                                   {inc.title || "Pemasukan Tanpa Judul"}
@@ -365,8 +428,16 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
 
             {(
               [
-                { group: "TABUNGAN", label: "Alokasi Tabungan" },
-                { group: "PENGELUARAN", label: "Alokasi Pengeluaran" },
+                {
+                  group: "TABUNGAN",
+                  label: "Alokasi Tabungan",
+                  desc: "Alokasi diambil dari pemasukan bersih (setelah potongan)",
+                },
+                {
+                  group: "PENGELUARAN",
+                  label: "Alokasi Pengeluaran",
+                  desc: "Alokasi setelah tabungan diamankan",
+                },
               ] as const
             ).map((section) => {
               const rows = allocations.filter(
@@ -375,7 +446,10 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
               return (
                 <section key={section.group} className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold text-slate-700">{section.label}</Label>
+                    <div>
+                      <Label className="text-xs font-semibold text-slate-700">{section.label}</Label>
+                      <p className="text-[11px] text-slate-400">{section.desc}</p>
+                    </div>
                     <Button
                       type="button"
                       variant="ghost"
@@ -421,10 +495,10 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                             prev.map((row) =>
                               row.id === item.id
                                 ? {
-                                    ...row,
-                                    allocationType:
-                                      value as DraftAllocation["allocationType"],
-                                  }
+                                  ...row,
+                                  allocationType:
+                                    value as DraftAllocation["allocationType"],
+                                }
                                 : row,
                             ),
                           )
@@ -443,16 +517,22 @@ export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
                         </SelectContent>
                       </Select>
                       <Input
-                        type="number"
+                        type={item.allocationType === "PERCENTAGE" ? "number" : "text"}
+                        inputMode={item.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
                         min={0}
                         step="any"
                         className="w-32 rounded-xl"
-                        value={item.value}
+                        value={item.allocationType === "PERCENTAGE" ? item.value : formatThousands(item.value)}
                         onChange={(event) =>
                           setAllocations((prev) =>
                             prev.map((row) =>
                               row.id === item.id
-                                ? { ...row, value: event.target.value }
+                                ? {
+                                    ...row,
+                                    value: row.allocationType === "PERCENTAGE"
+                                      ? event.target.value
+                                      : parseThousands(event.target.value),
+                                  }
                                 : row,
                             ),
                           )

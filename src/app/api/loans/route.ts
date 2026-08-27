@@ -56,8 +56,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const months = Math.max(0, Math.floor(termMonths ?? 0));
-  const installment = Math.max(0, monthlyInstallment ?? 0);
+  let months = Math.max(0, Math.floor(termMonths ?? 0));
+  let installment = Math.max(0, monthlyInstallment ?? 0);
+
+  if (months > 0 && installment <= 0) {
+    installment = Math.round(totalAmount / months);
+  } else if (installment > 0 && months <= 0) {
+    months = Math.ceil(totalAmount / installment);
+  } else if (months <= 0 && installment <= 0) {
+    months = 1;
+    installment = totalAmount;
+  }
 
   // SRD 3.4: derive status from paid months vs term.
   const status = deriveLoanStatus({

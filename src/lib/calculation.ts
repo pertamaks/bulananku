@@ -141,7 +141,10 @@ export function deriveLoanStatus(loan: {
   monthlyInstallment: number;
 }): LoanStatus {
   const remaining = calculateLoanRemaining(loan);
-  if (loan.paidMonths >= loan.termMonths || remaining <= 0) {
+  if (loan.totalAmount > 0 && remaining <= 0) {
+    return "LUNAS";
+  }
+  if (loan.termMonths > 0 && loan.paidMonths >= loan.termMonths) {
     return "LUNAS";
   }
   return "BELUM_LUNAS";
@@ -180,3 +183,17 @@ export function formatMonthYear(monthYear: string): string {
   const [year, month] = monthYear.split("-").map(Number);
   return `${MONTH_NAMES[(month ?? 1) - 1]} ${year}`;
 }
+
+/** Format number or numeric string with Indonesian thousands separator (e.g. 5000000 -> "5.000.000") */
+export function formatThousands(val: number | string | undefined | null): string {
+  if (val === "" || val === undefined || val === null) return "";
+  const clean = String(val).replace(/\D/g, "");
+  if (!clean) return "";
+  return new Intl.NumberFormat("id-ID").format(Number(clean));
+}
+
+/** Strip non-digit characters from string */
+export function parseThousands(val: string): string {
+  return val.replace(/\D/g, "");
+}
+

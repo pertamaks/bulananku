@@ -36,7 +36,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatIDR } from "@/lib/calculation";
+import { formatIDR, formatThousands, parseThousands } from "@/lib/calculation";
 import type { PeriodSnapshot } from "@/lib/types";
 import type { AllocationType, BudgetAllocation, GroupType } from "@/lib/types";
 
@@ -337,11 +337,19 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
                   </Label>
                   <Input
                     id="allocation-edit-value"
-                    type="number"
+                    type={form.allocationType === "PERCENTAGE" ? "number" : "text"}
+                    inputMode={form.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
                     min={0}
                     step="any"
-                    value={form.value}
-                    onChange={(event) => setForm({ ...form, value: event.target.value })}
+                    value={form.allocationType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
+                    onChange={(event) =>
+                      setForm({
+                        ...form,
+                        value: form.allocationType === "PERCENTAGE"
+                          ? event.target.value
+                          : parseThousands(event.target.value),
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -377,8 +385,8 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">
-                    <SelectItem value="TABUNGAN">Tabungan (Investasi/Darurat)</SelectItem>
-                    <SelectItem value="PENGELUARAN">Pengeluaran (Operasional/Dapur)</SelectItem>
+                    <SelectItem value="TABUNGAN">Tabungan</SelectItem>
+                    <SelectItem value="PENGELUARAN">Pengeluaran</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -420,14 +428,20 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
                 </Label>
                 <Input
                   id="allocation-add-value"
-                  type="number"
+                  type={addForm.allocationType === "PERCENTAGE" ? "number" : "text"}
+                  inputMode={addForm.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
                   min={0}
                   step="any"
-                  placeholder={addForm.allocationType === "PERCENTAGE" ? "10" : "1500000"}
+                  placeholder={addForm.allocationType === "PERCENTAGE" ? "10" : "1.500.000"}
                   className="rounded-xl border-slate-300"
-                  value={addForm.value}
+                  value={addForm.allocationType === "PERCENTAGE" ? addForm.value : formatThousands(addForm.value)}
                   onChange={(e) =>
-                    setAddForm({ ...addForm, value: e.target.value })
+                    setAddForm({
+                      ...addForm,
+                      value: addForm.allocationType === "PERCENTAGE"
+                        ? e.target.value
+                        : parseThousands(e.target.value),
+                    })
                   }
                 />
               </div>

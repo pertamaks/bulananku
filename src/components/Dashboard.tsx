@@ -708,6 +708,9 @@ export function Dashboard() {
                         />
                         <LoanTracker
                           loans={loans}
+                          savingsBuckets={snapshot.allocations
+                            .filter((a) => a.group === "TABUNGAN")
+                            .map((a) => a.title)}
                           onAddLoan={addLoan}
                           onPayInstallment={payInstallment}
                           onEditLoan={editLoan}
