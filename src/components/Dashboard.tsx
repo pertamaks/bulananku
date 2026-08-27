@@ -185,7 +185,11 @@ export function Dashboard() {
   }
 
   async function toggleTodo(id: string) {
-    await fetch(`/api/todos/${id}`, { method: "PATCH" });
+    await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "UPDATE", payload: { id } }),
+    });
     if (activeMonthYear) loadSnapshot(activeMonthYear);
   }
 
@@ -218,7 +222,7 @@ export function Dashboard() {
   }
 
   /** PATCH/DELETE helper: surface API errors, then reload the period. */
-  async function mutate(path: string, method: "PATCH" | "DELETE", body?: unknown) {
+  async function mutate(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) {
     const response = await fetch(path, {
       method,
       headers: { "Content-Type": "application/json" },
@@ -319,39 +323,27 @@ export function Dashboard() {
   }
 
   async function renameTodo(id: string, taskName: string) {
-    await mutate(`/api/todos/${id}`, "PATCH", { taskName });
+    await mutate("/api/todos", "POST", { action: "UPDATE", payload: { id, taskName } });
   }
 
   async function deleteTodo(id: string) {
-    await mutate(`/api/todos/${id}`, "DELETE");
+    await mutate("/api/todos", "POST", { action: "DELETE", payload: { id } });
   }
 
   async function addTodo(taskName: string) {
     if (!snapshot) return;
-    const response = await fetch("/api/todos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ periodId: snapshot.id, taskName }),
+    await mutate("/api/todos", "POST", {
+      action: "ADD",
+      payload: { periodId: snapshot.id, taskName },
     });
-    if (!response.ok) {
-      const data = (await response.json()) as { error?: string };
-      throw new Error(data.error ?? "Gagal menambah tugas");
-    }
-    if (activeMonthYear) loadSnapshot(activeMonthYear);
   }
 
   async function seedTodosFromTemplates() {
     if (!snapshot) return;
-    const response = await fetch("/api/todos/seed", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ periodId: snapshot.id }),
+    await mutate("/api/todos", "POST", {
+      action: "SEED",
+      payload: { periodId: snapshot.id },
     });
-    if (!response.ok) {
-      const data = (await response.json()) as { error?: string };
-      throw new Error(data.error ?? "Gagal generate todo dari template");
-    }
-    if (activeMonthYear) loadSnapshot(activeMonthYear);
   }
 
   async function editLoan(
