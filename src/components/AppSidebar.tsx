@@ -75,11 +75,11 @@ export function AppSidebar({
                 type="button"
                 title={isCollapsed ? item.label : undefined}
                 onClick={() => onTabChange(item.id)}
-                className={`flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
+                className={`flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
                   isCollapsed ? "justify-center px-0 rounded-xl" : ""
                 } ${
                   isActive
-                    ? "bg-slate-800/90 text-white font-semibold shadow-sm border border-slate-700/60"
+                    ? "bg-slate-800/90 text-white font-semibold shadow-sm border-slate-700/60"
                     : "text-slate-400 hover:bg-slate-900 hover:text-slate-200"
                 }`}
               >
