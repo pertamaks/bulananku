@@ -229,9 +229,12 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <div className="flex items-center gap-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Wallet className="size-4" /> Pemasukan &amp; Potongan
-          </CardTitle>
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Wallet className="size-4" /> Pemasukan &amp; Potongan
+            </CardTitle>
+            <p className="mt-0.5 text-[11px] text-slate-400">Dari mana uang masuk — dan apa yang langsung dipotong.</p>
+          </div>
           {onAdd && (
             <Button
               variant="outline"

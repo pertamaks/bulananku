@@ -33,9 +33,8 @@ export function AppSidebar({
     <>
       {/* ── DESKTOP SIDEBAR (md and above) ── */}
       <aside
-        className={`hidden md:flex flex-col bg-slate-950 text-slate-300 transition-all duration-300 ease-in-out ${
-          isCollapsed ? "w-16" : "w-52"
-        }`}
+        className={`hidden md:flex flex-col bg-slate-950 text-slate-300 transition-all duration-300 ease-in-out ${isCollapsed ? "w-16" : "w-52"
+          }`}
       >
         {/* Brand Header */}
         <div className="flex h-20 items-center justify-between px-4 border-b border-slate-800/80">
@@ -50,7 +49,7 @@ export function AppSidebar({
             </button>
             {!isCollapsed && (
               <div>
-                <h2 className="text-lg font-bold tracking-tight text-white">bulananku</h2>
+                <h2 className="text-lg font-bold tracking-tight text-white">Bulananku</h2>
                 <p className="text-[11px] font-medium text-slate-400">
                   Keuangan Rumah Tangga
                 </p>
@@ -75,13 +74,11 @@ export function AppSidebar({
                 type="button"
                 title={isCollapsed ? item.label : undefined}
                 onClick={() => onTabChange(item.id)}
-                className={`flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${
-                  isCollapsed ? "justify-center px-0 rounded-xl" : ""
-                } ${
-                  isActive
+                className={`flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${isCollapsed ? "justify-center px-0 rounded-xl" : ""
+                  } ${isActive
                     ? "bg-slate-800/90 text-white font-semibold shadow-sm border-slate-700/60"
                     : "text-slate-400 hover:bg-slate-900 hover:text-slate-200"
-                }`}
+                  }`}
               >
                 <Icon className={`size-4.5 shrink-0 ${isActive ? "text-emerald-400" : "text-slate-400"}`} />
                 {!isCollapsed && <span>{item.label}</span>}
@@ -119,18 +116,15 @@ export function AppSidebar({
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 transition-all duration-200 ${
-                isActive ? "text-emerald-600" : "text-slate-400"
-              }`}
+              className={`flex flex-1 flex-col items-center justify-center gap-1 transition-all duration-200 ${isActive ? "text-emerald-600" : "text-slate-400"
+                }`}
             >
-              <div className={`flex items-center justify-center rounded-xl transition-all duration-200 ${
-                isActive ? "bg-emerald-50 px-4 py-1" : "px-4 py-1"
-              }`}>
+              <div className={`flex items-center justify-center rounded-xl transition-all duration-200 ${isActive ? "bg-emerald-50 px-4 py-1" : "px-4 py-1"
+                }`}>
                 <Icon className={`size-5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
               </div>
-              <span className={`text-[11px] font-semibold leading-none ${
-                isActive ? "text-emerald-600" : "text-slate-400"
-              }`}>
+              <span className={`text-[11px] font-semibold leading-none ${isActive ? "text-emerald-600" : "text-slate-400"
+                }`}>
                 {item.label}
               </span>
             </button>

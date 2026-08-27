@@ -71,7 +71,7 @@ export function Dashboard() {
     fetch("/api/todo-template", { cache: "no-store" })
       .then((response) => response.json())
       .then((data: TodoTemplate[]) => setTemplates(data))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -467,9 +467,9 @@ export function Dashboard() {
         {/* Mobile-only branding strip (replaces the old hamburger top bar) */}
         <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md md:hidden">
           <div className="flex size-7 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V22H4V12" /><path d="M22 7H2v5h20V7z" /><path d="M12 22V7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" /></svg>
           </div>
-          <span className="font-bold text-sm tracking-tight text-slate-900">bulananku</span>
+          <span className="font-bold text-sm tracking-tight text-slate-900">Bulananku</span>
           {activeMonthName && (
             <span className="ml-auto text-xs font-medium text-slate-400">{activeMonthName}</span>
           )}
@@ -481,7 +481,7 @@ export function Dashboard() {
             <>
               <div>
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-                  Selamat Datang! 👋
+                  Selamat Datang!
                 </h1>
                 <p className="text-xs font-medium text-slate-500">
                   Kelola dan pantau arus keuangan keluarga dengan mudah
@@ -501,7 +501,7 @@ export function Dashboard() {
             <>
               <div>
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-                  Pengaturan Aplikasi ⚙️
+                  Pengaturan Aplikasi
                 </h1>
                 <p className="text-xs font-medium text-slate-500">
                   Kelola master template to-do awal bulan dan preferensi sistem
@@ -553,8 +553,8 @@ export function Dashboard() {
                   <>
                     {/* 2-Row Optimized Cards Grid for Desktop */}
                     <div className="space-y-4">
-                      {/* Row 1: 3 Cards Utama (Kotor, Bersih, Sisa) */}
-                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                      {/* Row 1: Total Pemasukan | Total Potongan | Pemasukan Bersih */}
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
                         {/* Card 1: Total Pemasukan Kotor */}
                         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
                           <div className="flex items-center justify-between gap-1">
@@ -568,10 +568,26 @@ export function Dashboard() {
                               {formatIDR(totalGrossIncome)}
                             </p>
                           </div>
-                          <p className="text-[11px] text-slate-400">Basis A (Semua Item)</p>
+                          <p className="text-[11px] text-slate-400">Semua Item</p>
                         </div>
 
-                        {/* Card 2: Pemasukan Bersih */}
+                        {/* Card 2: Total Potongan */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Total Potongan</p>
+                            <span className="shrink-0 rounded-full bg-red-50 px-2.5 py-0.5 text-[10px] font-bold text-red-600">
+                              Deduction
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-red-500">
+                              {formatIDR(totalDeductions)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Dipotong dari Pemasukan</p>
+                        </div>
+
+                        {/* Card 3: Pemasukan Bersih */}
                         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <p className="text-xs font-semibold text-slate-500">Pemasukan Bersih</p>
@@ -584,28 +600,12 @@ export function Dashboard() {
                               {formatIDR(snapshot.totalNetIncome)}
                             </p>
                           </div>
-                          <p className="text-[11px] text-slate-400">Basis B (Pasca Potongan)</p>
-                        </div>
-
-                        {/* Card 3: Sisa / Belum Teralokasi */}
-                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0 sm:col-span-2 lg:col-span-1">
-                          <div className="flex items-center justify-between gap-1">
-                            <p className="text-xs font-semibold text-slate-500">Sisa Uang (Belum Teralokasi)</p>
-                            <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">
-                              Free Cash
-                            </span>
-                          </div>
-                          <div className="my-2">
-                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-indigo-600">
-                              {formatIDR(unallocated)}
-                            </p>
-                          </div>
-                          <p className="text-[11px] text-slate-400">Sisa Uang Bulanan</p>
+                          <p className="text-[11px] text-slate-400">Pasca Potongan</p>
                         </div>
                       </div>
 
-                      {/* Row 2: 2 Cards Alokasi Pendukung (Tabungan & Pengeluaran) */}
-                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                      {/* Row 2: Total Tabungan | Total Pengeluaran | Sisa Uang */}
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
                         {/* Card 4: Total Tabungan */}
                         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
                           <div className="flex items-center justify-between gap-1">
@@ -619,7 +619,7 @@ export function Dashboard() {
                               {formatIDR(tabunganTotal)}
                             </p>
                           </div>
-                          <p className="text-[11px] text-slate-400">Grup Tabungan Masa Depan</p>
+                          <p className="text-[11px] text-slate-400">Grup Tabungan</p>
                         </div>
 
                         {/* Card 5: Total Pengeluaran */}
@@ -635,18 +635,33 @@ export function Dashboard() {
                               {formatIDR(pengeluaranTotal)}
                             </p>
                           </div>
-                          <p className="text-[11px] text-slate-400">Grup Pos Pengeluaran Rutin</p>
+                          <p className="text-[11px] text-slate-400">Grup Pos Pengeluaran Bulanan</p>
+                        </div>
+
+                        {/* Card 6: Sisa Uang */}
+                        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-sm transition-all hover:shadow-md min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-xs font-semibold text-slate-500">Sisa Uang</p>
+                            <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                              Free Cash
+                            </span>
+                          </div>
+                          <div className="my-2">
+                            <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-indigo-600">
+                              {formatIDR(unallocated)}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-slate-400">Belum Teralokasi</p>
                         </div>
                       </div>
                     </div>
 
                     {/* Balance Status Banner */}
                     <div
-                      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3 text-xs font-medium shadow-sm transition-all ${
-                        isBalanced
-                          ? "border-slate-200/80 bg-white text-slate-800"
-                          : "border-amber-200 bg-amber-50 text-amber-900"
-                      }`}
+                      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-3 text-xs font-medium shadow-sm transition-all ${isBalanced
+                        ? "border-slate-200/80 bg-white text-slate-800"
+                        : "border-amber-200 bg-amber-50 text-amber-900"
+                        }`}
                     >
                       <div className="flex items-center gap-2.5">
                         <span className={`flex size-5 items-center justify-center rounded-full text-[11px] font-bold ${isBalanced ? "bg-emerald-600 text-white" : "bg-amber-600 text-white"}`}>
@@ -707,24 +722,24 @@ export function Dashboard() {
           </div>
         </main>
 
-      {newPeriodOpen && (
-        <NewPeriodDialog
-          onOpenChange={setNewPeriodOpen}
-          previous={prefill ?? snapshot}
-          onCreate={createPeriod}
-        />
-      )}
+        {newPeriodOpen && (
+          <NewPeriodDialog
+            onOpenChange={setNewPeriodOpen}
+            previous={prefill ?? snapshot}
+            onCreate={createPeriod}
+          />
+        )}
 
-      {templateOpen && (
-        <TodoTemplateManager
-          onOpenChange={setTemplateOpen}
-          templates={templates}
-          onAdd={addTemplate}
-          onRename={renameTemplate}
-          onToggleActive={toggleTemplateActive}
-          onDelete={deleteTemplate}
-        />
-      )}
+        {templateOpen && (
+          <TodoTemplateManager
+            onOpenChange={setTemplateOpen}
+            templates={templates}
+            onAdd={addTemplate}
+            onRename={renameTemplate}
+            onToggleActive={toggleTemplateActive}
+            onDelete={deleteTemplate}
+          />
+        )}
       </div>
     </div>
   );

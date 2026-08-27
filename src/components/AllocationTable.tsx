@@ -243,6 +243,11 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
             const rows = group === "TABUNGAN" ? tabungan : pengeluaran;
             return (
               <TabsContent key={group} value={group}>
+                <p className="mb-3 text-[11px] text-slate-400">
+                  {group === "TABUNGAN"
+                    ? "Disisihkan sebelum dihabiskan."
+                    : "Kebutuhan bulan ini, setelah tabungan diamankan."}
+                </p>
                 <Table>
                   <TableHeader>
                     <TableRow>
