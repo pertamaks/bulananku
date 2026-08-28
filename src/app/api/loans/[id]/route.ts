@@ -63,7 +63,12 @@ export async function PATCH(
     const nextInstallmentNumber = (loan.paidMonths || 0) + 1;
     const paymentAmount = typeof body.amount === "number" && body.amount > 0 ? body.amount : loan.monthlyInstallment;
     const paidMonths = nextInstallmentNumber;
-    const newStatus = deriveLoanStatus({ ...loan, paidMonths });
+
+    const simulatedPayments = [
+      ...(loan.payments || []),
+      { amount: paymentAmount } as any,
+    ];
+    const newStatus = deriveLoanStatus({ ...loan, paidMonths, payments: simulatedPayments });
 
     const batchOps = [
       db.insert(loanPaymentHistory).values({

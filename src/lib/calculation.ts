@@ -119,32 +119,40 @@ export function computeMonthlySnapshot(
 }
 
 /**
- * SRD 3.4: Remaining = Total Amount - (Paid Months * Monthly Installment)
+ * SRD 3.4: Remaining = Total Amount - Total Paid
+ * Calculates exact sum from payments array if available, otherwise falls back to paidMonths * monthlyInstallment
  */
 export function calculateLoanRemaining(loan: {
   totalAmount: number;
   paidMonths: number;
   monthlyInstallment: number;
+  payments?: { amount: number }[];
 }): number {
-  const paid = loan.paidMonths * loan.monthlyInstallment;
+  let paid = 0;
+  if (loan.payments && loan.payments.length > 0) {
+    paid = loan.payments.reduce((sum, p) => sum + p.amount, 0);
+  } else {
+    paid = loan.paidMonths * loan.monthlyInstallment;
+  }
   return round2(Math.max(loan.totalAmount - paid, 0));
 }
 
 /**
  * SRD 3.4: status becomes LUNAS automatically when
- * Paid Months == Term Months or Remaining == 0.
+ * Remaining <= 0 or Paid Months >= Term Months.
  */
 export function deriveLoanStatus(loan: {
   termMonths: number;
   paidMonths: number;
   totalAmount: number;
   monthlyInstallment: number;
+  payments?: { amount: number }[];
 }): LoanStatus {
   const remaining = calculateLoanRemaining(loan);
   if (loan.totalAmount > 0 && remaining <= 0) {
     return "LUNAS";
   }
-  if (loan.termMonths > 0 && loan.paidMonths >= loan.termMonths) {
+  if (loan.termMonths > 0 && loan.paidMonths >= loan.termMonths && remaining <= 0) {
     return "LUNAS";
   }
   return "BELUM_LUNAS";

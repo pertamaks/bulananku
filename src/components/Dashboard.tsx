@@ -212,11 +212,16 @@ export function Dashboard() {
     loadLoans();
   }
 
-  async function payInstallment(id: string) {
+  async function payInstallment(id: string, options?: { amount?: number; note?: string }) {
     await fetch(`/api/loans/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "pay" }),
+      body: JSON.stringify({
+        action: "pay",
+        amount: options?.amount,
+        note: options?.note,
+        periodMonthYear: activeMonthYear || undefined,
+      }),
     });
     loadLoans();
   }

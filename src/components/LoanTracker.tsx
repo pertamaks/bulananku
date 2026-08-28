@@ -46,7 +46,7 @@ type Props = {
   loans: InternalLoan[];
   savingsBuckets?: string[];
   onAddLoan: (payload: AddPayload) => Promise<void>;
-  onPayInstallment: (id: string) => Promise<void>;
+  onPayInstallment: (id: string, options?: { amount?: number; note?: string }) => Promise<void>;
   onEditLoan: (id: string, payload: EditPayload) => Promise<void>;
   onDeletePayment?: (loanId: string, paymentId: string) => Promise<void>;
   onDeleteLoan: (id: string) => Promise<void>;
@@ -82,6 +82,9 @@ export function LoanTracker({
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [editing, setEditing] = useState<InternalLoan | null>(null);
+  const [payingLoan, setPayingLoan] = useState<InternalLoan | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payNote, setPayNote] = useState("");
   const [expandedHistories, setExpandedHistories] = useState<Record<string, boolean>>({});
   const [editForm, setEditForm] = useState<EditForm>({
     sourceName: "",
@@ -202,15 +205,54 @@ export function LoanTracker({
     }
   }
 
+  function openPayModal(loan: InternalLoan) {
+    setPayingLoan(loan);
+    const payments = loan.payments || [];
+    const totalPaid = payments.length > 0
+      ? payments.reduce((sum, p) => sum + p.amount, 0)
+      : loan.paidMonths * loan.monthlyInstallment;
+    const remaining = Math.max(0, loan.totalAmount - totalPaid);
+    
+    // Default to monthly installment or remaining amount if less
+    const defaultAmount = Math.min(loan.monthlyInstallment, remaining > 0 ? remaining : loan.monthlyInstallment);
+    setPayAmount(String(defaultAmount));
+    setPayNote("");
+  }
+
+  async function handleConfirmPayment(event: React.FormEvent) {
+    event.preventDefault();
+    if (!payingLoan) return;
+    const amount = Number(payAmount) || 0;
+    if (amount <= 0) {
+      window.alert("Nominal pembayaran harus lebih dari 0");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await onPayInstallment(payingLoan.id, {
+        amount,
+        note: payNote.trim() || undefined,
+      });
+      setPayingLoan(null);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Gagal memproses pembayaran");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   function renderLoan(loan: InternalLoan) {
     const isMultiMonth = loan.termMonths >= 2;
-    const paidAmount = loan.paidMonths * loan.monthlyInstallment;
+    const payments = loan.payments || [];
+    const totalPaid = payments.length > 0
+      ? payments.reduce((sum, p) => sum + p.amount, 0)
+      : loan.paidMonths * loan.monthlyInstallment;
+    const remaining = Math.max(0, loan.totalAmount - totalPaid);
     const progress =
-      loan.termMonths > 0
-        ? Math.min(100, (loan.paidMonths / loan.termMonths) * 100)
+      loan.totalAmount > 0
+        ? Math.min(100, (totalPaid / loan.totalAmount) * 100)
         : 0;
     const isHistoryExpanded = !!expandedHistories[loan.id];
-    const payments = loan.payments || [];
 
     return (
       <div key={loan.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition-all hover:border-slate-300">
@@ -219,13 +261,12 @@ export function LoanTracker({
             <p className="font-semibold text-sm text-slate-900">{loan.itemName}</p>
             <p className="text-xs text-slate-500 mt-0.5">
               dari {loan.sourceName} •{" "}
-              {isMultiMonth ? (
-                <span className="font-medium text-slate-700">
-                  {formatIDR(paidAmount)}/{formatIDR(loan.totalAmount)}
-                </span>
+              {loan.status === "LUNAS" ? (
+                <span className="font-medium text-emerald-600">Lunas ({formatIDR(loan.totalAmount)})</span>
               ) : (
                 <span className="font-medium text-slate-700">
-                  {formatIDR(loan.totalAmount)}
+                  {formatIDR(totalPaid)}/{formatIDR(loan.totalAmount)}{" "}
+                  <span className="text-slate-400 font-normal">(Sisa: {formatIDR(remaining)})</span>
                 </span>
               )}
             </p>
@@ -266,17 +307,27 @@ export function LoanTracker({
           </div>
         </div>
 
-        {isMultiMonth && (
+        {loan.status !== "LUNAS" && (
           <Progress value={progress} className="mt-3 h-1.5 bg-slate-100" />
         )}
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            {isMultiMonth ? (
-              <p className="text-xs text-slate-500 tabular-nums">
-                <span className="font-medium text-slate-700">{loan.paidMonths}/{loan.termMonths} bulan</span> • {formatIDR(loan.monthlyInstallment)}/bln
-              </p>
-            ) : (
+            {isMultiMonth ? (() => {
+                const paidCount = payments.length || loan.paidMonths;
+                const isOverTerm = paidCount > loan.termMonths;
+                return (
+                  <p className="text-xs text-slate-500 tabular-nums">
+                    <span className={`font-medium ${isOverTerm ? "text-amber-600" : "text-slate-700"}`}>
+                      {paidCount}/{loan.termMonths} cicilan
+                    </span>
+                    {isOverTerm && (
+                      <span className="ml-1 text-amber-500 text-[10px]">⚠ melebihi tenor</span>
+                    )}
+                    {" "}• {formatIDR(loan.monthlyInstallment)}/bln
+                  </p>
+                );
+              })() : (
               <p className="text-xs text-slate-500 tabular-nums">
                 {loan.status === "LUNAS" ? "Sudah lunas" : "1x Pembayaran"}
               </p>
@@ -298,10 +349,10 @@ export function LoanTracker({
             <Button
               variant="outline"
               size="sm"
-              className="h-7 text-xs rounded-xl font-medium"
-              onClick={() => onPayInstallment(loan.id)}
+              className="h-7 text-xs rounded-xl font-medium text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+              onClick={() => openPayModal(loan)}
             >
-              {isMultiMonth ? "Bayar Cicilan" : "Bayar Lunas"}
+              Bayar Kasbon
             </Button>
           )}
         </div>
@@ -323,19 +374,26 @@ export function LoanTracker({
               return (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between text-xs bg-slate-50/80 rounded-xl px-2.5 py-1.5 border border-slate-100"
+                  className="text-xs bg-slate-50/80 rounded-xl px-2.5 py-2 border border-slate-100 space-y-0.5"
                 >
-                  <div>
-                    <span className="font-semibold text-slate-800">
-                      Cicilan #{p.installmentNumber}:
-                    </span>{" "}
-                    <span className="font-medium text-slate-700">
-                      {formatIDR(p.amount)}
-                    </span>
-                    <span className="text-[10px] text-slate-400 ml-2">
-                      ({paidDate})
-                    </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-semibold text-slate-800">
+                        #{p.installmentNumber}:
+                      </span>{" "}
+                      <span className="font-medium text-slate-700">
+                        {formatIDR(p.amount)}
+                      </span>
+                      <span className="text-[10px] text-slate-400 ml-1.5">
+                        {paidDate}
+                      </span>
+                    </div>
                   </div>
+                  {p.note && (
+                    <p className="text-[11px] text-slate-500 italic pl-0.5">
+                      "{p.note}"
+                    </p>
+                  )}
                 </div>
               );
             })}
@@ -814,6 +872,120 @@ export function LoanTracker({
               Simpan Perubahan
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Bayar Kasbon (Nominal Custom & Quick Action) */}
+      <Dialog open={payingLoan !== null} onOpenChange={(open) => !open && setPayingLoan(null)}>
+        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          {payingLoan && (
+            <form onSubmit={handleConfirmPayment} noValidate className="flex flex-col flex-1">
+              <DialogHeader className="p-6 pb-2 border-b border-slate-100">
+                <DialogTitle className="text-xl font-bold text-slate-900">Bayar Kasbon</DialogTitle>
+                <DialogDescription className="text-xs text-slate-500">
+                  Bayar cicilan atau masukkan nominal custom untuk pinjaman <strong>{payingLoan.itemName}</strong>.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 p-6 py-4">
+                {/* Summary Info */}
+                {(() => {
+                  const payments = payingLoan.payments || [];
+                  const totalPaid = payments.length > 0
+                    ? payments.reduce((sum, p) => sum + p.amount, 0)
+                    : payingLoan.paidMonths * payingLoan.monthlyInstallment;
+                  const remaining = Math.max(0, payingLoan.totalAmount - totalPaid);
+                  return (
+                    <div className="rounded-2xl bg-slate-50 p-3.5 border border-slate-100 space-y-2">
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Total Pinjaman:</span>
+                        <span className="font-semibold text-slate-800">{formatIDR(payingLoan.totalAmount)}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Sudah Terbayar:</span>
+                        <span className="font-semibold text-emerald-600">{formatIDR(totalPaid)}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600 border-t border-slate-200/60 pt-1.5 font-medium">
+                        <span>Sisa Pinjaman:</span>
+                        <span className="font-bold text-amber-700">{formatIDR(remaining)}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Quick Selection Buttons */}
+                {(() => {
+                  const payments = payingLoan.payments || [];
+                  const totalPaid = payments.length > 0
+                    ? payments.reduce((sum, p) => sum + p.amount, 0)
+                    : payingLoan.paidMonths * payingLoan.monthlyInstallment;
+                  const remaining = Math.max(0, payingLoan.totalAmount - totalPaid);
+                  return (
+                    <div className="space-y-1.5">
+                      <Label className="text-xs text-slate-500">Pilihan Cepat:</Label>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 rounded-xl text-xs font-medium"
+                          onClick={() => setPayAmount(String(payingLoan.monthlyInstallment))}
+                        >
+                          1x Cicilan ({formatIDR(payingLoan.monthlyInstallment)})
+                        </Button>
+                        {remaining > 0 && remaining !== payingLoan.monthlyInstallment && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-8 rounded-xl text-xs font-medium text-amber-800 border-amber-200 bg-amber-50/50 hover:bg-amber-100/50"
+                            onClick={() => setPayAmount(String(remaining))}
+                          >
+                            Lunasi Sisa ({formatIDR(remaining)})
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Custom Amount Input */}
+                <div className="space-y-2">
+                  <Label htmlFor="pay-amount">Nominal yang Dibayarkan (Rp)</Label>
+                  <Input
+                    id="pay-amount"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Contoh: 500.000"
+                    className="rounded-xl border-slate-300 font-semibold text-slate-900"
+                    value={formatThousands(payAmount)}
+                    onChange={(e) => setPayAmount(parseThousands(e.target.value))}
+                    required
+                  />
+                </div>
+
+                {/* Optional Note */}
+                <div className="space-y-2">
+                  <Label htmlFor="pay-note">Catatan Pembayaran (Opsional)</Label>
+                  <Input
+                    id="pay-note"
+                    placeholder="Contoh: Pembayaran cicilan ke-2 via transfer"
+                    className="rounded-xl border-slate-300"
+                    value={payNote}
+                    onChange={(e) => setPayNote(e.target.value)}
+                  />
+                </div>
+              </div>
+              <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+                <Button
+                  type="submit"
+                  className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                  disabled={submitting || !payAmount || Number(payAmount) <= 0}
+                >
+                  {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
     </Card>
