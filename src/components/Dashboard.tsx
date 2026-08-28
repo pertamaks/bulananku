@@ -235,6 +235,16 @@ export function Dashboard() {
     if (activeMonthYear) loadSnapshot(activeMonthYear);
   }
 
+  async function saveIncomesBatch(incomes: any[]) {
+    if (!activeMonthYear) return;
+    await mutate(`/api/periods/${activeMonthYear}`, "PUT", { incomes });
+  }
+
+  async function saveAllocationsBatch(allocations: any[]) {
+    if (!activeMonthYear) return;
+    await mutate(`/api/periods/${activeMonthYear}`, "PUT", { allocations });
+  }
+
   async function addIncome(payload: {
     title: string;
     amount: number;
@@ -693,12 +703,14 @@ export function Dashboard() {
                         <IncomeSection
                           incomes={snapshot.incomes}
                           totalNetIncome={snapshot.totalNetIncome}
+                          onSaveBatch={saveIncomesBatch}
                           onAdd={addIncome}
                           onEdit={editIncome}
                           onDelete={deleteIncome}
                         />
                         <AllocationTable
                           allocations={snapshot.allocations}
+                          onSaveBatch={saveAllocationsBatch}
                           onAdd={addAllocation}
                           onEdit={editAllocation}
                           onDelete={deleteAllocation}

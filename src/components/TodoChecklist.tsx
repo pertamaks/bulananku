@@ -33,6 +33,7 @@ type Props = {
 };
 
 export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSeedFromTemplates, hasActiveTemplates }: Props) {
+  const [isEditingSection, setIsEditingSection] = useState(false);
   const [editing, setEditing] = useState<MonthlyTodo | null>(null);
   const [taskName, setTaskName] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -100,14 +101,52 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
   }
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <ListChecks className="size-4" /> To-Do Awal Bulan
-        </CardTitle>
-        <span className="text-xs text-muted-foreground">
-          {doneCount}/{todos.length} selesai
-        </span>
+    <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
+      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <div className="flex items-center gap-2">
+            <ListChecks className="size-4 text-slate-700" />
+            <CardTitle className="text-base font-bold text-slate-900">To-Do Awal Bulan</CardTitle>
+            <span className="text-xs text-muted-foreground ml-1">
+              ({doneCount}/{todos.length})
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isEditingSection ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs"
+                  onClick={() => setAddingNew(true)}
+                >
+                  <Plus className="size-3.5" /> Tambah
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-2.5 rounded-xl text-xs text-slate-600 hover:text-slate-900"
+                  onClick={() => {
+                    setIsEditingSection(false);
+                    setAddingNew(false);
+                  }}
+                >
+                  Selesai
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                title="Kelola To-Do"
+                onClick={() => setIsEditingSection(true)}
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="space-y-2">
         {todos.map((todo) => (
@@ -125,26 +164,28 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
                 {todo.taskName}
               </span>
             </label>
-            <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label="Edit"
-                onClick={() => openEdit(todo)}
-              >
-                <Pencil className="size-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label="Hapus"
-                onClick={() => handleDelete(todo)}
-              >
-                <Trash2 className="size-3.5 text-red-500" />
-              </Button>
-            </div>
+            {isEditingSection && (
+              <div className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  aria-label="Edit"
+                  onClick={() => openEdit(todo)}
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 text-rose-500 hover:text-rose-600"
+                  aria-label="Hapus"
+                  onClick={() => handleDelete(todo)}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+            )}
           </div>
         ))}
 

@@ -77,6 +77,7 @@ export function LoanTracker({
   onDeletePayment,
   onDeleteLoan,
 }: Props) {
+  const [isEditingSection, setIsEditingSection] = useState(false);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
@@ -240,24 +241,28 @@ export function LoanTracker({
             >
               {loan.status === "LUNAS" ? "Lunas" : "Belum Lunas"}
             </Badge>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7 rounded-lg text-slate-400 hover:text-slate-700"
-              aria-label="Edit"
-              onClick={() => openEdit(loan)}
-            >
-              <Pencil className="size-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7 rounded-lg text-slate-400 hover:text-rose-600"
-              aria-label="Hapus"
-              onClick={() => handleDelete(loan)}
-            >
-              <Trash2 className="size-3.5 text-rose-500" />
-            </Button>
+            {isEditingSection && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 rounded-lg text-slate-400 hover:text-slate-700"
+                  aria-label="Edit"
+                  onClick={() => openEdit(loan)}
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 rounded-lg text-slate-400 hover:text-rose-600"
+                  aria-label="Hapus"
+                  onClick={() => handleDelete(loan)}
+                >
+                  <Trash2 className="size-3.5 text-rose-500" />
+                </Button>
+              </>
+            )}
           </div>
         </div>
 
@@ -331,21 +336,6 @@ export function LoanTracker({
                       ({paidDate})
                     </span>
                   </div>
-                  {onDeletePayment && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-6 text-slate-400 hover:text-rose-600 rounded-md"
-                      title="Hapus / batalkan pembayaran ini"
-                      onClick={() => {
-                        if (window.confirm(`Hapus catatan pembayaran cicilan #${p.installmentNumber}?`)) {
-                          void onDeletePayment(loan.id, p.id);
-                        }
-                      }}
-                    >
-                      <Trash2 className="size-3 text-rose-400 hover:text-rose-600" />
-                    </Button>
-                  )}
                 </div>
               );
             })}
@@ -356,28 +346,53 @@ export function LoanTracker({
   }
 
   return (
-    <Card className="rounded-3xl border border-slate-200/80 bg-white/80 backdrop-blur-md shadow-sm">
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <div className="flex items-center gap-2">
-          <HandCoins className="size-4 text-amber-500" />
-          <CardTitle className="text-base">Kasbon Tabungan</CardTitle>
+    <Card className={`rounded-3xl border border-slate-200/80 bg-white/80 backdrop-blur-md shadow-sm ${isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}`}>
+      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <div className="flex items-center gap-2">
+            <HandCoins className="size-4 text-amber-500" />
+            <CardTitle className="text-base font-bold text-slate-900">Kasbon Tabungan</CardTitle>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isEditingSection ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs"
+                  onClick={() => {
+                    setForm({
+                      ...EMPTY_FORM,
+                      sourceName: sourceSuggestions[0] ?? "",
+                    });
+                    setOpen(true);
+                  }}
+                >
+                  <Plus className="size-3.5" /> Tambah
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-2.5 rounded-xl text-xs text-slate-600 hover:text-slate-900"
+                  onClick={() => setIsEditingSection(false)}
+                >
+                  Selesai
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                title="Kelola Kasbon"
+                onClick={() => setIsEditingSection(true)}
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
+          </div>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-xl gap-1 text-xs"
-              onClick={() => {
-                setForm({
-                  ...EMPTY_FORM,
-                  sourceName: sourceSuggestions[0] ?? "",
-                });
-              }}
-            >
-              <Plus className="size-3.5" /> Tambah
-            </Button>
-          </DialogTrigger>
           <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
             <form id="add-loan-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1">
               <DialogHeader className="p-6 pb-2 border-b border-slate-100">

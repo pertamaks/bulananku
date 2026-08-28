@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDownCircle, ArrowUpCircle, Pencil, Plus, Trash2, Wallet } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { ArrowDownCircle, ArrowUpCircle, Check, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,6 +41,7 @@ import type { AllocationType, IncomeItem, IncomeType } from "@/lib/types";
 type Props = {
   incomes: IncomeItem[];
   totalNetIncome: number;
+  onSaveBatch?: (incomes: any[]) => Promise<void>;
   onAdd?: (payload: {
     title: string;
     amount: number;
@@ -49,7 +50,7 @@ type Props = {
     percentageValue?: number;
     targetIncomeId?: string | null;
   }) => Promise<void>;
-  onEdit: (
+  onEdit?: (
     id: string,
     payload: {
       title: string;
@@ -60,7 +61,7 @@ type Props = {
       targetIncomeId?: string | null;
     },
   ) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onDelete?: (id: string) => Promise<void>;
 };
 
 type EditForm = {
@@ -71,8 +72,20 @@ type EditForm = {
   targetIncomeId: string;
 };
 
-export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete }: Props) {
-  const [editing, setEditing] = useState<IncomeItem | null>(null);
+type DraftIncomeItem = {
+  id: string;
+  title: string;
+  type: IncomeType;
+  deductionType: AllocationType;
+  percentageValue?: number | null;
+  amount: number;
+  targetIncomeId?: string | null;
+};
+
+export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
+  const [isEditingSection, setIsEditingSection] = useState(false);
+  const [draftIncomes, setDraftIncomes] = useState<DraftIncomeItem[]>([]);
+  const [editingItem, setEditingItem] = useState<DraftIncomeItem | null>(null);
   const [form, setForm] = useState<EditForm>({
     title: "",
     type: "INCOME",
@@ -82,11 +95,95 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
   });
   const [submitting, setSubmitting] = useState(false);
 
-  const incomeItems = incomes.filter((item) => item.type === "INCOME");
-  const deductionItems = incomes.filter((item) => item.type === "DEDUCTION");
+  // Sync draft when entering edit mode or incomes change
+  useEffect(() => {
+    if (!isEditingSection) {
+      setDraftIncomes(
+        incomes.map((i) => ({
+          id: i.id,
+          title: i.title,
+          type: i.type,
+          deductionType: i.deductionType,
+          percentageValue: i.percentageValue,
+          amount: i.amount,
+          targetIncomeId: i.targetIncomeId,
+        })),
+      );
+    }
+  }, [incomes, isEditingSection]);
 
-  function openEdit(item: IncomeItem) {
-    setEditing(item);
+  const currentItems = isEditingSection ? draftIncomes : incomes;
+  const incomeItems = currentItems.filter((item) => item.type === "INCOME");
+  const deductionItems = currentItems.filter((item) => item.type === "DEDUCTION");
+
+  // Check if draft differs from prop incomes
+  const isDirty = useMemo(() => {
+    if (!isEditingSection) return false;
+    if (draftIncomes.length !== incomes.length) return true;
+    for (let i = 0; i < incomes.length; i++) {
+      const orig = incomes[i];
+      const draft = draftIncomes[i];
+      if (!orig || !draft) return true;
+      if (
+        orig.id !== draft.id ||
+        orig.title !== draft.title ||
+        orig.type !== draft.type ||
+        orig.deductionType !== draft.deductionType ||
+        (orig.percentageValue ?? null) !== (draft.percentageValue ?? null) ||
+        (orig.deductionType === "PERCENTAGE" ? false : orig.amount !== draft.amount) ||
+        (orig.targetIncomeId ?? null) !== (draft.targetIncomeId ?? null)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [draftIncomes, incomes, isEditingSection]);
+
+  function startEditing() {
+    setDraftIncomes(
+      incomes.map((i) => ({
+        id: i.id,
+        title: i.title,
+        type: i.type,
+        deductionType: i.deductionType,
+        percentageValue: i.percentageValue,
+        amount: i.amount,
+        targetIncomeId: i.targetIncomeId,
+      })),
+    );
+    setIsEditingSection(true);
+  }
+
+  function cancelEditing() {
+    setDraftIncomes(
+      incomes.map((i) => ({
+        id: i.id,
+        title: i.title,
+        type: i.type,
+        deductionType: i.deductionType,
+        percentageValue: i.percentageValue,
+        amount: i.amount,
+        targetIncomeId: i.targetIncomeId,
+      })),
+    );
+    setIsEditingSection(false);
+  }
+
+  async function handleSaveSection() {
+    if (!onSaveBatch) return;
+    setSubmitting(true);
+    try {
+      await onSaveBatch(draftIncomes);
+      setIsEditingSection(false);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Gagal menyimpan perubahan");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function openEdit(item: DraftIncomeItem) {
+    setEditingItem(item);
     setForm({
       title: item.title,
       type: item.type,
@@ -100,46 +197,67 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
     });
   }
 
-  async function handleSave(event: React.FormEvent) {
+  function handleSaveEditItem(event: React.FormEvent) {
     event.preventDefault();
-    if (!editing) return;
+    if (!editingItem) return;
     if (!form.title.trim()) {
       window.alert("Judul wajib diisi");
       return;
     }
-    setSubmitting(true);
-    try {
-      await onEdit(editing.id, {
-        title: form.title.trim(),
-        type: form.type,
-        amount: Number(form.value) || 0,
-        deductionType: form.deductionType,
-        percentageValue:
-          form.deductionType === "PERCENTAGE" ? Number(form.value) || 0 : undefined,
-        targetIncomeId:
-          form.type === "DEDUCTION"
-            ? form.targetIncomeId === "ALL" || !form.targetIncomeId
-              ? null
-              : form.targetIncomeId
-            : null,
-      });
-      setEditing(null);
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menyimpan");
-    } finally {
-      setSubmitting(false);
-    }
+    const val = Number(form.value) || 0;
+    setDraftIncomes((prev) =>
+      prev.map((i) =>
+        i.id === editingItem.id
+          ? {
+              ...i,
+              title: form.title.trim(),
+              type: form.type,
+              deductionType: form.deductionType,
+              percentageValue:
+                form.deductionType === "PERCENTAGE" ? val : null,
+              amount: form.deductionType === "PERCENTAGE" ? i.amount : val,
+              targetIncomeId:
+                form.type === "DEDUCTION"
+                  ? form.targetIncomeId === "ALL" || !form.targetIncomeId
+                    ? null
+                    : form.targetIncomeId
+                  : null,
+            }
+          : i,
+      ),
+    );
+    setEditingItem(null);
   }
 
-  function handleDelete(item: IncomeItem) {
-    if (window.confirm(`Hapus "${item.title}" dari periode ini?`)) {
-      void onDelete(item.id).catch((err: unknown) =>
-        window.alert(err instanceof Error ? err.message : "Gagal menghapus"),
-      );
-    }
+  function handleDeleteDraftItem(item: DraftIncomeItem) {
+    setDraftIncomes((prev) => prev.filter((i) => i.id !== item.id));
   }
 
-  function renderRows(items: IncomeItem[]) {
+  function handleAddDraftSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!addForm.title.trim()) return;
+    const parsedVal = Number(addForm.value) || 0;
+    const newItem: DraftIncomeItem = {
+      id: crypto.randomUUID(),
+      title: addForm.title.trim(),
+      type: addForm.type,
+      deductionType: addForm.deductionType,
+      percentageValue: addForm.deductionType === "PERCENTAGE" ? parsedVal : null,
+      amount: addForm.deductionType === "PERCENTAGE" ? 0 : parsedVal,
+      targetIncomeId: addForm.type === "DEDUCTION" && addForm.targetIncomeId !== "ALL" ? addForm.targetIncomeId : null,
+    };
+    setDraftIncomes((prev) => [...prev, newItem]);
+    setAddOpen(false);
+    setAddForm({
+      title: "",
+      type: "INCOME",
+      deductionType: "FIXED",
+      value: "",
+      targetIncomeId: "ALL",
+    });
+  }
+
+  function renderRows(items: (IncomeItem | DraftIncomeItem)[]) {
     return items.map((item) => (
       <TableRow key={item.id} className="group">
         <TableCell>
@@ -153,7 +271,7 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
           <div className="flex items-center gap-2">
             <span>{item.title}</span>
             {item.type === "DEDUCTION" && item.targetIncomeId && (() => {
-              const target = incomes.find((i) => i.id === item.targetIncomeId);
+              const target = incomeItems.find((i) => i.id === item.targetIncomeId);
               return target ? (
                 <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
                   {target.title}
@@ -165,28 +283,30 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
         <TableCell className="text-right tabular-nums">
           {formatIDR(item.amount)}
         </TableCell>
-        <TableCell className="w-20 text-right">
-          <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label="Edit"
-              onClick={() => openEdit(item)}
-            >
-              <Pencil className="size-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label="Hapus"
-              onClick={() => handleDelete(item)}
-            >
-              <Trash2 className="size-3.5 text-red-500" />
-            </Button>
-          </div>
-        </TableCell>
+        {isEditingSection && (
+          <TableCell className="w-20 text-right">
+            <div className="flex justify-end gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label="Edit"
+                onClick={() => openEdit(item as DraftIncomeItem)}
+              >
+                <Pencil className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7 text-rose-500 hover:text-rose-600"
+                aria-label="Hapus"
+                onClick={() => handleDeleteDraftItem(item as DraftIncomeItem)}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+          </TableCell>
+        )}
       </TableRow>
     ));
   }
@@ -200,64 +320,60 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
     targetIncomeId: "ALL",
   });
 
-  async function handleAddSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!addForm.title.trim() || !onAdd) return;
-    const parsedVal = Number(addForm.value) || 0;
-    setSubmitting(true);
-    try {
-      if (addForm.type === "INCOME") {
-        await onAdd({
-          title: addForm.title.trim(),
-          type: "INCOME",
-          amount: parsedVal,
-        });
-      } else {
-        await onAdd({
-          title: addForm.title.trim(),
-          type: "DEDUCTION",
-          amount: addForm.deductionType === "FIXED" ? parsedVal : 0,
-          deductionType: addForm.deductionType,
-          percentageValue: addForm.deductionType === "PERCENTAGE" ? parsedVal : 0,
-          targetIncomeId: addForm.targetIncomeId,
-        });
-      }
-      setAddOpen(false);
-      setAddForm({
-        title: "",
-        type: "INCOME",
-        deductionType: "FIXED",
-        value: "",
-        targetIncomeId: "ALL",
-      });
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menambah item");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <div className="flex items-center gap-3">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Wallet className="size-4" /> Pemasukan &amp; Potongan
-            </CardTitle>
-            <p className="mt-0.5 text-[11px] text-slate-400">Dari mana uang masuk — dan apa yang langsung dipotong.</p>
+    <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
+      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <CardTitle className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <Wallet className="size-4 text-emerald-600" /> Pemasukan &amp; Potongan
+          </CardTitle>
+          <div className="flex items-center gap-2 shrink-0">
+            {isEditingSection ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs"
+                  onClick={() => setAddOpen(true)}
+                >
+                  <Plus className="size-3.5" /> Tambah Item
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs text-slate-600 hover:text-slate-900"
+                  onClick={cancelEditing}
+                  disabled={submitting}
+                >
+                  <X className="size-3.5" /> Batal
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs disabled:opacity-50 disabled:pointer-events-none"
+                  onClick={handleSaveSection}
+                  disabled={submitting || !isDirty}
+                >
+                  <Check className="size-3.5" /> {submitting ? "Menyimpan..." : "Simpan"}
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                title="Edit Section"
+                onClick={startEditing}
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
           </div>
-          {onAdd && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-xl gap-1 text-xs"
-              onClick={() => setAddOpen(true)}
-            >
-              <Plus className="size-3.5" /> Tambah
-            </Button>
-          )}
         </div>
+        <p className="text-[11px] text-slate-400">
+          {isEditingSection
+            ? "Mode edit aktif. Tambah, ubah, atau hapus item di bawah lalu simpan."
+            : "Dari mana uang masuk — dan apa yang langsung dipotong."}
+        </p>
       </CardHeader>
       <CardContent className="space-y-4">
         <Table>
@@ -266,14 +382,14 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
               <TableHead className="w-8" />
               <TableHead>Pemasukan</TableHead>
               <TableHead className="text-right">Nominal</TableHead>
-              <TableHead className="w-20" />
+              {isEditingSection && <TableHead className="w-20" />}
             </TableRow>
           </TableHeader>
           <TableBody>
             {renderRows(incomeItems)}
             {incomeItems.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground">
+                <TableCell colSpan={isEditingSection ? 4 : 3} className="text-center text-muted-foreground">
                   Belum ada item pemasukan
                 </TableCell>
               </TableRow>
@@ -287,7 +403,7 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
               <TableHead className="w-8" />
               <TableHead>Potongan</TableHead>
               <TableHead className="text-right">Nominal</TableHead>
-              <TableHead className="w-20" />
+              {isEditingSection && <TableHead className="w-20" />}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -320,34 +436,36 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
                   <TableCell className="text-right tabular-nums font-semibold">
                     {formatIDR(item.amount)}
                   </TableCell>
-                  <TableCell className="w-20 text-right">
-                    <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        aria-label="Edit"
-                        onClick={() => openEdit(item)}
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        aria-label="Hapus"
-                        onClick={() => handleDelete(item)}
-                      >
-                        <Trash2 className="size-3.5 text-red-500" />
-                      </Button>
-                    </div>
-                  </TableCell>
+                  {isEditingSection && (
+                    <TableCell className="w-20 text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7"
+                          aria-label="Edit"
+                          onClick={() => openEdit(item as DraftIncomeItem)}
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 text-rose-500 hover:text-rose-600"
+                          aria-label="Hapus"
+                          onClick={() => handleDeleteDraftItem(item as DraftIncomeItem)}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}
             {deductionItems.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-slate-400">
+                <TableCell colSpan={isEditingSection ? 4 : 3} className="text-center text-sm text-slate-400">
                   Belum ada item potongan
                 </TableCell>
               </TableRow>
@@ -356,115 +474,115 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
         </Table>
       </CardContent>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="sm:max-w-md">
-          <form onSubmit={handleSave} noValidate>
-            <DialogHeader>
-              <DialogTitle>Edit Item</DialogTitle>
-              <DialogDescription>
-                Perubahan hanya berlaku untuk periode ini (snapshot bulan ini).
+      <Dialog open={editingItem !== null} onOpenChange={(open) => !open && setEditingItem(null)}>
+        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          <form onSubmit={handleSaveEditItem} noValidate className="flex flex-col flex-1">
+            <DialogHeader className="p-6 pb-2 border-b border-slate-100">
+              <DialogTitle className="text-xl font-bold text-slate-900">Edit Item</DialogTitle>
+              <DialogDescription className="text-xs text-slate-500">
+                Ubah informasi item. Perubahan akan disimpan saat Anda menekan Simpan Section.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="space-y-4 p-6 py-4">
               <div className="space-y-2">
-                <Label htmlFor="income-edit-title">Judul</Label>
+                <Label htmlFor="income-edit-title">Judul Item</Label>
                 <Input
                   id="income-edit-title"
+                  className="rounded-xl border-slate-300"
                   value={form.title}
                   onChange={(event) => setForm({ ...form, title: event.target.value })}
                   required
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="income-edit-type">Jenis</Label>
+                <Select
+                  value={form.type}
+                  onValueChange={(value) =>
+                    setForm({ ...form, type: value as IncomeType })
+                  }
+                >
+                  <SelectTrigger id="income-edit-type" className="rounded-xl border-slate-300">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    <SelectItem value="INCOME">Pemasukan</SelectItem>
+                    <SelectItem value="DEDUCTION">Potongan</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {form.type === "DEDUCTION" && (
                 <div className="space-y-2">
-                  <Label htmlFor="income-edit-type">Jenis</Label>
+                  <Label htmlFor="income-edit-deduction-type">Cara Potong</Label>
                   <Select
-                    value={form.type}
+                    value={form.deductionType}
                     onValueChange={(value) =>
-                      setForm({ ...form, type: value as IncomeType })
+                      setForm({ ...form, deductionType: value as AllocationType })
                     }
                   >
-                    <SelectTrigger id="income-edit-type">
+                    <SelectTrigger id="income-edit-deduction-type" className="rounded-xl border-slate-300">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="INCOME">Pemasukan</SelectItem>
-                      <SelectItem value="DEDUCTION">Potongan</SelectItem>
+                    <SelectContent className="rounded-2xl">
+                      <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
+                      <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="income-edit-value">
-                    {form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
-                      ? "Persen (%)"
-                      : "Nominal"}
-                  </Label>
-                  <Input
-                    id="income-edit-value"
-                    type={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "number" : "text"}
-                    inputMode={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
-                    min={0}
-                    step="any"
-                    value={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        value: form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
-                          ? event.target.value
-                          : parseThousands(event.target.value),
-                      })
-                    }
-                  />
-                </div>
+              )}
+              <div className="space-y-2">
+                <Label htmlFor="income-edit-value">
+                  {form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
+                    ? "Persentase (%)"
+                    : "Nominal (Rp)"}
+                </Label>
+                <Input
+                  id="income-edit-value"
+                  type={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "number" : "text"}
+                  inputMode={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
+                  min={0}
+                  step="any"
+                  className="rounded-xl border-slate-300"
+                  value={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      value: form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE"
+                        ? event.target.value
+                        : parseThousands(event.target.value),
+                    })
+                  }
+                />
               </div>
               {form.type === "DEDUCTION" && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="income-edit-deduction-type">Cara Potong</Label>
-                    <Select
-                      value={form.deductionType}
-                      onValueChange={(value) =>
-                        setForm({ ...form, deductionType: value as AllocationType })
-                      }
-                    >
-                      <SelectTrigger id="income-edit-deduction-type">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
-                        <SelectItem value="FIXED">Nominal tetap</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="income-edit-target">Sumber Pemasukan Target</Label>
-                    <Select
-                      value={form.targetIncomeId}
-                      onValueChange={(value) =>
-                        setForm({ ...form, targetIncomeId: value })
-                      }
-                    >
-                      <SelectTrigger id="income-edit-target">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="ALL">
-                          Semua Pemasukan (Total Basis A)
+                <div className="space-y-2">
+                  <Label htmlFor="income-edit-target">Sumber Pemasukan Target</Label>
+                  <Select
+                    value={form.targetIncomeId}
+                    onValueChange={(value) =>
+                      setForm({ ...form, targetIncomeId: value })
+                    }
+                  >
+                    <SelectTrigger id="income-edit-target" className="rounded-xl border-slate-300">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl">
+                      <SelectItem value="ALL">
+                        Semua Pemasukan (Total Basis A)
+                      </SelectItem>
+                      {incomeItems.map((inc) => (
+                        <SelectItem key={inc.id} value={inc.id}>
+                          {inc.title} ({formatIDR(inc.amount)})
                         </SelectItem>
-                        {incomeItems.map((inc) => (
-                          <SelectItem key={inc.id} value={inc.id}>
-                            {inc.title} ({formatIDR(inc.amount)})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               )}
             </div>
-            <DialogFooter>
-              <Button type="submit" disabled={submitting}>
-                Simpan
+            <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+              <Button type="submit" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+                Perbarui Item
               </Button>
             </DialogFooter>
           </form>
@@ -473,7 +591,7 @@ export function IncomeSection({ incomes, totalNetIncome, onAdd, onEdit, onDelete
       {/* Modal Add Item */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
-          <form id="add-income-form" onSubmit={handleAddSubmit} noValidate className="flex flex-col flex-1">
+          <form id="add-income-form" onSubmit={handleAddDraftSubmit} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
               <DialogTitle className="text-xl font-bold text-slate-900">Tambah Pemasukan / Potongan</DialogTitle>
               <DialogDescription className="text-xs text-slate-500">

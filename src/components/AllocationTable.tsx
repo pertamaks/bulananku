@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Pencil, PiggyBank, Plus, ReceiptText, Trash2 } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { Check, Pencil, PiggyBank, Plus, ReceiptText, Trash2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,9 +50,10 @@ type EditPayload = {
 
 type Props = {
   allocations: PeriodSnapshot["allocations"];
+  onSaveBatch?: (allocations: any[]) => Promise<void>;
   onAdd?: (payload: EditPayload) => Promise<void>;
-  onEdit: (id: string, payload: EditPayload) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onEdit?: (id: string, payload: EditPayload) => Promise<void>;
+  onDelete?: (id: string) => Promise<void>;
 };
 
 type EditForm = {
@@ -62,10 +63,19 @@ type EditForm = {
   value: string;
 };
 
+type DraftAllocationItem = {
+  id: string;
+  title: string;
+  group: GroupType;
+  allocationType: AllocationType;
+  percentageValue?: number | null;
+  allocatedAmount: number;
+};
 
-
-export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props) {
-  const [editing, setEditing] = useState<BudgetAllocation | null>(null);
+export function AllocationTable({ allocations, onSaveBatch }: Props) {
+  const [isEditingSection, setIsEditingSection] = useState(false);
+  const [draftAllocations, setDraftAllocations] = useState<DraftAllocationItem[]>([]);
+  const [editingItem, setEditingItem] = useState<DraftAllocationItem | null>(null);
   const [form, setForm] = useState<EditForm>({
     title: "",
     group: "TABUNGAN",
@@ -74,17 +84,91 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
   });
   const [submitting, setSubmitting] = useState(false);
 
-  const tabungan = allocations.filter((a) => a.group === "TABUNGAN");
-  const pengeluaran = allocations.filter((a) => a.group === "PENGELUARAN");
+  // Sync draft when entering edit mode or allocations change
+  useEffect(() => {
+    if (!isEditingSection) {
+      setDraftAllocations(
+        allocations.map((a) => ({
+          id: a.id,
+          title: a.title,
+          group: a.group,
+          allocationType: a.allocationType,
+          percentageValue: a.percentageValue,
+          allocatedAmount: a.allocatedAmount,
+        })),
+      );
+    }
+  }, [allocations, isEditingSection]);
 
-  const tabunganTotal = tabungan.reduce((sum, a) => sum + a.allocatedAmount, 0);
-  const pengeluaranTotal = pengeluaran.reduce(
-    (sum, a) => sum + a.allocatedAmount,
-    0,
-  );
+  const currentAllocations = isEditingSection ? draftAllocations : allocations;
+  const tabungan = currentAllocations.filter((a) => a.group === "TABUNGAN");
+  const pengeluaran = currentAllocations.filter((a) => a.group === "PENGELUARAN");
 
-  function openEdit(allocation: BudgetAllocation) {
-    setEditing(allocation);
+  // Check if draft differs from prop allocations
+  const isDirty = useMemo(() => {
+    if (!isEditingSection) return false;
+    if (draftAllocations.length !== allocations.length) return true;
+    for (let i = 0; i < allocations.length; i++) {
+      const orig = allocations[i];
+      const draft = draftAllocations[i];
+      if (!orig || !draft) return true;
+      if (
+        orig.id !== draft.id ||
+        orig.title !== draft.title ||
+        orig.group !== draft.group ||
+        orig.allocationType !== draft.allocationType ||
+        (orig.percentageValue ?? null) !== (draft.percentageValue ?? null) ||
+        (orig.allocationType === "PERCENTAGE" ? false : orig.allocatedAmount !== draft.allocatedAmount)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [draftAllocations, allocations, isEditingSection]);
+
+  function startEditing() {
+    setDraftAllocations(
+      allocations.map((a) => ({
+        id: a.id,
+        title: a.title,
+        group: a.group,
+        allocationType: a.allocationType,
+        percentageValue: a.percentageValue,
+        allocatedAmount: a.allocatedAmount,
+      })),
+    );
+    setIsEditingSection(true);
+  }
+
+  function cancelEditing() {
+    setDraftAllocations(
+      allocations.map((a) => ({
+        id: a.id,
+        title: a.title,
+        group: a.group,
+        allocationType: a.allocationType,
+        percentageValue: a.percentageValue,
+        allocatedAmount: a.allocatedAmount,
+      })),
+    );
+    setIsEditingSection(false);
+  }
+
+  async function handleSaveSection() {
+    if (!onSaveBatch) return;
+    setSubmitting(true);
+    try {
+      await onSaveBatch(draftAllocations);
+      setIsEditingSection(false);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Gagal menyimpan perubahan");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function openEdit(allocation: DraftAllocationItem) {
+    setEditingItem(allocation);
     setForm({
       title: allocation.title,
       group: allocation.group,
@@ -97,41 +181,38 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
     });
   }
 
-  async function handleSave(event: React.FormEvent) {
+  function handleSaveEditItem(event: React.FormEvent) {
     event.preventDefault();
-    if (!editing) return;
+    if (!editingItem) return;
     if (!form.title.trim()) {
       window.alert("Judul wajib diisi");
       return;
     }
-    setSubmitting(true);
-    try {
-      await onEdit(editing.id, {
-        title: form.title.trim(),
-        group: form.group,
-        allocationType: form.allocationType,
-        percentageValue:
-          form.allocationType === "PERCENTAGE" ? Number(form.value) || 0 : undefined,
-        fixedValue:
-          form.allocationType === "FIXED" ? Number(form.value) || 0 : undefined,
-      });
-      setEditing(null);
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menyimpan");
-    } finally {
-      setSubmitting(false);
-    }
+    const val = Number(form.value) || 0;
+    setDraftAllocations((prev) =>
+      prev.map((a) =>
+        a.id === editingItem.id
+          ? {
+              ...a,
+              title: form.title.trim(),
+              group: form.group,
+              allocationType: form.allocationType,
+              percentageValue:
+                form.allocationType === "PERCENTAGE" ? val : null,
+              allocatedAmount:
+                form.allocationType === "FIXED" ? val : a.allocatedAmount,
+            }
+          : a,
+      ),
+    );
+    setEditingItem(null);
   }
 
-  function handleDelete(allocation: BudgetAllocation) {
-    if (window.confirm(`Hapus "${allocation.title}" dari periode ini?`)) {
-      void onDelete(allocation.id).catch((err: unknown) =>
-        window.alert(err instanceof Error ? err.message : "Gagal menghapus"),
-      );
-    }
+  function handleDeleteDraftItem(allocation: DraftAllocationItem) {
+    setDraftAllocations((prev) => prev.filter((a) => a.id !== allocation.id));
   }
 
-  function renderRows(rows: PeriodSnapshot["allocations"]) {
+  function renderRows(rows: (BudgetAllocation | DraftAllocationItem)[]) {
     return rows.map((allocation) => (
       <TableRow key={allocation.id} className="group">
         <TableCell>
@@ -151,28 +232,30 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
         <TableCell className="text-right tabular-nums font-semibold">
           {formatIDR(allocation.allocatedAmount)}
         </TableCell>
-        <TableCell className="w-20 text-right">
-          <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label="Edit"
-              onClick={() => openEdit(allocation)}
-            >
-              <Pencil className="size-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-7"
-              aria-label="Hapus"
-              onClick={() => handleDelete(allocation)}
-            >
-              <Trash2 className="size-3.5 text-red-500" />
-            </Button>
-          </div>
-        </TableCell>
+        {isEditingSection && (
+          <TableCell className="w-20 text-right">
+            <div className="flex justify-end gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label="Edit"
+                onClick={() => openEdit(allocation as DraftAllocationItem)}
+              >
+                <Pencil className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7 text-rose-500 hover:text-rose-600"
+                aria-label="Hapus"
+                onClick={() => handleDeleteDraftItem(allocation as DraftAllocationItem)}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </div>
+          </TableCell>
+        )}
       </TableRow>
     ));
   }
@@ -185,49 +268,80 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
     value: "",
   });
 
-  async function handleAddSubmit(event: React.FormEvent) {
+  function handleAddDraftSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!addForm.title.trim() || !onAdd) return;
+    if (!addForm.title.trim()) return;
     const parsedVal = Number(addForm.value) || 0;
-    setSubmitting(true);
-    try {
-      await onAdd({
-        title: addForm.title.trim(),
-        group: addForm.group,
-        allocationType: addForm.allocationType,
-        percentageValue: addForm.allocationType === "PERCENTAGE" ? parsedVal : 0,
-        fixedValue: addForm.allocationType === "FIXED" ? parsedVal : 0,
-      });
-      setAddOpen(false);
-      setAddForm({
-        title: "",
-        group: "TABUNGAN",
-        allocationType: "PERCENTAGE",
-        value: "",
-      });
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : "Gagal menambah alokasi");
-    } finally {
-      setSubmitting(false);
-    }
+    const newItem: DraftAllocationItem = {
+      id: crypto.randomUUID(),
+      title: addForm.title.trim(),
+      group: addForm.group,
+      allocationType: addForm.allocationType,
+      percentageValue: addForm.allocationType === "PERCENTAGE" ? parsedVal : null,
+      allocatedAmount: addForm.allocationType === "FIXED" ? parsedVal : 0,
+    };
+    setDraftAllocations((prev) => [...prev, newItem]);
+    setAddOpen(false);
+    setAddForm({
+      title: "",
+      group: "TABUNGAN",
+      allocationType: "PERCENTAGE",
+      value: "",
+    });
   }
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <div className="flex items-center gap-3">
-          <CardTitle className="text-base">Alokasi Dana</CardTitle>
-          {onAdd && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 rounded-xl gap-1 text-xs"
-              onClick={() => setAddOpen(true)}
-            >
-              <Plus className="size-3.5" /> Tambah
-            </Button>
-          )}
+    <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
+      <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
+        <div className="flex items-center justify-between gap-4 w-full">
+          <CardTitle className="text-base font-bold text-slate-900">Alokasi Dana</CardTitle>
+          <div className="flex items-center gap-2 shrink-0">
+            {isEditingSection ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs"
+                  onClick={() => setAddOpen(true)}
+                >
+                  <Plus className="size-3.5" /> Tambah Alokasi
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs text-slate-600 hover:text-slate-900"
+                  onClick={cancelEditing}
+                  disabled={submitting}
+                >
+                  <X className="size-3.5" /> Batal
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-8 rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs disabled:opacity-50 disabled:pointer-events-none"
+                  onClick={handleSaveSection}
+                  disabled={submitting || !isDirty}
+                >
+                  <Check className="size-3.5" /> {submitting ? "Menyimpan..." : "Simpan"}
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                title="Edit Section"
+                onClick={startEditing}
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
+          </div>
         </div>
+        <p className="text-[11px] text-slate-400">
+          {isEditingSection
+            ? "Mode edit aktif. Tambah, ubah, atau hapus alokasi lalu simpan."
+            : "Bagi uang bulanan ke tabungan dan pengeluaran."}
+        </p>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="TABUNGAN">
@@ -253,18 +367,15 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
                     <TableRow>
                       <TableHead>Item</TableHead>
                       <TableHead className="text-right">Nominal</TableHead>
-                      <TableHead className="w-20" />
+                      {isEditingSection && <TableHead className="w-20" />}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {renderRows(rows)}
                     {rows.length === 0 && (
                       <TableRow>
-                        <TableCell
-                          colSpan={3}
-                          className="text-center text-sm text-slate-400"
-                        >
-                          Belum ada alokasi
+                        <TableCell colSpan={isEditingSection ? 3 : 2} className="text-center text-sm text-slate-400">
+                          Belum ada item {group.toLowerCase()}
                         </TableCell>
                       </TableRow>
                     )}
@@ -275,40 +386,39 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
           })}
         </Tabs>
       </CardContent>
-
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <form onSubmit={handleSave} noValidate>
-            <DialogHeader>
-              <DialogTitle>Edit Alokasi</DialogTitle>
-              <DialogDescription>
-                Perubahan hanya berlaku untuk snapshot periode ini. Untuk tipe
-                persen, nominal dihitung ulang dari pemasukan bersih.
+      <Dialog open={editingItem !== null} onOpenChange={(open) => !open && setEditingItem(null)}>
+        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          <form onSubmit={handleSaveEditItem} noValidate className="flex flex-col flex-1">
+            <DialogHeader className="p-6 pb-2 border-b border-slate-100">
+              <DialogTitle className="text-xl font-bold text-slate-900">Edit Alokasi Dana</DialogTitle>
+              <DialogDescription className="text-xs text-slate-500">
+                Ubah alokasi. Perubahan akan disimpan saat Anda menekan Simpan Section.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="space-y-4 p-6 py-4">
               <div className="space-y-2">
-                <Label htmlFor="allocation-edit-title">Judul</Label>
+                <Label htmlFor="allocation-edit-title">Judul Item</Label>
                 <Input
                   id="allocation-edit-title"
+                  className="rounded-xl border-slate-300"
                   value={form.title}
                   onChange={(event) => setForm({ ...form, title: event.target.value })}
                   required
                 />
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="allocation-edit-group">Grup</Label>
+                  <Label htmlFor="allocation-edit-group">Kelompok</Label>
                   <Select
                     value={form.group}
                     onValueChange={(value) =>
                       setForm({ ...form, group: value as GroupType })
                     }
                   >
-                    <SelectTrigger id="allocation-edit-group">
+                    <SelectTrigger id="allocation-edit-group" className="rounded-xl border-slate-300">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="rounded-2xl">
                       <SelectItem value="TABUNGAN">Tabungan</SelectItem>
                       <SelectItem value="PENGELUARAN">Pengeluaran</SelectItem>
                     </SelectContent>
@@ -322,41 +432,42 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
                       setForm({ ...form, allocationType: value as AllocationType })
                     }
                   >
-                    <SelectTrigger id="allocation-edit-type">
+                    <SelectTrigger id="allocation-edit-type" className="rounded-xl border-slate-300">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="rounded-2xl">
                       <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
-                      <SelectItem value="FIXED">Nominal</SelectItem>
+                      <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="allocation-edit-value">
-                    {form.allocationType === "PERCENTAGE" ? "Persen" : "Nominal"}
-                  </Label>
-                  <Input
-                    id="allocation-edit-value"
-                    type={form.allocationType === "PERCENTAGE" ? "number" : "text"}
-                    inputMode={form.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
-                    min={0}
-                    step="any"
-                    value={form.allocationType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
-                    onChange={(event) =>
-                      setForm({
-                        ...form,
-                        value: form.allocationType === "PERCENTAGE"
-                          ? event.target.value
-                          : parseThousands(event.target.value),
-                      })
-                    }
-                  />
-                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="allocation-edit-value">
+                  {form.allocationType === "PERCENTAGE" ? "Persen (%)" : "Nominal (Rp)"}
+                </Label>
+                <Input
+                  id="allocation-edit-value"
+                  type={form.allocationType === "PERCENTAGE" ? "number" : "text"}
+                  inputMode={form.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
+                  min={0}
+                  step="any"
+                  className="rounded-xl border-slate-300"
+                  value={form.allocationType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      value: form.allocationType === "PERCENTAGE"
+                        ? event.target.value
+                        : parseThousands(event.target.value),
+                    })
+                  }
+                />
               </div>
             </div>
-            <DialogFooter>
-              <Button type="submit" disabled={submitting}>
-                Simpan
+            <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+              <Button type="submit" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+                Perbarui Alokasi
               </Button>
             </DialogFooter>
           </form>
@@ -365,7 +476,7 @@ export function AllocationTable({ allocations, onAdd, onEdit, onDelete }: Props)
       {/* Modal Add Allocation */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
-          <form id="add-allocation-form" onSubmit={handleAddSubmit} noValidate className="flex flex-col flex-1">
+          <form id="add-allocation-form" onSubmit={handleAddDraftSubmit} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
               <DialogTitle className="text-xl font-bold text-slate-900">Tambah Alokasi Dana</DialogTitle>
               <DialogDescription className="text-xs text-slate-500">
