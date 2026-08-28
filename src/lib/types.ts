@@ -5,6 +5,7 @@ import type {
   MonthlyTodoRow,
   TodoTemplateRow,
   InternalLoanRow,
+  LoanPaymentHistoryRow,
 } from "@/db/schema";
 
 // ─── Re-export Row types as domain types ──────────────────────────────────────
@@ -13,7 +14,10 @@ export type { BudgetAllocationRow as BudgetAllocation };
 export type { MonthlyPeriodRow as MonthlyPeriod };
 export type { MonthlyTodoRow as MonthlyTodo };
 export type { TodoTemplateRow as TodoTemplate };
-export type { InternalLoanRow as InternalLoan };
+export type { LoanPaymentHistoryRow as LoanPaymentHistory };
+export type InternalLoan = InternalLoanRow & {
+  payments?: LoanPaymentHistoryRow[];
+};
 
 // ─── Enum-like types ──────────────────────────────────────────────────────────
 export type IncomeType = "INCOME" | "DEDUCTION";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, HandCoins, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, HandCoins, History, Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,7 +40,7 @@ type AddPayload = {
   monthlyInstallment: number;
 };
 
-type EditPayload = AddPayload & { paidMonths: number };
+type EditPayload = AddPayload;
 
 type Props = {
   loans: InternalLoan[];
@@ -48,6 +48,7 @@ type Props = {
   onAddLoan: (payload: AddPayload) => Promise<void>;
   onPayInstallment: (id: string) => Promise<void>;
   onEditLoan: (id: string, payload: EditPayload) => Promise<void>;
+  onDeletePayment?: (loanId: string, paymentId: string) => Promise<void>;
   onDeleteLoan: (id: string) => Promise<void>;
 };
 
@@ -65,7 +66,6 @@ type EditForm = {
   totalAmount: string;
   termMonths: string;
   monthlyInstallment: string;
-  paidMonths: string;
 };
 
 export function LoanTracker({
@@ -74,19 +74,20 @@ export function LoanTracker({
   onAddLoan,
   onPayInstallment,
   onEditLoan,
+  onDeletePayment,
   onDeleteLoan,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [editing, setEditing] = useState<InternalLoan | null>(null);
+  const [expandedHistories, setExpandedHistories] = useState<Record<string, boolean>>({});
   const [editForm, setEditForm] = useState<EditForm>({
     sourceName: "",
     itemName: "",
     totalAmount: "0",
     termMonths: "0",
     monthlyInstallment: "0",
-    paidMonths: "0",
   });
   const [showLunas, setShowLunas] = useState(false);
 
@@ -146,8 +147,11 @@ export function LoanTracker({
       totalAmount: String(loan.totalAmount),
       termMonths: String(loan.termMonths),
       monthlyInstallment: String(loan.monthlyInstallment),
-      paidMonths: String(loan.paidMonths),
     });
+  }
+
+  function toggleHistory(id: string) {
+    setExpandedHistories((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
   async function handleEditSave(event: React.FormEvent) {
@@ -180,7 +184,6 @@ export function LoanTracker({
         totalAmount: total,
         termMonths: term,
         monthlyInstallment: installment,
-        paidMonths: Number(editForm.paidMonths || 0),
       });
       setEditing(null);
     } catch (err) {
@@ -205,6 +208,8 @@ export function LoanTracker({
       loan.termMonths > 0
         ? Math.min(100, (loan.paidMonths / loan.termMonths) * 100)
         : 0;
+    const isHistoryExpanded = !!expandedHistories[loan.id];
+    const payments = loan.payments || [];
 
     return (
       <div key={loan.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition-all hover:border-slate-300">
@@ -256,38 +261,95 @@ export function LoanTracker({
           </div>
         </div>
 
-        {isMultiMonth ? (
-          <>
-            <Progress value={progress} className="mt-3 h-1.5 bg-slate-100" />
-            <div className="mt-2.5 flex items-center justify-between gap-2">
+        {isMultiMonth && (
+          <Progress value={progress} className="mt-3 h-1.5 bg-slate-100" />
+        )}
+
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {isMultiMonth ? (
               <p className="text-xs text-slate-500 tabular-nums">
                 <span className="font-medium text-slate-700">{loan.paidMonths}/{loan.termMonths} bulan</span> • {formatIDR(loan.monthlyInstallment)}/bln
               </p>
-              {loan.status === "BELUM_LUNAS" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs rounded-xl font-medium"
-                  onClick={() => onPayInstallment(loan.id)}
-                >
-                  Bayar Cicilan
-                </Button>
-              )}
-            </div>
-          </>
-        ) : (
-          loan.status === "BELUM_LUNAS" && (
-            <div className="mt-2.5 flex items-center justify-end">
+            ) : (
+              <p className="text-xs text-slate-500 tabular-nums">
+                {loan.status === "LUNAS" ? "Sudah lunas" : "1x Pembayaran"}
+              </p>
+            )}
+            {payments.length > 0 && (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
-                className="h-7 text-xs rounded-xl font-medium"
-                onClick={() => onPayInstallment(loan.id)}
+                className="h-6 px-1.5 text-[11px] text-slate-400 hover:text-slate-700 rounded-md gap-1"
+                onClick={() => toggleHistory(loan.id)}
               >
-                Bayar Lunas
+                <History className="size-3" />
+                <span>{payments.length} log</span>
+                {isHistoryExpanded ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
               </Button>
-            </div>
-          )
+            )}
+          </div>
+          {loan.status === "BELUM_LUNAS" && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 text-xs rounded-xl font-medium"
+              onClick={() => onPayInstallment(loan.id)}
+            >
+              {isMultiMonth ? "Bayar Cicilan" : "Bayar Lunas"}
+            </Button>
+          )}
+        </div>
+
+        {/* Payment History Expandable List */}
+        {isHistoryExpanded && payments.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+            <p className="text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
+              <History className="size-3 text-slate-400" /> Riwayat Pembayaran:
+            </p>
+            {payments.map((p) => {
+              const paidDate = new Date(p.paidAt).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              return (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between text-xs bg-slate-50/80 rounded-xl px-2.5 py-1.5 border border-slate-100"
+                >
+                  <div>
+                    <span className="font-semibold text-slate-800">
+                      Cicilan #{p.installmentNumber}:
+                    </span>{" "}
+                    <span className="font-medium text-slate-700">
+                      {formatIDR(p.amount)}
+                    </span>
+                    <span className="text-[10px] text-slate-400 ml-2">
+                      ({paidDate})
+                    </span>
+                  </div>
+                  {onDeletePayment && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-6 text-slate-400 hover:text-rose-600 rounded-md"
+                      title="Hapus / batalkan pembayaran ini"
+                      onClick={() => {
+                        if (window.confirm(`Hapus catatan pembayaran cicilan #${p.installmentNumber}?`)) {
+                          void onDeletePayment(loan.id, p.id);
+                        }
+                      }}
+                    >
+                      <Trash2 className="size-3 text-rose-400 hover:text-rose-600" />
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
     );
@@ -666,19 +728,70 @@ export function LoanTracker({
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="loan-edit-paid">Bulan Terbayar</Label>
-                <Input
-                  id="loan-edit-paid"
-                  type="number"
-                  min={0}
-                  className="rounded-xl border-slate-300"
-                  value={editForm.paidMonths}
-                  onChange={(event) =>
-                    setEditForm({ ...editForm, paidMonths: event.target.value })
-                  }
-                />
-              </div>
+              {editing && (editing.payments || []).length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <Label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <History className="size-3.5 text-amber-500" /> Riwayat Pembayaran ({(editing.payments || []).length} kali terbayar)
+                  </Label>
+                  <p className="text-[11px] text-slate-400">
+                    Untuk mengubah status terbayar, Anda dapat menghapus salah satu log pembayaran di bawah:
+                  </p>
+                  <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                    {(editing.payments || []).map((p) => {
+                      const paidDate = new Date(p.paidAt).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      });
+                      return (
+                        <div
+                          key={p.id}
+                          className="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/60"
+                        >
+                          <div>
+                            <span className="font-semibold text-slate-800">
+                              Cicilan #{p.installmentNumber}:
+                            </span>{" "}
+                            <span className="font-medium text-slate-700">
+                              {formatIDR(p.amount)}
+                            </span>
+                            <span className="text-[10px] text-slate-400 ml-2">
+                              ({paidDate})
+                            </span>
+                          </div>
+                          {onDeletePayment && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-6 text-slate-400 hover:text-rose-600 rounded-md"
+                              title="Hapus / batalkan pembayaran ini"
+                              onClick={() => {
+                                if (window.confirm(`Hapus catatan pembayaran cicilan #${p.installmentNumber}?`)) {
+                                  void onDeletePayment(editing.id, p.id);
+                                  setEditing((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          payments: (prev.payments || []).filter((item) => item.id !== p.id),
+                                          paidMonths: Math.max(0, (prev.paidMonths || 1) - 1),
+                                        }
+                                      : null,
+                                  );
+                                }
+                              }}
+                            >
+                              <Trash2 className="size-3 text-rose-400 hover:text-rose-600" />
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </form>
           <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">

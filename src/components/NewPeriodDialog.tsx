@@ -24,6 +24,7 @@ import { formatThousands, parseThousands } from "@/lib/calculation";
 import type {
   DraftAllocation,
   DraftIncome,
+  InternalLoan,
   NewPeriodPayload,
   PeriodSnapshot,
 } from "@/lib/types";
@@ -31,6 +32,7 @@ import type {
 type Props = {
   onOpenChange: (open: boolean) => void;
   previous: PeriodSnapshot | null;
+  activeLoans?: InternalLoan[];
   onCreate: (payload: NewPeriodPayload) => Promise<void>;
 };
 
@@ -47,43 +49,73 @@ const newId = () => crypto.randomUUID();
 
 /**
  * Mounted only while the dialog is open, so the draft is prefilled from
- * the previous month's snapshot at mount time — changing historical
- * settings never leaks forward.
+ * the previous month's snapshot and active internal loans at mount time.
  */
-export function NewPeriodDialog({ onOpenChange, previous, onCreate }: Props) {
+export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCreate }: Props) {
   const [monthYear, setMonthYear] = useState(() =>
     nextMonthYear(previous?.monthYear),
   );
   const [incomes, setIncomes] = useState<DraftIncome[]>(() => {
-    if (!previous?.incomes) return [];
+    const result: DraftIncome[] = [];
     const idMap = new Map<string, string>();
-    const mapped = previous.incomes.map((item) => {
-      const draftId = newId();
-      idMap.set(item.id, draftId);
-      return {
-        id: draftId,
-        title: item.title,
-        type: item.type,
-        deductionType: item.type === "DEDUCTION" ? item.deductionType : "FIXED",
-        value: String(
-          item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
-            ? (item.percentageValue ?? 0)
-            : item.amount,
-        ),
-        targetIncomeId: item.targetIncomeId ?? "ALL",
-      };
-    });
 
-    return mapped.map((item) => {
-      let targetId = "ALL";
-      if (item.targetIncomeId && item.targetIncomeId !== "ALL" && idMap.has(item.targetIncomeId)) {
-        targetId = idMap.get(item.targetIncomeId)!;
+    if (previous?.incomes) {
+      const mapped = previous.incomes.map((item) => {
+        const draftId = newId();
+        idMap.set(item.id, draftId);
+        return {
+          id: draftId,
+          title: item.title,
+          type: item.type,
+          deductionType: item.type === "DEDUCTION" ? item.deductionType : "FIXED",
+          value: String(
+            item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
+              ? (item.percentageValue ?? 0)
+              : item.amount,
+          ),
+          targetIncomeId: item.targetIncomeId ?? "ALL",
+        };
+      });
+
+      for (const item of mapped) {
+        let targetId = "ALL";
+        if (item.targetIncomeId && item.targetIncomeId !== "ALL" && idMap.has(item.targetIncomeId)) {
+          targetId = idMap.get(item.targetIncomeId)!;
+        }
+        result.push({
+          ...item,
+          targetIncomeId: targetId,
+        });
       }
-      return {
-        ...item,
-        targetIncomeId: targetId,
-      };
-    });
+    }
+
+    // Auto-populate active unpaid internal loans as FIXED deductions if not already present
+    const unpaidLoans = activeLoans.filter((l) => l.status === "BELUM_LUNAS");
+    for (const loan of unpaidLoans) {
+      const nextMonthNumber = loan.paidMonths + 1;
+      const loanTitle = `Kasbon: ${loan.itemName} (${loan.sourceName}) [${nextMonthNumber}/${loan.termMonths}]`;
+      
+      // Check if an item with similar loan name already exists in previous deductions
+      const alreadyExists = result.some(
+        (item) =>
+          item.type === "DEDUCTION" &&
+          (item.title.trim().toLowerCase() === loanTitle.trim().toLowerCase() ||
+           item.title.trim().toLowerCase().startsWith(`kasbon: ${loan.itemName.trim().toLowerCase()}`)),
+      );
+
+      if (!alreadyExists) {
+        result.push({
+          id: newId(),
+          title: loanTitle,
+          type: "DEDUCTION",
+          deductionType: "FIXED",
+          value: String(loan.monthlyInstallment),
+          targetIncomeId: "ALL",
+        });
+      }
+    }
+
+    return result;
   });
   const [allocations, setAllocations] = useState<DraftAllocation[]>(() =>
     previous?.allocations.map((allocation) => ({

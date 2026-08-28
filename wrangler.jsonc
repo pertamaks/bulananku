@@ -11,7 +11,8 @@
 		{
 			"binding": "DB",
 			"database_name": "bulananku-db",
-			"database_id": "c603bbc0-fa96-41ad-aeec-345f30c22f57"
+			"database_id": "c603bbc0-fa96-41ad-aeec-345f30c22f57",
+			"migrations_dir": "drizzle/migrations"
 		}
 	]
 }

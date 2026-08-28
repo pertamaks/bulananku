@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { getDb } from "@/db";
-import { internalLoan } from "@/db/schema";
+import { internalLoan, loanPaymentHistory } from "@/db/schema";
 import { calculateLoanRemaining, deriveLoanStatus } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
@@ -9,12 +9,10 @@ export const runtime = "edge";
 
 /**
  * PATCH /api/loans/[id]
- * - { action: "pay" | "unpay" } -> record one installment
- * - edit fields (sourceName, itemName, totalAmount, termMonths,
- *   monthlyInstallment, paidMonths) -> update and re-derive status.
- *
- * SRD 3.4: status flips to LUNAS automatically when
- * Paid Months == Term Months or Remaining == 0.
+ * - { action: "pay", amount?: number, note?: string, periodMonthYear?: string } -> record one installment & insert LoanPaymentHistory
+ * - { action: "delete_payment", paymentId: string } -> delete specific payment record & decrement paidMonths
+ * - { action: "unpay" } -> rollback latest payment record
+ * - edit fields (sourceName, itemName, totalAmount, termMonths, monthlyInstallment) -> update info
  */
 export async function PATCH(
   request: Request,
@@ -24,12 +22,15 @@ export async function PATCH(
 
   let body: {
     action?: string;
+    paymentId?: string;
+    amount?: number;
+    note?: string;
+    periodMonthYear?: string;
     sourceName?: string;
     itemName?: string;
     totalAmount?: number;
     termMonths?: number;
     monthlyInstallment?: number;
-    paidMonths?: number;
   } = {};
   try {
     body = await request.json();
@@ -40,20 +41,88 @@ export async function PATCH(
   const db = getDb();
   const loan = await db.query.internalLoan.findFirst({
     where: eq(internalLoan.id, id),
+    with: {
+      payments: {
+        orderBy: [desc(loanPaymentHistory.installmentNumber)],
+      },
+    },
   });
   if (!loan) {
     return NextResponse.json({ error: "Kasbon tidak ditemukan" }, { status: 404 });
   }
 
-  if (body.action === "pay" || body.action === "unpay") {
-    if (loan.status === "LUNAS" && body.action === "pay") {
+  // ── Action: Pay ─────────────────────────────────────────────────────────────
+  if (body.action === "pay") {
+    if (loan.status === "LUNAS") {
       return NextResponse.json({
         ...loan,
         remaining: calculateLoanRemaining(loan),
       });
     }
-    const delta = body.action === "unpay" ? -1 : 1;
-    const paidMonths = Math.max(0, loan.paidMonths + delta);
+
+    const nextInstallmentNumber = (loan.paidMonths || 0) + 1;
+    const paymentAmount = typeof body.amount === "number" && body.amount > 0 ? body.amount : loan.monthlyInstallment;
+    const paidMonths = nextInstallmentNumber;
+    const newStatus = deriveLoanStatus({ ...loan, paidMonths });
+
+    const batchOps = [
+      db.insert(loanPaymentHistory).values({
+        id: crypto.randomUUID(),
+        loanId: id,
+        installmentNumber: nextInstallmentNumber,
+        amount: paymentAmount,
+        periodMonthYear: body.periodMonthYear || null,
+        note: body.note?.trim() || null,
+      }),
+      db
+        .update(internalLoan)
+        .set({
+          paidMonths,
+          status: newStatus,
+        })
+        .where(eq(internalLoan.id, id)),
+    ];
+
+    await db.batch(batchOps as any);
+
+    const updated = await db.query.internalLoan.findFirst({
+      where: eq(internalLoan.id, id),
+      with: {
+        payments: {
+          orderBy: [desc(loanPaymentHistory.installmentNumber)],
+        },
+      },
+    });
+    if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    return NextResponse.json({
+      ...updated,
+      remaining: calculateLoanRemaining(updated),
+    });
+  }
+
+  // ── Action: Delete Specific Payment ─────────────────────────────────────────
+  if (body.action === "delete_payment" && body.paymentId) {
+    const paymentToDelete = await db.query.loanPaymentHistory.findFirst({
+      where: and(
+        eq(loanPaymentHistory.id, body.paymentId),
+        eq(loanPaymentHistory.loanId, id),
+      ),
+    });
+
+    if (!paymentToDelete) {
+      return NextResponse.json({ error: "Data pembayaran tidak ditemukan" }, { status: 404 });
+    }
+
+    await db.delete(loanPaymentHistory).where(eq(loanPaymentHistory.id, body.paymentId));
+
+    // Get remaining payments to re-calculate count
+    const remainingPayments = await db.query.loanPaymentHistory.findMany({
+      where: eq(loanPaymentHistory.loanId, id),
+      orderBy: [desc(loanPaymentHistory.installmentNumber)],
+    });
+
+    const paidMonths = remainingPayments.length;
     const newStatus = deriveLoanStatus({ ...loan, paidMonths });
 
     await db
@@ -66,6 +135,11 @@ export async function PATCH(
 
     const updated = await db.query.internalLoan.findFirst({
       where: eq(internalLoan.id, id),
+      with: {
+        payments: {
+          orderBy: [desc(loanPaymentHistory.installmentNumber)],
+        },
+      },
     });
     if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -75,6 +149,47 @@ export async function PATCH(
     });
   }
 
+  // ── Action: Unpay (Undo Latest) ─────────────────────────────────────────────
+  if (body.action === "unpay") {
+    const latestPayment = loan.payments?.[0];
+    const batchOps = [];
+
+    if (latestPayment) {
+      batchOps.push(db.delete(loanPaymentHistory).where(eq(loanPaymentHistory.id, latestPayment.id)));
+    }
+
+    const paidMonths = Math.max(0, loan.paidMonths - 1);
+    const newStatus = deriveLoanStatus({ ...loan, paidMonths });
+
+    batchOps.push(
+      db
+        .update(internalLoan)
+        .set({
+          paidMonths,
+          status: newStatus,
+        })
+        .where(eq(internalLoan.id, id)),
+    );
+
+    await db.batch(batchOps as any);
+
+    const updated = await db.query.internalLoan.findFirst({
+      where: eq(internalLoan.id, id),
+      with: {
+        payments: {
+          orderBy: [desc(loanPaymentHistory.installmentNumber)],
+        },
+      },
+    });
+    if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    return NextResponse.json({
+      ...updated,
+      remaining: calculateLoanRemaining(updated),
+    });
+  }
+
+  // ── Action: Edit Loan Details ───────────────────────────────────────────────
   if (body.itemName !== undefined && !body.itemName.trim()) {
     return NextResponse.json(
       { error: "Nama item wajib diisi" },
@@ -90,10 +205,7 @@ export async function PATCH(
       typeof body.termMonths === "number"
         ? Math.max(0, Math.floor(body.termMonths))
         : loan.termMonths,
-    paidMonths:
-      typeof body.paidMonths === "number"
-        ? Math.max(0, Math.floor(body.paidMonths))
-        : loan.paidMonths,
+    paidMonths: loan.paidMonths,
     monthlyInstallment:
       typeof body.monthlyInstallment === "number"
         ? Math.max(0, body.monthlyInstallment)
@@ -109,7 +221,6 @@ export async function PATCH(
       itemName: next.itemName,
       totalAmount: next.totalAmount,
       termMonths: next.termMonths,
-      paidMonths: next.paidMonths,
       monthlyInstallment: next.monthlyInstallment,
       status: newStatus,
     })
@@ -117,6 +228,11 @@ export async function PATCH(
 
   const updated = await db.query.internalLoan.findFirst({
     where: eq(internalLoan.id, id),
+    with: {
+      payments: {
+        orderBy: [desc(loanPaymentHistory.installmentNumber)],
+      },
+    },
   });
   if (!updated) return NextResponse.json({ error: "Not found" }, { status: 404 });
 

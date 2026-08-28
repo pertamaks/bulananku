@@ -7,13 +7,17 @@ import { deriveLoanStatus } from "@/lib/calculation";
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 
-/** List all kasbon (standalone — not tied to any monthly period). */
+/** List all kasbon with payment history. */
 export async function GET() {
   const db = getDb();
-  const loans = await db
-    .select()
-    .from(internalLoan)
-    .orderBy(asc(internalLoan.status), desc(internalLoan.createdAt));
+  const loans = await db.query.internalLoan.findMany({
+    orderBy: [asc(internalLoan.status), desc(internalLoan.createdAt)],
+    with: {
+      payments: {
+        orderBy: (p, { desc: pDesc }) => [pDesc(p.installmentNumber)],
+      },
+    },
+  });
 
   return NextResponse.json(loans);
 }

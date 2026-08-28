@@ -354,13 +354,21 @@ export function Dashboard() {
       totalAmount: number;
       termMonths: number;
       monthlyInstallment: number;
-      paidMonths: number;
     },
   ) {
     await fetch(`/api/loans/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+    });
+    loadLoans();
+  }
+
+  async function deleteLoanPayment(loanId: string, paymentId: string) {
+    await fetch(`/api/loans/${loanId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete_payment", paymentId }),
     });
     loadLoans();
   }
@@ -714,6 +722,7 @@ export function Dashboard() {
                           onAddLoan={addLoan}
                           onPayInstallment={payInstallment}
                           onEditLoan={editLoan}
+                          onDeletePayment={deleteLoanPayment}
                           onDeleteLoan={deleteLoan}
                         />
                       </div>
@@ -729,6 +738,7 @@ export function Dashboard() {
           <NewPeriodDialog
             onOpenChange={setNewPeriodOpen}
             previous={prefill ?? snapshot}
+            activeLoans={loans}
             onCreate={createPeriod}
           />
         )}

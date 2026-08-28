@@ -1,84 +1,158 @@
 # bulananku
 
-Aplikasi web manajemen keuangan rumah tangga (single-user). Migrasi model keuangan Excel multi-sheet (`SRD/money money.xlsx`) menjadi dashboard web. Spesifikasi lengkap: [SRD/srd-bulananku.md](SRD/srd-bulananku.md).
+Aplikasi web manajemen keuangan rumah tangga (single-user). Migrasi model keuangan Excel multi-sheet (`SRD/money money.xlsx`) menjadi dashboard web modern. Spesifikasi lengkap: [SRD/srd-bulananku.md](SRD/srd-bulananku.md).
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, TypeScript)
-- **Styling:** Tailwind CSS v4, shadcn/ui
-- **Database:** SQLite (lokal) / Cloudflare D1 (produksi) via **Prisma ORM + `@prisma/adapter-d1`**
-- **Deployment:** Cloudflare Pages (`@cloudflare/next-on-pages`)
-- **Auth:** Cloudflare Zero Trust (network-level, tanpa kode di aplikasi)
+| Layer | Teknologi |
+|---|---|
+| Framework | Next.js 16 (App Router, TypeScript) |
+| Styling | Tailwind CSS v4, shadcn/ui |
+| Database ORM | **Drizzle ORM** (`drizzle-orm/d1`) |
+| Database Runtime | SQLite lokal (dev) / **Cloudflare D1** (produksi) |
+| Deployment | Cloudflare Pages (`@cloudflare/next-on-pages`) |
+| Auth | Cloudflare Zero Trust (network-level, tanpa kode di aplikasi) |
+
+> **Catatan:** ORM telah dimigrasi dari **Prisma** ke **Drizzle ORM** agar kompatibel penuh dengan Cloudflare Edge Runtime tanpa adapter tambahan. Skema database lama (`prisma/schema.prisma`) sudah tidak digunakan.
+
+---
 
 ## Fitur
 
-- **Snapshot bulanan (isolasi data historis)** — saat periode dibuat, seluruh hasil perhitungan (persentase & nominal IDR) disimpan statis. Mengubah setting bulan depan TIDAK mengubah catatan historis.
-- **Pemasukan bersih** = Σ(Pemasukan) − Σ(Potongan) (SRD 3.2)
-- **Alokasi dana** per grup Tabungan/Pengeluaran, tipe `PERCENTAGE` (`net × p/100`) atau `FIXED` (SRD 3.3)
-- **Kasbon Tabungan** — fitur standalone (tidak terikat periode bulanan) dengan data cicilannya sendiri: total, tenor, bulan terbayar, cicilan/bulan. Sisa = total − (bulan terbayar × cicilan), status otomatis `LUNAS` saat `paidMonths == termMonths` atau sisa = 0 (SRD 3.4). Sumber tabungan berupa label bebas (mis. "Tabungan Rumah")
-- **To-Do Awal Bulan** — checklist toggle per bulan (SRD 3.5)
-- **Template To-Do** — daftar master tugas awal bulan. Tugas yang aktif otomatis disalin ke setiap periode baru; menonaktifkan/menghapus template tidak memengaruhi periode yang sudah ada.
+### Pemasukan & Potongan
+Dari mana uang masuk — dan apa yang langsung dipotong.
+
+- Item `INCOME` (pemasukan) dan `DEDUCTION` (potongan).
+- Potongan mendukung **dua mode**: `FIXED` (nominal tetap) dan `PERCENTAGE` (% dari suatu pemasukan).
+- Potongan persentase dapat ditarget ke **satu sumber pemasukan spesifik** (`targetIncomeId`) atau ke total pemasukan kotor (default).
+
+### Alokasi Dana (Basis Chain)
+Sistem alokasi bertingkat sesuai prioritas:
+
+```
+Basis A = Σ Pemasukan
+Basis B = A − Σ Potongan         ← "Pemasukan Bersih"
+Basis C = B − Σ Tabungan         ← Persentase tabungan dihitung dari B
+Sisa    = C − Σ Pengeluaran      ← Persentase pengeluaran dihitung dari C
+```
+
+- Grup `TABUNGAN`: alokasi dari Basis B.
+- Grup `PENGELUARAN`: alokasi dari Basis C (setelah tabungan diamankan).
+- Tipe `PERCENTAGE` atau `FIXED` per item.
+
+### Snapshot Bulanan (Isolasi Historis)
+Saat periode baru dibuat, seluruh hasil perhitungan (nominal IDR, persen yang berlaku) disimpan statis ke database. Mengubah setting bulan berikutnya **tidak akan** mengubah catatan historis.
+
+### Kasbon Tabungan
+Fitur standalone untuk melacak pinjaman internal dari pos tabungan sendiri.
+
+- `sourceName`: nama wadah tabungan (dropdown dari pos alokasi tabungan aktif, atau tambah baru secara manual).
+- `itemName`: nama barang/keperluan (contoh: iPhone, Skuter).
+- `totalAmount`, `termMonths`, `monthlyInstallment`: detail cicilan.
+- Status `LUNAS` dihitung otomatis: `remaining ≤ 0` atau `paidMonths ≥ termMonths`.
+- Cicilan auto-kalkulasi 2 arah: isi tenor → cicilan terhitung, atau isi cicilan → tenor terhitung.
+- Monitoring: kartu kasbon multi-bulan menampilkan `Dibayar/Total` + progress bar + `cicilan/bln`; kartu 1 bulan tidak menampilkan progress.
+
+### To-Do Awal Bulan
+Checklist toggle per periode (SRD 3.5). Tugas dari **Template To-Do** aktif otomatis disalin ke setiap periode baru; menonaktifkan template tidak memengaruhi periode lama.
+
+---
 
 ## Setup Lokal
 
 ```bash
 npm install
-npx prisma migrate dev      # buat prisma/dev.db (butuh .env dengan DATABASE_URL)
-npm run import-excel        # migrasi riwayat Excel (Aug 2021 – Sep 2026) ke database
-npm run dev                 # http://localhost:3000
+npm run dev      # http://localhost:3000
 ```
+
+> Tidak ada migrasi database lokal yang diperlukan. Next.js dev server berjalan terhadap Cloudflare D1 remote (via binding di `.env` / `wrangler.jsonc`).
 
 `.env` minimal:
 ```env
-DATABASE_URL="file:./dev.db"
+# D1 binding hanya tersedia di Cloudflare runtime.
+# Untuk dev lokal pakai: npx wrangler dev (dengan binding di wrangler.jsonc)
 ```
 
-## Cek Database
+### Cek Database (Drizzle Studio)
 
 ```bash
-npm run db:studio           # Prisma Studio → buka http://localhost:5555
+npm run db:studio   # Drizzle Studio → buka http://localhost:4983
 ```
 
-Prisma Studio adalah GUI untuk browse + edit semua tabel (MonthlyPeriod, IncomeItem, BudgetAllocation, InternalLoan, MonthlyTodo, TodoTemplate) langsung di browser. File databasenya satu file SQLite: `prisma/dev.db`.
+Drizzle Studio adalah GUI untuk browse + edit semua tabel langsung di browser. Terhubung ke database sesuai konfigurasi di `drizzle.config.ts`.
+
+---
+
+## Database Schema (Drizzle ORM)
+
+Skema berada di [`src/db/schema.ts`](src/db/schema.ts). Tabel-tabel:
+
+| Tabel | Keterangan |
+|---|---|
+| `MonthlyPeriod` | Header periode bulanan (`YYYY-MM`) |
+| `IncomeItem` | Item pemasukan & potongan per periode |
+| `BudgetAllocation` | Alokasi tabungan/pengeluaran per periode |
+| `InternalLoan` | Kasbon tabungan (standalone, tidak terikat periode) |
+| `MonthlyTodo` | Checklist to-do per periode |
+| `TodoTemplate` | Master template tugas awal bulan |
+
+### Kolom Penting
+
+**`IncomeItem`**
+- `type`: `"INCOME"` | `"DEDUCTION"`
+- `deductionType`: `"PERCENTAGE"` | `"FIXED"` (hanya relevan jika `type = "DEDUCTION"`)
+- `percentageValue`: nilai persentase jika `deductionType = "PERCENTAGE"`
+- `targetIncomeId`: ID IncomeItem sumber (opsional); jika diisi, potongan % dihitung dari income tersebut saja
+
+**`InternalLoan`**
+- `sourceName`: label bebas wadah tabungan (contoh: `"Tabungan Rumah"`)
+- `termMonths`: tenor (≥ 1); tidak boleh 0
+- `monthlyInstallment`: cicilan per bulan; dihitung otomatis jika tidak diisi
+
+---
+
+## Logika Bisnis (`src/lib/calculation.ts`)
+
+| Fungsi | Keterangan |
+|---|---|
+| `computeMonthlySnapshot()` | Menghitung Basis A/B/C, sisa, dan semua alokasi |
+| `calculateLoanRemaining()` | `Remaining = Total - (PaidMonths × Installment)` |
+| `deriveLoanStatus()` | Mengembalikan `"LUNAS"` atau `"BELUM_LUNAS"` |
+| `formatIDR()` | Format Rupiah (`Rp 12.345.678`) |
+| `formatThousands()` | Format angka dengan titik ribuan (`5000000 → "5.000.000"`) |
+| `parseThousands()` | Strip non-digit dari string berformat ribuan |
+| `formatMonthYear()` | `"2026-08"` → `"Agustus 2026"` |
+
+---
 
 ## API
 
-| Method | Route                      | Keterangan                                    |
-| ------ | -------------------------- | --------------------------------------------- |
-| POST   | `/api/periods`             | Inisialisasi bulan baru (SRD 5.1, transaksional). Tanpa `todos` di body, todo dibuat otomatis dari template aktif |
-| GET    | `/api/periods`             | Daftar semua periode                          |
-| GET    | `/api/periods/[monthYear]` | Snapshot lengkap satu bulan (SRD 5.2)         |
-| DELETE | `/api/periods/[monthYear]` | Hapus seluruh snapshot bulan (termasuk kasbon di dalamnya) |
-| PATCH  | `/api/incomes/[id]`        | Edit item pemasukan/potongan; net income dihitung ulang |
-| DELETE | `/api/incomes/[id]`        | Hapus item pemasukan/potongan                 |
-| PATCH  | `/api/allocations/[id]`    | Edit alokasi (persen dihitung ulang per SRD 3.3) |
-| DELETE | `/api/allocations/[id]`    | Hapus alokasi (ditolak jika masih punya kasbon) |
-| PATCH  | `/api/todos/[id]`          | Toggle `isDone` (SRD 5.3), set `{ isDone }`, atau rename `{ taskName }` |
-| DELETE | `/api/todos/[id]`          | Hapus tugas                                   |
-| GET    | `/api/loans`               | Daftar semua kasbon (standalone)              |
-| POST   | `/api/loans`               | Tambah kasbon standalone (`sourceName`, item, total, tenor, cicilan) |
-| PATCH  | `/api/loans/[id]`          | Bayar 1x (`{ action: "pay" }`) atau edit detail — status otomatis LUNAS |
-| DELETE | `/api/loans/[id]`          | Hapus kasbon                                  |
-| GET    | `/api/todo-template`       | Daftar template to-do awal bulan              |
-| POST   | `/api/todo-template`       | Tambah template tugas                         |
-| PATCH  | `/api/todo-template/[id]`  | Rename / aktif-nonaktifkan template           |
-| DELETE | `/api/todo-template/[id]`  | Hapus template (periode lama tidak terpengaruh) |
+| Method | Route | Keterangan |
+|---|---|---|
+| `POST` | `/api/periods` | Inisialisasi bulan baru. Input: `monthYear`, `incomes[]`, `allocationSettings[]`. Baris di-batch insert via `db.batch()` untuk menghindari SQL variable limit pada D1. |
+| `GET` | `/api/periods` | Daftar semua periode |
+| `GET` | `/api/periods/[monthYear]` | Snapshot lengkap satu bulan |
+| `DELETE` | `/api/periods/[monthYear]` | Hapus seluruh snapshot bulan (cascade delete) |
+| `POST` | `/api/incomes` | Tambah item pemasukan/potongan ke periode aktif |
+| `PATCH` | `/api/incomes/[id]` | Edit item; net income dihitung ulang |
+| `DELETE` | `/api/incomes/[id]` | Hapus item |
+| `POST` | `/api/allocations` | Tambah alokasi ke periode aktif |
+| `PATCH` | `/api/allocations/[id]` | Edit alokasi |
+| `DELETE` | `/api/allocations/[id]` | Hapus alokasi |
+| `PATCH` | `/api/todos/[id]` | Toggle `isDone`, atau rename (`{ taskName }`) |
+| `DELETE` | `/api/todos/[id]` | Hapus tugas |
+| `GET` | `/api/loans` | Daftar semua kasbon |
+| `POST` | `/api/loans` | Tambah kasbon; tenor & cicilan saling auto-hitung |
+| `PATCH` | `/api/loans/[id]` | Bayar 1x cicilan (`{ action: "pay" }`) atau edit detail |
+| `DELETE` | `/api/loans/[id]` | Hapus kasbon |
+| `GET` | `/api/todo-template` | Daftar template to-do |
+| `POST` | `/api/todo-template` | Tambah template |
+| `PATCH` | `/api/todo-template/[id]` | Rename / aktif-nonaktifkan |
+| `DELETE` | `/api/todo-template/[id]` | Hapus template |
 
-Semua endpoint edit/hapus hanya mengubah **periode yang bersangkutan** (prinsip snapshot — data historis tidak ikut berubah).
+> Semua endpoint edit/hapus hanya memengaruhi periode yang bersangkutan (prinsip snapshot).
 
-## Import Excel
-
-`npm run import-excel` membaca sheet berikut dari `SRD/money money.xlsx`:
-
-| Sheet                | Menjadi                                   |
-| -------------------- | ----------------------------------------- |
-| Pemasukan Bulanan    | `IncomeItem` (INCOME/DEDUCTION)           |
-| Tabungan             | `BudgetAllocation` grup TABUNGAN          |
-| Rencana Pengeluaran  | `BudgetAllocation` grup PENGELUARAN       |
-| To Do Awal Bulan     | `MonthlyTodo`                             |
-| Kasbon tabungan      | `InternalLoan` (standalone, `sourceName` dari kolom "Tabungan") |
-
-Nilai persentase dihitung ulang dari nominal snapshot (`amount / net × 100`) agar angka IDR historis persis sama dengan Excel. Script bersifat idempotent (menghapus data lama sebelum import).
+---
 
 ## Deployment (Cloudflare Pages + D1)
 
@@ -86,14 +160,15 @@ Nilai persentase dihitung ulang dari nominal snapshot (`amount / net × 100`) ag
 
 ```
 GitHub push → Cloudflare Pages CI
-  → npx @cloudflare/next-on-pages   (build Next.js → Cloudflare Workers format)
+  → npm run build         (Next.js build)
+  → npx @cloudflare/next-on-pages  (konversi ke Cloudflare Workers format)
   → deploy ke Edge Runtime
-  → semua API route pakai D1 sebagai database (via Prisma adapter)
+  → semua API route memakai Drizzle ORM + D1 binding
 ```
 
 ### File Konfigurasi
 
-**`wrangler.jsonc`** — mendefinisikan D1 binding yang dipakai saat build & deploy:
+**`wrangler.jsonc`** — D1 binding dan Pages output:
 ```jsonc
 {
   "name": "bulananku",
@@ -102,7 +177,7 @@ GitHub push → Cloudflare Pages CI
   "pages_build_output_dir": ".vercel/output/static",
   "d1_databases": [
     {
-      "binding": "DB",                            // nama env binding di runtime
+      "binding": "DB",
       "database_name": "bulananku-db",
       "database_id": "c603bbc0-fa96-41ad-aeec-345f30c22f57"
     }
@@ -110,68 +185,99 @@ GitHub push → Cloudflare Pages CI
 }
 ```
 
-**`.npmrc`** — diperlukan karena ada peer dependency conflict saat CI Cloudflare install:
+**`drizzle.config.ts`** — konfigurasi Drizzle Kit untuk generate migrasi:
+```ts
+export default defineConfig({
+  schema: "./src/db/schema.ts",
+  out: "./drizzle/migrations",
+  dialect: "sqlite",
+});
+```
+
+**`.npmrc`** — untuk CI Cloudflare:
 ```
 legacy-peer-deps=true
 ```
 
-### Cara Kerja Prisma di Edge Runtime (`src/lib/prisma.ts`)
+### Cara Kerja Drizzle + D1 (`src/db/index.ts`)
 
-Di Cloudflare Edge Runtime, D1 binding tersedia via:
+```ts
+export function getDb() {
+  const { env } = getRequestContext();  // @cloudflare/next-on-pages
+  return drizzle(env.DB, { schema });
+}
 ```
-globalThis[Symbol.for("__cloudflare-request-context__")].env.DB
+
+- `getRequestContext()` menyediakan D1 binding per-request di Edge Runtime.
+- Type `D1Database` tidak perlu ambient global; `Parameters<typeof drizzle>[0]` digunakan agar build TypeScript lulus tanpa `@cloudflare/workers-types`.
+- Semua API route harus punya `export const runtime = "edge"`.
+
+### Catatan D1 SQL Variable Limit
+
+D1 membatasi jumlah `?` parameter dalam satu statement. Untuk batch insert banyak baris (contoh: inisialisasi periode dengan banyak item), gunakan `db.batch([stmt1, stmt2, ...])` alih-alih `.values([row1, row2, ...])`:
+
+```ts
+// ✅ Aman: 1 statement per baris, di-batch atomik
+await db.batch(rows.map((r) => db.insert(table).values(r)));
+
+// ❌ Bahaya: 1 statement dengan N×K parameter (melewati limit D1)
+await db.insert(table).values(rows);
 ```
-
-`prisma.ts` menggunakan pola **Proxy + WeakMap cache**:
-1. D1 binding dibaca per-request dari `globalThis` symbol
-2. `PrismaClient` dengan D1 adapter hanya dibuat **1x per D1 object** (cache pakai WeakMap)
-3. Fallback ke SQLite `PrismaClient` biasa jika tidak ada D1 (lokal dev)
-
-> **Penting:** Semua API route harus punya `export const runtime = "edge"` agar D1 binding dapat diakses.
 
 ### Migrasi Data ke D1
 
-Data historis (Aug 2021 – Sep 2026, ~4237 baris) dimigrasi dari SQLite lokal ke D1:
 ```bash
-# Generate dump dari SQLite lokal
-sqlite3 prisma/dev.db .dump > dump_raw.sql
+# Generate migrasi Drizzle
+npm run db:generate
 
-# Bersihkan statement SQLite-specific (BEGIN TRANSACTION, COMMIT, dll), lalu execute
+# Jalankan migrasi ke D1 remote
+npx wrangler d1 migrations apply bulananku-db --remote
+
+# Import data historis (jika perlu)
 npx wrangler d1 execute bulananku-db --remote --file=dump_data.sql
 ```
 
-File `dump_data.sql` di repo adalah hasil export yang sudah dibersihkan dan siap di-execute ke D1.
+---
 
-### Perintah Build
-
-```bash
-# Build untuk Cloudflare Pages (dijalankan otomatis oleh CI)
-npm run pages:build   # = npx @cloudflare/next-on-pages
-
-# Deploy manual via Wrangler (opsional)
-npx wrangler pages deploy .vercel/output/static --project-name=bulananku
-```
-
-### Auth (Cloudflare Zero Trust)
-
-Aktifkan **Cloudflare Zero Trust Access** untuk domain `bulananku.pages.dev` agar hanya akun yang diizinkan yang bisa mengakses. Auth bekerja di level jaringan — tidak ada kode login di aplikasi.
-
-## Struktur
+## Struktur Direktori
 
 ```text
-├── SRD/                       # dokumen spesifikasi + file Excel sumber
-├── prisma/schema.prisma       # schema per SRD section 4
-├── scripts/import-excel.mjs   # migrasi Excel -> database
-├── schema.sql                 # DDL schema untuk inisialisasi D1
-├── dump_data.sql              # data historis siap import ke D1 (~4237 baris)
-├── wrangler.jsonc             # konfigurasi Cloudflare Pages + D1 binding
-├── .npmrc                     # legacy-peer-deps=true (dibutuhkan CI Cloudflare)
+├── SRD/                        # Dokumen spesifikasi + file Excel sumber
+│   ├── srd-bulananku.md        # Software Requirement Document
+│   └── money money.xlsx        # Sumber data historis
+├── drizzle/
+│   └── migrations/             # File SQL migrasi Drizzle
+├── drizzle.config.ts           # Konfigurasi Drizzle Kit
+├── wrangler.jsonc              # Konfigurasi Cloudflare Pages + D1 binding
+├── dump_data.sql               # Data historis siap import ke D1
+├── schema.sql                  # DDL schema (referensi)
+├── .npmrc                      # legacy-peer-deps=true (dibutuhkan CI)
 └── src/
-    ├── app/api/               # route handlers (periods, incomes, allocations,
-    │                          # todos, todo-template, loans)
-    ├── components/            # MonthSelector, IncomeSection, AllocationTable,
-    │                          # LoanTracker, TodoChecklist, NewPeriodDialog,
-    │                          # Dashboard, AppSidebar
-    └── lib/                   # prisma.ts (D1 adapter + WeakMap cache),
-                               # calculation.ts (logika SRD 3.2-3.4)
+    ├── app/
+    │   ├── api/
+    │   │   ├── periods/[monthYear]/route.ts
+    │   │   ├── periods/route.ts
+    │   │   ├── incomes/[id]/route.ts
+    │   │   ├── allocations/[id]/route.ts
+    │   │   ├── todos/[id]/route.ts
+    │   │   ├── todo-template/[id]/route.ts
+    │   │   ├── todo-template/route.ts
+    │   │   └── loans/[id]/route.ts
+    │   └── page.tsx
+    ├── components/
+    │   ├── Dashboard.tsx        # Komponen utama + state management
+    │   ├── AppSidebar.tsx       # Navigasi sidebar + month selector
+    │   ├── IncomeSection.tsx    # Tabel pemasukan & potongan
+    │   ├── AllocationTable.tsx  # Tabel alokasi tabungan & pengeluaran
+    │   ├── LoanTracker.tsx      # Kasbon tabungan card & modal
+    │   ├── TodoChecklist.tsx    # Checklist to-do awal bulan
+    │   └── NewPeriodDialog.tsx  # Modal tambah periode baru
+    ├── db/
+    │   ├── schema.ts            # Drizzle schema (semua tabel & relasi)
+    │   ├── index.ts             # createDb() + getDb() helpers
+    │   └── cloudflare-env.d.ts  # Ambient type CloudflareEnv
+    └── lib/
+        ├── calculation.ts       # Logika SRD 3.2–3.4, format helpers
+        ├── recompute.ts         # Recompute snapshot setelah edit
+        └── types.ts             # Shared TypeScript types
 ```

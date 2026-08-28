@@ -87,6 +87,32 @@ export const internalLoan = sqliteTable("InternalLoan", {
     .default(sql`(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`),
 });
 
+export const internalLoanRelations = relations(internalLoan, ({ many }) => ({
+  payments: many(loanPaymentHistory),
+}));
+
+// ─── LoanPaymentHistory ───────────────────────────────────────────────────────
+export const loanPaymentHistory = sqliteTable("LoanPaymentHistory", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  loanId: text("loanId")
+    .notNull()
+    .references(() => internalLoan.id, { onDelete: "cascade" }),
+  installmentNumber: integer("installmentNumber").notNull(),
+  amount: real("amount").notNull(),
+  periodMonthYear: text("periodMonthYear"),
+  paidAt: text("paidAt")
+    .notNull()
+    .default(sql`(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`),
+  note: text("note"),
+});
+
+export const loanPaymentHistoryRelations = relations(loanPaymentHistory, ({ one }) => ({
+  loan: one(internalLoan, {
+    fields: [loanPaymentHistory.loanId],
+    references: [internalLoan.id],
+  }),
+}));
+
 // ─── MonthlyTodo ──────────────────────────────────────────────────────────────
 export const monthlyTodo = sqliteTable("MonthlyTodo", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -119,5 +145,6 @@ export type MonthlyPeriodRow = typeof monthlyPeriod.$inferSelect;
 export type IncomeItemRow = typeof incomeItem.$inferSelect;
 export type BudgetAllocationRow = typeof budgetAllocation.$inferSelect;
 export type InternalLoanRow = typeof internalLoan.$inferSelect;
+export type LoanPaymentHistoryRow = typeof loanPaymentHistory.$inferSelect;
 export type MonthlyTodoRow = typeof monthlyTodo.$inferSelect;
 export type TodoTemplateRow = typeof todoTemplate.$inferSelect;
