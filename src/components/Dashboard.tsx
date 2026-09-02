@@ -194,6 +194,14 @@ export function Dashboard() {
     if (activeMonthYear) loadSnapshot(activeMonthYear);
   }
 
+  async function toggleIncomeIsDone(id: string, isDone: boolean) {
+    await mutate(`/api/incomes/${id}`, "PATCH", { isDone });
+  }
+
+  async function toggleAllocationIsDone(id: string, isDone: boolean) {
+    await mutate(`/api/allocations/${id}`, "PATCH", { isDone });
+  }
+
   async function addLoan(payload: {
     sourceName: string;
     itemName: string;
@@ -227,8 +235,8 @@ export function Dashboard() {
     loadLoans();
   }
 
-  /** PATCH/DELETE helper: surface API errors, then reload the period. */
-  async function mutate(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) {
+  /** PUT/PATCH/DELETE/POST helper: surface API errors, then reload the period. */
+  async function mutate(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown) {
     const response = await fetch(path, {
       method,
       headers: { "Content-Type": "application/json" },
@@ -732,6 +740,7 @@ export function Dashboard() {
                         <IncomeSection
                           incomes={snapshot.incomes}
                           totalNetIncome={snapshot.totalNetIncome}
+                          onToggleIsDone={toggleIncomeIsDone}
                           onSaveBatch={saveIncomesBatch}
                           onAdd={addIncome}
                           onEdit={editIncome}
@@ -739,6 +748,7 @@ export function Dashboard() {
                         />
                         <AllocationTable
                           allocations={snapshot.allocations}
+                          onToggleIsDone={toggleAllocationIsDone}
                           onSaveBatch={saveAllocationsBatch}
                           onAdd={addAllocation}
                           onEdit={editAllocation}

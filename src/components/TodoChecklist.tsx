@@ -193,36 +193,27 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
           <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center">
             <ListChecks className="mx-auto mb-2 size-7 text-slate-300" />
             <p className="text-sm font-medium text-slate-500">Belum ada tugas untuk bulan ini</p>
-            {hasActiveTemplates && (
-              <>
-                <p className="mt-1 text-xs text-slate-400">
-                  Generate otomatis dari master template, atau tambah manual.
-                </p>
-                <Button
-                  type="button"
-                  size="sm"
-                  className="mt-3"
-                  disabled={seedSubmitting}
-                  onClick={async () => {
-                    setSeedSubmitting(true);
-                    try {
-                      await onSeedFromTemplates();
-                    } catch (err) {
-                      window.alert(err instanceof Error ? err.message : "Gagal generate todo");
-                    } finally {
-                      setSeedSubmitting(false);
-                    }
-                  }}
-                >
-                  {seedSubmitting ? "Generating…" : "Generate dari Template"}
-                </Button>
-              </>
-            )}
-            {!hasActiveTemplates && (
-              <p className="mt-1 text-xs text-slate-400">
-                Tambah tugas manual, atau aktifkan template di Pengaturan.
-              </p>
-            )}
+            <p className="mt-1 text-xs text-slate-400">
+              Generate otomatis dari master template, atau tambah manual.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              className="mt-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+              disabled={seedSubmitting}
+              onClick={async () => {
+                setSeedSubmitting(true);
+                try {
+                  await onSeedFromTemplates();
+                } catch (err) {
+                  window.alert(err instanceof Error ? err.message : "Gagal generate todo");
+                } finally {
+                  setSeedSubmitting(false);
+                }
+              }}
+            >
+              {seedSubmitting ? "Generating…" : "Generate dari Template"}
+            </Button>
           </div>
         )}
 

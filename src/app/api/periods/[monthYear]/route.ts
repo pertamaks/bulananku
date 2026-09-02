@@ -109,6 +109,7 @@ export async function PUT(
           deductionType: item.deductionType ?? "FIXED",
           percentageValue: item.percentageValue ?? null,
           targetIncomeId: item.targetIncomeId ?? null,
+          isDone: (item as any).isDone ?? false,
         }) as any,
       );
     }
@@ -132,6 +133,7 @@ export async function PUT(
           allocationType: item.allocationType,
           percentageValue: item.percentageValue ?? null,
           allocatedAmount: item.allocatedAmount,
+          isDone: (item as any).isDone ?? false,
         }) as any,
       );
     }

@@ -36,11 +36,13 @@ import {
 } from "@/components/ui/table";
 import { formatIDR, formatThousands, parseThousands } from "@/lib/calculation";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { AllocationType, IncomeItem, IncomeType } from "@/lib/types";
 
 type Props = {
   incomes: IncomeItem[];
   totalNetIncome: number;
+  onToggleIsDone?: (id: string, isDone: boolean) => Promise<void>;
   onSaveBatch?: (incomes: any[]) => Promise<void>;
   onAdd?: (payload: {
     title: string;
@@ -80,9 +82,10 @@ type DraftIncomeItem = {
   percentageValue?: number | null;
   amount: number;
   targetIncomeId?: string | null;
+  isDone: boolean;
 };
 
-export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
+export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveBatch }: Props) {
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [draftIncomes, setDraftIncomes] = useState<DraftIncomeItem[]>([]);
   const [editingItem, setEditingItem] = useState<DraftIncomeItem | null>(null);
@@ -107,6 +110,7 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
           percentageValue: i.percentageValue,
           amount: i.amount,
           targetIncomeId: i.targetIncomeId,
+          isDone: i.isDone ?? false,
         })),
       );
     }
@@ -149,6 +153,7 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
         percentageValue: i.percentageValue,
         amount: i.amount,
         targetIncomeId: i.targetIncomeId,
+        isDone: i.isDone ?? false,
       })),
     );
     setIsEditingSection(true);
@@ -164,6 +169,7 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
         percentageValue: i.percentageValue,
         amount: i.amount,
         targetIncomeId: i.targetIncomeId,
+        isDone: i.isDone ?? false,
       })),
     );
     setIsEditingSection(false);
@@ -245,6 +251,7 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
       percentageValue: addForm.deductionType === "PERCENTAGE" ? parsedVal : null,
       amount: addForm.deductionType === "PERCENTAGE" ? 0 : parsedVal,
       targetIncomeId: addForm.type === "DEDUCTION" && addForm.targetIncomeId !== "ALL" ? addForm.targetIncomeId : null,
+      isDone: false,
     };
     setDraftIncomes((prev) => [...prev, newItem]);
     setAddOpen(false);
@@ -403,12 +410,14 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
               <TableHead className="w-8" />
               <TableHead>Potongan</TableHead>
               <TableHead className="text-right">Nominal</TableHead>
-              {isEditingSection && <TableHead className="w-20" />}
+              <TableHead className={isEditingSection ? "w-20" : "w-10"} />
             </TableRow>
           </TableHeader>
           <TableBody>
             {deductionItems.map((item) => {
               const targetItem = incomeItems.find((inc) => inc.id === item.targetIncomeId);
+              const isDone = !isEditingSection && Boolean(item.isDone);
+
               return (
                 <TableRow key={item.id} className="group">
                   <TableCell>
@@ -416,7 +425,9 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{item.title}</span>
+                      <span className={`font-medium ${isDone ? "text-slate-400 line-through" : ""}`}>
+                        {item.title}
+                      </span>
                       {item.deductionType === "PERCENTAGE" ? (
                         <div className="flex items-center gap-1">
                           <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-violet-700 bg-violet-100">
@@ -433,10 +444,20 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums font-semibold">
+                  <TableCell className={`text-right tabular-nums font-semibold ${isDone ? "text-slate-400 line-through" : ""}`}>
                     {formatIDR(item.amount)}
                   </TableCell>
-                  {isEditingSection && (
+                  {!isEditingSection ? (
+                    <TableCell className="w-10 text-right">
+                      <div className="flex justify-end items-center">
+                        <Checkbox
+                          checked={isDone}
+                          onCheckedChange={(checked) => onToggleIsDone?.(item.id, Boolean(checked))}
+                          aria-label={`Tandai ${item.title} selesai`}
+                        />
+                      </div>
+                    </TableCell>
+                  ) : (
                     <TableCell className="w-20 text-right">
                       <div className="flex justify-end gap-1">
                         <Button
@@ -465,7 +486,7 @@ export function IncomeSection({ incomes, totalNetIncome, onSaveBatch }: Props) {
             })}
             {deductionItems.length === 0 && (
               <TableRow>
-                <TableCell colSpan={isEditingSection ? 4 : 3} className="text-center text-sm text-slate-400">
+                <TableCell colSpan={4} className="text-center text-sm text-slate-400">
                   Belum ada item potongan
                 </TableCell>
               </TableRow>

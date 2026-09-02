@@ -38,6 +38,7 @@ export const incomeItem = sqliteTable("IncomeItem", {
     .default("FIXED"),
   percentageValue: real("percentageValue"),
   targetIncomeId: text("targetIncomeId"),
+  isDone: integer("isDone", { mode: "boolean" }).notNull().default(false),
 });
 
 export const incomeItemRelations = relations(incomeItem, ({ one }) => ({
@@ -60,6 +61,7 @@ export const budgetAllocation = sqliteTable("BudgetAllocation", {
   allocationType: text("allocationType", { enum: ["PERCENTAGE", "FIXED"] }).notNull(),
   percentageValue: real("percentageValue"),
   allocatedAmount: real("allocatedAmount").notNull().default(0),
+  isDone: integer("isDone", { mode: "boolean" }).notNull().default(false),
 });
 
 export const budgetAllocationRelations = relations(budgetAllocation, ({ one }) => ({

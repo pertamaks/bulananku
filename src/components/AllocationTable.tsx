@@ -48,8 +48,11 @@ type EditPayload = {
   fixedValue?: number;
 };
 
+import { Checkbox } from "@/components/ui/checkbox";
+
 type Props = {
   allocations: PeriodSnapshot["allocations"];
+  onToggleIsDone?: (id: string, isDone: boolean) => Promise<void>;
   onSaveBatch?: (allocations: any[]) => Promise<void>;
   onAdd?: (payload: EditPayload) => Promise<void>;
   onEdit?: (id: string, payload: EditPayload) => Promise<void>;
@@ -70,9 +73,10 @@ type DraftAllocationItem = {
   allocationType: AllocationType;
   percentageValue?: number | null;
   allocatedAmount: number;
+  isDone: boolean;
 };
 
-export function AllocationTable({ allocations, onSaveBatch }: Props) {
+export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Props) {
   const [isEditingSection, setIsEditingSection] = useState(false);
   const [draftAllocations, setDraftAllocations] = useState<DraftAllocationItem[]>([]);
   const [editingItem, setEditingItem] = useState<DraftAllocationItem | null>(null);
@@ -95,6 +99,7 @@ export function AllocationTable({ allocations, onSaveBatch }: Props) {
           allocationType: a.allocationType,
           percentageValue: a.percentageValue,
           allocatedAmount: a.allocatedAmount,
+          isDone: a.isDone ?? false,
         })),
       );
     }
@@ -135,6 +140,7 @@ export function AllocationTable({ allocations, onSaveBatch }: Props) {
         allocationType: a.allocationType,
         percentageValue: a.percentageValue,
         allocatedAmount: a.allocatedAmount,
+        isDone: a.isDone ?? false,
       })),
     );
     setIsEditingSection(true);
@@ -149,6 +155,7 @@ export function AllocationTable({ allocations, onSaveBatch }: Props) {
         allocationType: a.allocationType,
         percentageValue: a.percentageValue,
         allocatedAmount: a.allocatedAmount,
+        isDone: a.isDone ?? false,
       })),
     );
     setIsEditingSection(false);
@@ -213,51 +220,67 @@ export function AllocationTable({ allocations, onSaveBatch }: Props) {
   }
 
   function renderRows(rows: (BudgetAllocation | DraftAllocationItem)[]) {
-    return rows.map((allocation) => (
-      <TableRow key={allocation.id} className="group">
-        <TableCell>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{allocation.title}</span>
-            {allocation.allocationType === "PERCENTAGE" ? (
-              <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-blue-700 bg-blue-100">
-                {allocation.percentageValue}%
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-slate-600 border-slate-300">
-                $
-              </Badge>
-            )}
-          </div>
-        </TableCell>
-        <TableCell className="text-right tabular-nums font-semibold">
-          {formatIDR(allocation.allocatedAmount)}
-        </TableCell>
-        {isEditingSection && (
-          <TableCell className="w-20 text-right">
-            <div className="flex justify-end gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label="Edit"
-                onClick={() => openEdit(allocation as DraftAllocationItem)}
-              >
-                <Pencil className="size-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7 text-rose-500 hover:text-rose-600"
-                aria-label="Hapus"
-                onClick={() => handleDeleteDraftItem(allocation as DraftAllocationItem)}
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
+    return rows.map((allocation) => {
+      const isDone = !isEditingSection && Boolean(allocation.isDone);
+
+      return (
+        <TableRow key={allocation.id} className="group">
+          <TableCell>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`font-medium ${isDone ? "text-slate-400 line-through" : ""}`}>
+                {allocation.title}
+              </span>
+              {allocation.allocationType === "PERCENTAGE" ? (
+                <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-blue-700 bg-blue-100">
+                  {allocation.percentageValue}%
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-slate-600 border-slate-300">
+                  $
+                </Badge>
+              )}
             </div>
           </TableCell>
-        )}
-      </TableRow>
-    ));
+          <TableCell className={`text-right tabular-nums font-semibold ${isDone ? "text-slate-400 line-through" : ""}`}>
+            {formatIDR(allocation.allocatedAmount)}
+          </TableCell>
+          {!isEditingSection ? (
+            <TableCell className="w-10 text-right">
+              <div className="flex justify-end items-center">
+                <Checkbox
+                  checked={isDone}
+                  onCheckedChange={(checked) => onToggleIsDone?.(allocation.id, Boolean(checked))}
+                  aria-label={`Tandai ${allocation.title} selesai`}
+                />
+              </div>
+            </TableCell>
+          ) : (
+            <TableCell className="w-20 text-right">
+              <div className="flex justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  aria-label="Edit"
+                  onClick={() => openEdit(allocation as DraftAllocationItem)}
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 text-rose-500 hover:text-rose-600"
+                  aria-label="Hapus"
+                  onClick={() => handleDeleteDraftItem(allocation as DraftAllocationItem)}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+            </TableCell>
+          )}
+        </TableRow>
+      );
+    });
   }
 
   const [addOpen, setAddOpen] = useState(false);
@@ -279,6 +302,7 @@ export function AllocationTable({ allocations, onSaveBatch }: Props) {
       allocationType: addForm.allocationType,
       percentageValue: addForm.allocationType === "PERCENTAGE" ? parsedVal : null,
       allocatedAmount: addForm.allocationType === "FIXED" ? parsedVal : 0,
+      isDone: false,
     };
     setDraftAllocations((prev) => [...prev, newItem]);
     setAddOpen(false);
@@ -367,14 +391,14 @@ export function AllocationTable({ allocations, onSaveBatch }: Props) {
                     <TableRow>
                       <TableHead>Item</TableHead>
                       <TableHead className="text-right">Nominal</TableHead>
-                      {isEditingSection && <TableHead className="w-20" />}
+                      <TableHead className={isEditingSection ? "w-20" : "w-10"} />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {renderRows(rows)}
                     {rows.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={isEditingSection ? 3 : 2} className="text-center text-sm text-slate-400">
+                        <TableCell colSpan={3} className="text-center text-sm text-slate-400">
                           Belum ada item {group.toLowerCase()}
                         </TableCell>
                       </TableRow>

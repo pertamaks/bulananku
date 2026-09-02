@@ -28,6 +28,7 @@ export async function PATCH(
     deductionType?: AllocationType;
     percentageValue?: number;
     targetIncomeId?: string | null;
+    isDone?: boolean;
   };
   try {
     body = await request.json();
@@ -54,6 +55,7 @@ export async function PATCH(
   if (body.deductionType) updateData.deductionType = body.deductionType;
   if (body.percentageValue !== undefined) updateData.percentageValue = body.percentageValue;
   if (body.targetIncomeId !== undefined) updateData.targetIncomeId = body.targetIncomeId;
+  if (body.isDone !== undefined) updateData.isDone = body.isDone;
 
   if (Object.keys(updateData).length > 0) {
     await db.update(incomeItem).set(updateData).where(eq(incomeItem.id, id));

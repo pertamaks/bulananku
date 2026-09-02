@@ -26,6 +26,7 @@ export async function PATCH(
     allocationType?: AllocationType;
     percentageValue?: number;
     fixedValue?: number;
+    isDone?: boolean;
   };
   try {
     body = await request.json();
@@ -51,6 +52,7 @@ export async function PATCH(
   if (body.title !== undefined) updateData.title = body.title;
   if (body.group) updateData.group = body.group;
   if (body.allocationType) updateData.allocationType = body.allocationType;
+  if (body.isDone !== undefined) updateData.isDone = body.isDone;
 
   if (nextType === "PERCENTAGE") {
     if (body.percentageValue !== undefined || body.allocationType) {
