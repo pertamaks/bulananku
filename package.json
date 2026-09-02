@@ -8,8 +8,9 @@
     "pages:build": "npx @cloudflare/next-on-pages",
     "start": "next start",
     "lint": "eslint",
-    "import-excel": "node scripts/import-excel.mjs",
     "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply bulananku-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply bulananku-db --remote",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
