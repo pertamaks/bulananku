@@ -19,10 +19,11 @@ import type { InternalLoan, TodoTemplate } from "@/lib/types";
 
 import { AppSidebar } from "@/components/AppSidebar";
 import { SettingsView } from "@/components/SettingsView";
+import { SimulationView } from "@/components/SimulationView";
 
 export function Dashboard() {
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"dashboard" | "kasbon" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "kasbon" | "simulation" | "settings">("dashboard");
   const [periods, setPeriods] = useState<PeriodSummary[]>([]);
   const [currentMonthYear, setCurrentMonthYear] = useState(
     searchParams.get("month") ?? "",
@@ -550,6 +551,15 @@ export function Dashboard() {
                 Kelola pinjaman dari tabungan keluarga
               </p>
             </div>
+          ) : activeTab === "simulation" ? (
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+                Simulasi Keuangan
+              </h1>
+              <p className="text-xs font-medium text-slate-500">
+                Playground perancangan &amp; eksperimen skenario alokasi dana
+              </p>
+            </div>
           ) : (
             <>
               <div>
@@ -588,6 +598,45 @@ export function Dashboard() {
                 onEditLoan={editLoan}
                 onDeletePayment={deleteLoanPayment}
                 onDeleteLoan={deleteLoan}
+              />
+            ) : activeTab === "simulation" ? (
+              <SimulationView
+                latestSnapshot={snapshot || prefill}
+                onApplyToNewPeriod={(simData) => {
+                  if (simData.incomes && simData.allocationSettings) {
+                    const syntheticSnapshot: PeriodSnapshot = {
+                      id: "sim-prefill",
+                      monthYear: activeMonthYear || "2026-09",
+                      totalNetIncome: 0,
+                      createdAt: new Date().toISOString(),
+                      updatedAt: new Date().toISOString(),
+                      incomes: simData.incomes.map((i, idx) => ({
+                        id: `sim-inc-${idx}`,
+                        periodId: "sim-prefill",
+                        title: i.title,
+                        amount: i.amount,
+                        type: i.type,
+                        deductionType: i.deductionType || "FIXED",
+                        percentageValue: i.percentageValue ?? null,
+                        targetIncomeId: i.targetIncomeId ?? null,
+                        isDone: false,
+                      })),
+                      allocations: simData.allocationSettings.map((a, idx) => ({
+                        id: `sim-alloc-${idx}`,
+                        periodId: "sim-prefill",
+                        title: a.title,
+                        group: a.group,
+                        allocationType: a.allocationType,
+                        percentageValue: a.percentageValue ?? null,
+                        allocatedAmount: a.fixedValue ?? 0,
+                        isDone: false,
+                      })),
+                      todos: [],
+                    };
+                    setPrefill(syntheticSnapshot);
+                    setNewPeriodOpen(true);
+                  }
+                }}
               />
             ) : (
               <>

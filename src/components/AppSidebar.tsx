@@ -1,11 +1,11 @@
 "use client";
 
-import { HandCoins, LayoutDashboard, Settings, Wallet } from "lucide-react";
+import { Calculator, HandCoins, LayoutDashboard, Settings, Wallet } from "lucide-react";
 import { useState } from "react";
 
 type Props = {
-  activeTab: "dashboard" | "kasbon" | "settings";
-  onTabChange: (tab: "dashboard" | "kasbon" | "settings") => void;
+  activeTab: "dashboard" | "kasbon" | "simulation" | "settings";
+  onTabChange: (tab: "dashboard" | "kasbon" | "simulation" | "settings") => void;
   latestMonthYear?: string;
   latestMonthYearName?: string;
   isViewingLatest?: boolean;
@@ -31,6 +31,11 @@ export function AppSidebar({
       id: "kasbon" as const,
       label: "Kasbon",
       icon: HandCoins,
+    },
+    {
+      id: "simulation" as const,
+      label: "Simulasi",
+      icon: Calculator,
     },
     {
       id: "settings" as const,

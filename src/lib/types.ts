@@ -75,3 +75,13 @@ export type DraftAllocation = {
   allocationType: AllocationType;
   value: string;
 };
+
+export type SimulationScenario = {
+  id: string;
+  name: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+  incomes: DraftIncome[];
+  allocations: DraftAllocation[];
+};
