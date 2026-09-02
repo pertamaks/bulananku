@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AllocationTable } from "@/components/AllocationTable";
 import { IncomeSection } from "@/components/IncomeSection";
 import { LoanTracker } from "@/components/LoanTracker";
+import { LoanHighlightCard } from "@/components/LoanHighlightCard";
 import { MonthSelector } from "@/components/MonthSelector";
 import { NewPeriodDialog } from "@/components/NewPeriodDialog";
 import { TodoChecklist } from "@/components/TodoChecklist";
@@ -21,7 +22,7 @@ import { SettingsView } from "@/components/SettingsView";
 
 export function Dashboard() {
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"dashboard" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "kasbon" | "settings">("dashboard");
   const [periods, setPeriods] = useState<PeriodSummary[]>([]);
   const [currentMonthYear, setCurrentMonthYear] = useState(
     searchParams.get("month") ?? "",
@@ -520,6 +521,15 @@ export function Dashboard() {
                 />
               </div>
             </>
+          ) : activeTab === "kasbon" ? (
+            <div>
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+                Kasbon Tabungan
+              </h1>
+              <p className="text-xs font-medium text-slate-500">
+                Kelola pinjaman dari tabungan keluarga
+              </p>
+            </div>
           ) : (
             <>
               <div>
@@ -544,6 +554,20 @@ export function Dashboard() {
                 onRename={renameTemplate}
                 onToggleActive={toggleTemplateActive}
                 onDelete={deleteTemplate}
+              />
+            ) : activeTab === "kasbon" ? (
+              <LoanTracker
+                loans={loans}
+                savingsBuckets={
+                  snapshot?.allocations
+                    .filter((a) => a.group === "TABUNGAN")
+                    .map((a) => a.title) ?? []
+                }
+                onAddLoan={addLoan}
+                onPayInstallment={payInstallment}
+                onEditLoan={editLoan}
+                onDeletePayment={deleteLoanPayment}
+                onDeleteLoan={deleteLoan}
               />
             ) : (
               <>
@@ -731,16 +755,9 @@ export function Dashboard() {
                           onSeedFromTemplates={seedTodosFromTemplates}
                           hasActiveTemplates={templates.some((t) => t.isActive)}
                         />
-                        <LoanTracker
+                        <LoanHighlightCard
                           loans={loans}
-                          savingsBuckets={snapshot.allocations
-                            .filter((a) => a.group === "TABUNGAN")
-                            .map((a) => a.title)}
-                          onAddLoan={addLoan}
-                          onPayInstallment={payInstallment}
-                          onEditLoan={editLoan}
-                          onDeletePayment={deleteLoanPayment}
-                          onDeleteLoan={deleteLoan}
+                          onNavigate={() => setActiveTab("kasbon")}
                         />
                       </div>
                     </div>

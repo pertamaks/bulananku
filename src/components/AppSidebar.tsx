@@ -1,11 +1,11 @@
 "use client";
 
-import { LayoutDashboard, Settings, Wallet } from "lucide-react";
+import { HandCoins, LayoutDashboard, Settings, Wallet } from "lucide-react";
 import { useState } from "react";
 
 type Props = {
-  activeTab: "dashboard" | "settings";
-  onTabChange: (tab: "dashboard" | "settings") => void;
+  activeTab: "dashboard" | "kasbon" | "settings";
+  onTabChange: (tab: "dashboard" | "kasbon" | "settings") => void;
   activeMonthYearName?: string;
 };
 
@@ -21,6 +21,11 @@ export function AppSidebar({
       id: "dashboard" as const,
       label: "Beranda",
       icon: LayoutDashboard,
+    },
+    {
+      id: "kasbon" as const,
+      label: "Kasbon",
+      icon: HandCoins,
     },
     {
       id: "settings" as const,
