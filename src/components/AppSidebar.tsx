@@ -6,13 +6,18 @@ import { useState } from "react";
 type Props = {
   activeTab: "dashboard" | "kasbon" | "settings";
   onTabChange: (tab: "dashboard" | "kasbon" | "settings") => void;
-  activeMonthYearName?: string;
+  latestMonthYear?: string;
+  latestMonthYearName?: string;
+  isViewingLatest?: boolean;
+  onSelectLatestPeriod?: () => void;
 };
 
 export function AppSidebar({
   activeTab,
   onTabChange,
-  activeMonthYearName,
+  latestMonthYearName,
+  isViewingLatest = true,
+  onSelectLatestPeriod,
 }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -92,21 +97,53 @@ export function AppSidebar({
           })}
         </nav>
 
-        {/* Footer / Active Period Badge */}
-        {activeMonthYearName && (
-          <div className="p-4 border-t border-slate-800/80">
-            <div className={`rounded-xl bg-slate-900/90 p-3 text-xs border border-slate-800 ${isCollapsed ? "text-center" : ""}`}>
+        {/* Footer / Active Period Badge (Clickable to jump to latest period) */}
+        {latestMonthYearName && (
+          <div className="p-3 border-t border-slate-800/80">
+            <button
+              type="button"
+              onClick={onSelectLatestPeriod}
+              title={
+                !isViewingLatest
+                  ? `Kembali ke periode aktif: ${latestMonthYearName}`
+                  : `Periode Aktif: ${latestMonthYearName}`
+              }
+              className={`w-full text-left rounded-xl p-3 text-xs border transition-all duration-200 cursor-pointer ${
+                !isViewingLatest
+                  ? "bg-emerald-950/40 border-emerald-500/40 hover:bg-emerald-900/50 hover:border-emerald-400 text-emerald-300 shadow-xs"
+                  : "bg-slate-900/90 border-slate-800 hover:bg-slate-900 hover:border-slate-700 text-slate-300"
+              } ${isCollapsed ? "text-center px-1" : ""}`}
+            >
               {!isCollapsed ? (
                 <>
-                  <p className="text-slate-400 text-[11px]">Periode Aktif:</p>
-                  <p className="font-semibold text-white mt-0.5">{activeMonthYearName}</p>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">
+                      Periode Aktif
+                    </span>
+                    {!isViewingLatest && (
+                      <span className="inline-block size-2 rounded-full bg-emerald-400 animate-pulse" title="Klik untuk kembali" />
+                    )}
+                  </div>
+                  <p className="font-semibold text-white mt-1 text-xs truncate">
+                    {latestMonthYearName}
+                  </p>
+                  {!isViewingLatest && (
+                    <p className="text-[10px] text-emerald-400 mt-1 font-medium flex items-center gap-1">
+                      <span>Buka periode ini &rarr;</span>
+                    </p>
+                  )}
                 </>
               ) : (
-                <span className="font-semibold text-[10px] text-slate-400" title={`Periode: ${activeMonthYearName}`}>
-                  {activeMonthYearName.split(" ")[0]?.slice(0, 3)}
-                </span>
+                <div className="flex flex-col items-center">
+                  {!isViewingLatest && (
+                    <span className="size-1.5 rounded-full bg-emerald-400 mb-1" />
+                  )}
+                  <span className="font-semibold text-[10px] text-slate-300">
+                    {latestMonthYearName.split(" ")[0]?.slice(0, 3)}
+                  </span>
+                </div>
               )}
-            </div>
+            </button>
           </div>
         )}
       </aside>

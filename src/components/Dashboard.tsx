@@ -485,14 +485,26 @@ export function Dashboard() {
   const isBalanced =
     Math.abs(totalGrossIncome - totalAllocatedAndDeducted) < 0.01;
 
+  const latestPeriod = periods[0];
+  const latestMonthYear = latestPeriod?.monthYear;
+  const latestMonthYearName = latestMonthYear ? formatMonthYear(latestMonthYear) : undefined;
   const activeMonthName = activeMonthYear ? formatMonthYear(activeMonthYear) : undefined;
+  const isViewingLatest = Boolean(activeMonthYear && latestMonthYear && activeMonthYear === latestMonthYear);
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-100/70 text-slate-800">
       <AppSidebar
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        activeMonthYearName={activeMonthName}
+        latestMonthYear={latestMonthYear}
+        latestMonthYearName={latestMonthYearName}
+        isViewingLatest={isViewingLatest}
+        onSelectLatestPeriod={() => {
+          if (latestMonthYear) {
+            setActiveTab("dashboard");
+            selectMonth(latestMonthYear);
+          }
+        }}
       />
 
       <div className="flex flex-1 flex-col overflow-hidden">
