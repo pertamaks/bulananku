@@ -203,6 +203,32 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
     });
   }
 
+  function recalculateDraftDeductions(items: DraftIncomeItem[]): DraftIncomeItem[] {
+    const basisA = items
+      .filter((i) => i.type === "INCOME")
+      .reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+
+    const incomeMap = new Map<string, number>();
+    items.forEach((i) => {
+      if (i.type === "INCOME" && i.id) {
+        incomeMap.set(i.id, Number(i.amount) || 0);
+      }
+    });
+
+    return items.map((i) => {
+      if (i.type === "DEDUCTION" && i.deductionType === "PERCENTAGE") {
+        let baseAmount = basisA;
+        if (i.targetIncomeId && incomeMap.has(i.targetIncomeId)) {
+          baseAmount = incomeMap.get(i.targetIncomeId)!;
+        }
+        const pct = i.percentageValue ?? 0;
+        const newAmount = Math.round(((baseAmount * pct) / 100) * 100) / 100;
+        return { ...i, amount: newAmount };
+      }
+      return i;
+    });
+  }
+
   function handleSaveEditItem(event: React.FormEvent) {
     event.preventDefault();
     if (!editingItem) return;
@@ -211,8 +237,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       return;
     }
     const val = Number(form.value) || 0;
-    setDraftIncomes((prev) =>
-      prev.map((i) =>
+    setDraftIncomes((prev) => {
+      const updated = prev.map((i) =>
         i.id === editingItem.id
           ? {
               ...i,
@@ -230,13 +256,17 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                   : null,
             }
           : i,
-      ),
-    );
+      );
+      return recalculateDraftDeductions(updated);
+    });
     setEditingItem(null);
   }
 
   function handleDeleteDraftItem(item: DraftIncomeItem) {
-    setDraftIncomes((prev) => prev.filter((i) => i.id !== item.id));
+    setDraftIncomes((prev) => {
+      const filtered = prev.filter((i) => i.id !== item.id);
+      return recalculateDraftDeductions(filtered);
+    });
   }
 
   function handleAddDraftSubmit(event: React.FormEvent) {
@@ -253,7 +283,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       targetIncomeId: addForm.type === "DEDUCTION" && addForm.targetIncomeId !== "ALL" ? addForm.targetIncomeId : null,
       isDone: false,
     };
-    setDraftIncomes((prev) => [...prev, newItem]);
+    setDraftIncomes((prev) => recalculateDraftDeductions([...prev, newItem]));
     setAddOpen(false);
     setAddForm({
       title: "",

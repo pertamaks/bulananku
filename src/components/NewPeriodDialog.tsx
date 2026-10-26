@@ -147,6 +147,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
         incomes: incomes
           .filter((item) => item.title.trim())
           .map((item) => ({
+            id: item.id,
             title: item.title.trim(),
             type: item.type,
             amount: Number(item.value) || 0,

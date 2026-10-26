@@ -42,6 +42,7 @@ export type PeriodSummary = Pick<
 export type NewPeriodPayload = {
   monthYear: string;
   incomes: {
+    id?: string;
     title: string;
     amount: number;
     type: IncomeType;

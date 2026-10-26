@@ -11,6 +11,7 @@ export const runtime = "edge";
 const MONTH_YEAR_RE = /^\d{4}-\d{2}$/;
 
 type IncomeInput = {
+  id?: string;
   title: string;
   amount: number;
   type: IncomeType;
@@ -78,22 +79,43 @@ export async function POST(request: Request) {
     todos = templates.map((t) => ({ taskName: t.taskName }));
   }
 
+  // Pre-generate a DB UUID for each income item so we can map client draft IDs
+  // to DB UUIDs, preserving specific targetIncomeId relationships.
+  const idMap = new Map<string, string>();
+  const normalizedIncomes = incomes.map((item) => {
+    const dbId = crypto.randomUUID();
+    if (item.id) {
+      idMap.set(item.id, dbId);
+    }
+    return {
+      ...item,
+      dbId,
+    };
+  });
+
   const snapshot = computeMonthlySnapshot(
-    incomes.map((item) => ({
-      title: item.title,
-      type: item.type,
-      amount: item.amount,
-      deductionType:
-        item.type === "DEDUCTION" ? (item.deductionType ?? "FIXED") : "FIXED",
-      percentageValue:
-        item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
-          ? (item.percentageValue ?? 0)
-          : null,
-      targetIncomeId:
-        item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
-          ? item.targetIncomeId
-          : null,
-    })),
+    normalizedIncomes.map((item) => {
+      let targetId = item.targetIncomeId;
+      if (targetId && idMap.has(targetId)) {
+        targetId = idMap.get(targetId)!;
+      }
+      return {
+        id: item.dbId,
+        title: item.title,
+        type: item.type,
+        amount: item.amount,
+        deductionType:
+          item.type === "DEDUCTION" ? (item.deductionType ?? "FIXED") : "FIXED",
+        percentageValue:
+          item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
+            ? (item.percentageValue ?? 0)
+            : null,
+        targetIncomeId:
+          item.type === "DEDUCTION" && item.deductionType === "PERCENTAGE"
+            ? targetId
+            : null,
+      };
+    }),
     allocationSettings.map((setting) => ({
       title: setting.title,
       group: setting.group,
@@ -119,7 +141,7 @@ export async function POST(request: Request) {
   for (const item of snapshot.incomes) {
     batchOperations.push(
       db.insert(incomeItem).values({
-        id: crypto.randomUUID(),
+        id: item.id || crypto.randomUUID(),
         periodId,
         title: item.title,
         amount: item.amount,
