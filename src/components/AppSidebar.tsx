@@ -2,6 +2,7 @@
 
 import { Calculator, HandCoins, LayoutDashboard, Settings, Wallet } from "lucide-react";
 import { useState } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type Props = {
   activeTab: "dashboard" | "kasbon" | "simulation" | "settings";
@@ -48,24 +49,24 @@ export function AppSidebar({
     <>
       {/* ── DESKTOP SIDEBAR (md and above) ── */}
       <aside
-        className={`hidden md:flex flex-col bg-slate-950 text-slate-300 transition-all duration-300 ease-in-out ${isCollapsed ? "w-16" : "w-52"
+        className={`hidden md:flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-all duration-200 ${isCollapsed ? "w-16" : "w-56"
           }`}
       >
         {/* Brand Header */}
-        <div className="flex h-20 items-center justify-between px-4 border-b border-slate-800/80">
-          <div className={`flex items-center gap-3 ${isCollapsed ? "justify-center w-full" : ""}`}>
+        <div className="flex h-16 items-center justify-between px-4 border-b border-sidebar-border">
+          <div className={`flex items-center gap-2.5 ${isCollapsed ? "justify-center w-full" : ""}`}>
             <button
               type="button"
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+              className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer"
               title={isCollapsed ? "Perluas Sidebar" : "Ciutkan Sidebar"}
             >
-              <Wallet className="size-5" />
+              <Wallet className="size-4" />
             </button>
             {!isCollapsed && (
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-white">Bulananku</h2>
-                <p className="text-[11px] font-medium text-slate-400">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold tracking-tight text-foreground">Bulananku</h2>
+                <p className="text-[11px] text-muted-foreground truncate">
                   Keuangan Rumah Tangga
                 </p>
               </div>
@@ -74,10 +75,10 @@ export function AppSidebar({
         </div>
 
         {/* Navigation Items */}
-        <nav className="flex-1 space-y-1.5 px-3 py-6">
+        <nav className="flex-1 space-y-1 px-2.5 py-4">
           {!isCollapsed && (
-            <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-              Menu Utama
+            <div className="px-2.5 pb-1.5 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
+              Menu
             </div>
           )}
           {navItems.map((item) => {
@@ -89,22 +90,23 @@ export function AppSidebar({
                 type="button"
                 title={isCollapsed ? item.label : undefined}
                 onClick={() => onTabChange(item.id)}
-                className={`flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 ${isCollapsed ? "justify-center px-0 rounded-xl" : ""
+                className={`flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 cursor-pointer ${isCollapsed ? "justify-center px-0" : ""
                   } ${isActive
-                    ? "bg-slate-800/90 text-white font-semibold shadow-sm border-slate-700/60"
-                    : "text-slate-400 hover:bg-slate-900 hover:text-slate-200"
+                    ? "bg-sidebar-accent text-foreground font-medium"
+                    : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                   }`}
               >
-                <Icon className={`size-4.5 shrink-0 ${isActive ? "text-emerald-400" : "text-slate-400"}`} />
+                <Icon className={`size-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
                 {!isCollapsed && <span>{item.label}</span>}
               </button>
             );
           })}
         </nav>
 
-        {/* Footer / Active Period Badge (Clickable to jump to latest period) */}
-        {latestMonthYearName && (
-          <div className="p-3 border-t border-slate-800/80">
+        {/* Footer / Theme Toggle & Active Period Badge */}
+        <div className="p-2.5 border-t border-sidebar-border space-y-2">
+          <ThemeToggle compact={isCollapsed} />
+          {latestMonthYearName && (
             <button
               type="button"
               onClick={onSelectLatestPeriod}
@@ -113,48 +115,48 @@ export function AppSidebar({
                   ? `Kembali ke periode aktif: ${latestMonthYearName}`
                   : `Periode Aktif: ${latestMonthYearName}`
               }
-              className={`w-full text-left rounded-xl p-3 text-xs border transition-all duration-200 cursor-pointer ${
+              className={`w-full text-left rounded-md p-2.5 text-xs border transition-colors cursor-pointer ${
                 !isViewingLatest
-                  ? "bg-emerald-950/40 border-emerald-500/40 hover:bg-emerald-900/50 hover:border-emerald-400 text-emerald-300 shadow-xs"
-                  : "bg-slate-900/90 border-slate-800 hover:bg-slate-900 hover:border-slate-700 text-slate-300"
+                  ? "bg-accent border-primary/30 hover:border-primary/50 text-foreground"
+                  : "bg-card border-border hover:bg-accent/50 text-foreground"
               } ${isCollapsed ? "text-center px-1" : ""}`}
             >
               {!isCollapsed ? (
                 <>
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">
+                    <span className="text-muted-foreground text-[10px] uppercase font-medium tracking-wider">
                       Periode Aktif
                     </span>
                     {!isViewingLatest && (
-                      <span className="inline-block size-2 rounded-full bg-emerald-400 animate-pulse" title="Klik untuk kembali" />
+                      <span className="inline-block size-1.5 rounded-full bg-primary" title="Klik untuk kembali" />
                     )}
                   </div>
-                  <p className="font-semibold text-white mt-1 text-xs truncate">
+                  <p className="font-medium text-foreground mt-0.5 text-xs truncate">
                     {latestMonthYearName}
                   </p>
                   {!isViewingLatest && (
-                    <p className="text-[10px] text-emerald-400 mt-1 font-medium flex items-center gap-1">
-                      <span>Buka periode ini &rarr;</span>
+                    <p className="text-[11px] text-primary mt-1 font-medium">
+                      Buka periode ini &rarr;
                     </p>
                   )}
                 </>
               ) : (
                 <div className="flex flex-col items-center">
                   {!isViewingLatest && (
-                    <span className="size-1.5 rounded-full bg-emerald-400 mb-1" />
+                    <span className="size-1.5 rounded-full bg-primary mb-1" />
                   )}
-                  <span className="font-semibold text-[10px] text-slate-300">
+                  <span className="font-medium text-[10px] text-muted-foreground">
                     {latestMonthYearName.split(" ")[0]?.slice(0, 3)}
                   </span>
                 </div>
               )}
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </aside>
 
       {/* ── MOBILE BOTTOM TAB BAR (below md) ── */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-16 items-stretch border-t border-slate-200/80 bg-white/95 backdrop-blur-md shadow-[0_-4px_24px_rgba(0,0,0,0.06)] md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 flex h-14 items-stretch border-t border-border bg-card/95 backdrop-blur-sm md:hidden">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -163,15 +165,11 @@ export function AppSidebar({
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 transition-all duration-200 ${isActive ? "text-emerald-600" : "text-slate-400"
+              className={`flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors ${isActive ? "text-primary" : "text-muted-foreground"
                 }`}
             >
-              <div className={`flex items-center justify-center rounded-xl transition-all duration-200 ${isActive ? "bg-emerald-50 px-4 py-1" : "px-4 py-1"
-                }`}>
-                <Icon className={`size-5 ${isActive ? "text-emerald-600" : "text-slate-400"}`} />
-              </div>
-              <span className={`text-[11px] font-semibold leading-none ${isActive ? "text-emerald-600" : "text-slate-400"
-                }`}>
+              <Icon className="size-4.5" />
+              <span className={`text-[10px] leading-none ${isActive ? "font-semibold" : "font-medium"}`}>
                 {item.label}
               </span>
             </button>

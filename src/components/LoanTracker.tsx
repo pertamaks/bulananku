@@ -255,18 +255,18 @@ export function LoanTracker({
     const isHistoryExpanded = !!expandedHistories[loan.id];
 
     return (
-      <div key={loan.id} className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition-all hover:border-slate-300">
+      <div key={loan.id} className="rounded-lg border border-border bg-card p-3.5 transition-colors hover:border-foreground/20">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="font-semibold text-sm text-slate-900">{loan.itemName}</p>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="font-semibold text-sm text-foreground">{loan.itemName}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
               dari {loan.sourceName} •{" "}
               {loan.status === "LUNAS" ? (
                 <span className="font-medium text-emerald-600">Lunas ({formatIDR(loan.totalAmount)})</span>
               ) : (
-                <span className="font-medium text-slate-700">
+                <span className="font-medium text-foreground">
                   {formatIDR(totalPaid)}/{formatIDR(loan.totalAmount)}{" "}
-                  <span className="text-slate-400 font-normal">(Sisa: {formatIDR(remaining)})</span>
+                  <span className="text-muted-foreground font-normal">(Sisa: {formatIDR(remaining)})</span>
                 </span>
               )}
             </p>
@@ -287,7 +287,7 @@ export function LoanTracker({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 rounded-lg text-slate-400 hover:text-slate-700"
+                  className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
                   aria-label="Edit"
                   onClick={() => openEdit(loan)}
                 >
@@ -296,7 +296,7 @@ export function LoanTracker({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 rounded-lg text-slate-400 hover:text-rose-600"
+                  className="size-7 rounded-lg text-muted-foreground hover:text-rose-600"
                   aria-label="Hapus"
                   onClick={() => handleDelete(loan)}
                 >
@@ -317,8 +317,8 @@ export function LoanTracker({
                 const paidCount = payments.length || loan.paidMonths;
                 const isOverTerm = paidCount > loan.termMonths;
                 return (
-                  <p className="text-xs text-slate-500 tabular-nums">
-                    <span className={`font-medium ${isOverTerm ? "text-amber-600" : "text-slate-700"}`}>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    <span className={`font-medium ${isOverTerm ? "text-amber-600" : "text-foreground"}`}>
                       {paidCount}/{loan.termMonths} cicilan
                     </span>
                     {isOverTerm && (
@@ -328,7 +328,7 @@ export function LoanTracker({
                   </p>
                 );
               })() : (
-              <p className="text-xs text-slate-500 tabular-nums">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 {loan.status === "LUNAS" ? "Sudah lunas" : "1x Pembayaran"}
               </p>
             )}
@@ -336,7 +336,7 @@ export function LoanTracker({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 px-1.5 text-[11px] text-slate-400 hover:text-slate-700 rounded-md gap-1"
+                className="h-6 px-1.5 text-[11px] text-muted-foreground hover:text-foreground rounded-md gap-1"
                 onClick={() => toggleHistory(loan.id)}
               >
                 <History className="size-3" />
@@ -347,9 +347,8 @@ export function LoanTracker({
           </div>
           {loan.status === "BELUM_LUNAS" && (
             <Button
-              variant="outline"
               size="sm"
-              className="h-7 text-xs rounded-xl font-medium text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+              className="h-7 text-xs"
               onClick={() => openPayModal(loan)}
             >
               Bayar Kasbon
@@ -360,8 +359,8 @@ export function LoanTracker({
         {/* Payment History Expandable List */}
         {isHistoryExpanded && payments.length > 0 && (
           <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
-            <p className="text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
-              <History className="size-3 text-slate-400" /> Riwayat Pembayaran:
+            <p className="text-[11px] font-semibold text-muted-foreground mb-1 flex items-center gap-1">
+              <History className="size-3 text-muted-foreground" /> Riwayat Pembayaran:
             </p>
             {payments.map((p) => {
               const paidDate = new Date(p.paidAt).toLocaleDateString("id-ID", {
@@ -374,23 +373,23 @@ export function LoanTracker({
               return (
                 <div
                   key={p.id}
-                  className="text-xs bg-slate-50/80 rounded-xl px-2.5 py-2 border border-slate-100 space-y-0.5"
+                  className="text-xs bg-muted/40 rounded-md px-2.5 py-2 border border-border space-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-foreground">
                         #{p.installmentNumber}:
                       </span>{" "}
-                      <span className="font-medium text-slate-700">
+                      <span className="font-medium text-foreground">
                         {formatIDR(p.amount)}
                       </span>
-                      <span className="text-[10px] text-slate-400 ml-1.5">
+                      <span className="text-[10px] text-muted-foreground ml-1.5">
                         {paidDate}
                       </span>
                     </div>
                   </div>
                   {p.note && (
-                    <p className="text-[11px] text-slate-500 italic pl-0.5">
+                    <p className="text-[11px] text-muted-foreground italic pl-0.5">
                       "{p.note}"
                     </p>
                   )}
@@ -404,12 +403,12 @@ export function LoanTracker({
   }
 
   return (
-    <Card className={`rounded-3xl border border-slate-200/80 bg-white/80 backdrop-blur-md shadow-sm ${isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}`}>
+    <Card className={`rounded-lg border border-border bg-card ${isEditingSection ? "ring-1 ring-primary/30 border-primary/40" : ""}`}>
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-2">
             <HandCoins className="size-4 text-amber-500" />
-            <CardTitle className="text-base font-bold text-slate-900">Kasbon Tabungan</CardTitle>
+            <CardTitle className="text-base font-bold text-foreground">Kasbon Tabungan</CardTitle>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {isEditingSection ? (
@@ -417,7 +416,7 @@ export function LoanTracker({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs"
+                  className="h-8 rounded-md gap-1 text-xs"
                   onClick={() => {
                     setForm({
                       ...EMPTY_FORM,
@@ -431,7 +430,7 @@ export function LoanTracker({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 px-2.5 rounded-xl text-xs text-slate-600 hover:text-slate-900"
+                  className="h-8 px-2.5 rounded-md text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => setIsEditingSection(false)}
                 >
                   Selesai
@@ -441,7 +440,7 @@ export function LoanTracker({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
                 title="Kelola Kasbon"
                 onClick={() => setIsEditingSection(true)}
               >
@@ -451,11 +450,11 @@ export function LoanTracker({
           </div>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+          <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
             <form id="add-loan-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1">
               <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-                <DialogTitle className="text-xl font-bold text-slate-900">Tambah Kasbon</DialogTitle>
-                <DialogDescription className="text-xs text-slate-500">
+                <DialogTitle className="text-xl font-bold text-foreground">Tambah Kasbon</DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
                   Catat pinjaman internal dari pos tabungan sendiri.
                 </DialogDescription>
               </DialogHeader>
@@ -478,10 +477,10 @@ export function LoanTracker({
                           }
                         }}
                       >
-                        <SelectTrigger className="w-full rounded-xl border-slate-300">
+                        <SelectTrigger className="w-full rounded-md border-border">
                           <SelectValue placeholder="Pilih wadah tabungan..." />
                         </SelectTrigger>
-                        <SelectContent className="rounded-2xl">
+                        <SelectContent className="rounded-lg">
                           {sourceSuggestions.map((source) => (
                             <SelectItem key={source} value={source}>
                               {source}
@@ -494,7 +493,7 @@ export function LoanTracker({
                         <Input
                           id="loan-source"
                           placeholder="Ketik sumber kasbon baru (e.g., Tabungan Rumah)"
-                          className="rounded-xl border-slate-300"
+                          className="rounded-md border-border"
                           value={form.sourceName}
                           onChange={(event) =>
                             setForm({ ...form, sourceName: event.target.value })
@@ -506,7 +505,7 @@ export function LoanTracker({
                     <Input
                       id="loan-source"
                       placeholder="e.g., Tabungan Rumah"
-                      className="rounded-xl border-slate-300"
+                      className="rounded-md border-border"
                       value={form.sourceName}
                       onChange={(event) =>
                         setForm({ ...form, sourceName: event.target.value })
@@ -520,7 +519,7 @@ export function LoanTracker({
                   <Input
                     id="loan-item"
                     placeholder="e.g., iPhone, Skuter"
-                    className="rounded-xl border-slate-300"
+                    className="rounded-md border-border"
                     value={form.itemName}
                     onChange={(event) =>
                       setForm({ ...form, itemName: event.target.value })
@@ -535,7 +534,7 @@ export function LoanTracker({
                     type="text"
                     inputMode="numeric"
                     placeholder="5.000.000"
-                    className="rounded-xl border-slate-300"
+                    className="rounded-md border-border"
                     value={formatThousands(form.totalAmount)}
                     onChange={(event) => {
                       const clean = parseThousands(event.target.value);
@@ -561,7 +560,7 @@ export function LoanTracker({
                       type="number"
                       min={1}
                       placeholder="12"
-                      className="rounded-xl border-slate-300"
+                      className="rounded-md border-border"
                       value={form.termMonths}
                       onChange={(event) => {
                         const termVal = event.target.value;
@@ -585,7 +584,7 @@ export function LoanTracker({
                       type="text"
                       inputMode="numeric"
                       placeholder="420.000"
-                      className="rounded-xl border-slate-300"
+                      className="rounded-md border-border"
                       value={formatThousands(form.monthlyInstallment)}
                       onChange={(event) => {
                         const clean = parseThousands(event.target.value);
@@ -605,8 +604,8 @@ export function LoanTracker({
                 </div>
               </div>
             </form>
-            <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-              <Button type="submit" form="add-loan-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+            <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
+              <Button type="submit" form="add-loan-form" className="rounded-md px-6 py-2.5 font-medium bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
                 Simpan Kasbon
               </Button>
             </DialogFooter>
@@ -652,11 +651,11 @@ export function LoanTracker({
       </CardContent>
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
           <form id="edit-loan-form" onSubmit={handleEditSave} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-              <DialogTitle className="text-xl font-bold text-slate-900">Edit Kasbon</DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogTitle className="text-xl font-bold text-foreground">Edit Kasbon</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
                 Status lunas dihitung ulang otomatis dari tenor dan bulan terbayar.
               </DialogDescription>
             </DialogHeader>
@@ -679,10 +678,10 @@ export function LoanTracker({
                         }
                       }}
                     >
-                      <SelectTrigger className="w-full rounded-xl border-slate-300">
+                      <SelectTrigger className="w-full rounded-md border-border">
                         <SelectValue placeholder="Pilih wadah tabungan..." />
                       </SelectTrigger>
-                      <SelectContent className="rounded-2xl">
+                      <SelectContent className="rounded-lg">
                         {sourceSuggestions.map((source) => (
                           <SelectItem key={source} value={source}>
                             {source}
@@ -695,7 +694,7 @@ export function LoanTracker({
                       <Input
                         id="loan-edit-source"
                         placeholder="Ketik sumber kasbon baru (e.g., Tabungan Rumah)"
-                        className="rounded-xl border-slate-300"
+                        className="rounded-md border-border"
                         value={editForm.sourceName}
                         onChange={(event) =>
                           setEditForm({ ...editForm, sourceName: event.target.value })
@@ -707,7 +706,7 @@ export function LoanTracker({
                   <Input
                     id="loan-edit-source"
                     placeholder="e.g., Tabungan Rumah"
-                    className="rounded-xl border-slate-300"
+                    className="rounded-md border-border"
                     value={editForm.sourceName}
                     onChange={(event) =>
                       setEditForm({ ...editForm, sourceName: event.target.value })
@@ -720,7 +719,7 @@ export function LoanTracker({
                 <Label htmlFor="loan-edit-item">Nama Item</Label>
                 <Input
                   id="loan-edit-item"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={editForm.itemName}
                   onChange={(event) =>
                     setEditForm({ ...editForm, itemName: event.target.value })
@@ -734,7 +733,7 @@ export function LoanTracker({
                   id="loan-edit-total"
                   type="text"
                   inputMode="numeric"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={formatThousands(editForm.totalAmount)}
                   onChange={(event) => {
                     const clean = parseThousands(event.target.value);
@@ -759,7 +758,7 @@ export function LoanTracker({
                     id="loan-edit-term"
                     type="number"
                     min={1}
-                    className="rounded-xl border-slate-300"
+                    className="rounded-md border-border"
                     value={editForm.termMonths}
                     onChange={(event) => {
                       const termVal = event.target.value;
@@ -782,7 +781,7 @@ export function LoanTracker({
                     id="loan-edit-installment"
                     type="text"
                     inputMode="numeric"
-                    className="rounded-xl border-slate-300"
+                    className="rounded-md border-border"
                     value={formatThousands(editForm.monthlyInstallment)}
                     onChange={(event) => {
                       const clean = parseThousands(event.target.value);
@@ -803,10 +802,10 @@ export function LoanTracker({
 
               {editing && (editing.payments || []).length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <Label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                  <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                     <History className="size-3.5 text-amber-500" /> Riwayat Pembayaran ({(editing.payments || []).length} kali terbayar)
                   </Label>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-muted-foreground">
                     Untuk mengubah status terbayar, Anda dapat menghapus salah satu log pembayaran di bawah:
                   </p>
                   <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
@@ -821,16 +820,16 @@ export function LoanTracker({
                       return (
                         <div
                           key={p.id}
-                          className="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/60"
+                          className="flex items-center justify-between text-xs bg-muted/40 rounded-md px-2.5 py-1.5 border border-border"
                         >
                           <div>
-                            <span className="font-semibold text-slate-800">
+                            <span className="font-semibold text-foreground">
                               Cicilan #{p.installmentNumber}:
                             </span>{" "}
-                            <span className="font-medium text-slate-700">
+                            <span className="font-medium text-foreground">
                               {formatIDR(p.amount)}
                             </span>
-                            <span className="text-[10px] text-slate-400 ml-2">
+                            <span className="text-[10px] text-muted-foreground ml-2">
                               ({paidDate})
                             </span>
                           </div>
@@ -839,7 +838,7 @@ export function LoanTracker({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="size-6 text-slate-400 hover:text-rose-600 rounded-md"
+                              className="size-6 text-muted-foreground hover:text-rose-600 rounded-md"
                               title="Hapus / batalkan pembayaran ini"
                               onClick={() => {
                                 if (window.confirm(`Hapus catatan pembayaran cicilan #${p.installmentNumber}?`)) {
@@ -867,8 +866,8 @@ export function LoanTracker({
               )}
             </div>
           </form>
-          <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-            <Button type="submit" form="edit-loan-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+          <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
+            <Button type="submit" form="edit-loan-form" className="rounded-md px-6 py-2.5 font-medium bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
               Simpan Perubahan
             </Button>
           </DialogFooter>
@@ -877,12 +876,12 @@ export function LoanTracker({
 
       {/* Modal Bayar Kasbon (Nominal Custom & Quick Action) */}
       <Dialog open={payingLoan !== null} onOpenChange={(open) => !open && setPayingLoan(null)}>
-        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
           {payingLoan && (
             <form onSubmit={handleConfirmPayment} noValidate className="flex flex-col flex-1">
               <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-                <DialogTitle className="text-xl font-bold text-slate-900">Bayar Kasbon</DialogTitle>
-                <DialogDescription className="text-xs text-slate-500">
+                <DialogTitle className="text-xl font-bold text-foreground">Bayar Kasbon</DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
                   Bayar cicilan atau masukkan nominal custom untuk pinjaman <strong>{payingLoan.itemName}</strong>.
                 </DialogDescription>
               </DialogHeader>
@@ -895,16 +894,16 @@ export function LoanTracker({
                     : payingLoan.paidMonths * payingLoan.monthlyInstallment;
                   const remaining = Math.max(0, payingLoan.totalAmount - totalPaid);
                   return (
-                    <div className="rounded-2xl bg-slate-50 p-3.5 border border-slate-100 space-y-2">
-                      <div className="flex justify-between text-xs text-slate-600">
+                    <div className="rounded-lg bg-muted/40 p-3.5 border border-border space-y-2">
+                      <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Total Pinjaman:</span>
-                        <span className="font-semibold text-slate-800">{formatIDR(payingLoan.totalAmount)}</span>
+                        <span className="font-semibold text-foreground">{formatIDR(payingLoan.totalAmount)}</span>
                       </div>
-                      <div className="flex justify-between text-xs text-slate-600">
+                      <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Sudah Terbayar:</span>
                         <span className="font-semibold text-emerald-600">{formatIDR(totalPaid)}</span>
                       </div>
-                      <div className="flex justify-between text-xs text-slate-600 border-t border-slate-200/60 pt-1.5 font-medium">
+                      <div className="flex justify-between text-xs text-muted-foreground border-t border-slate-200/60 pt-1.5 font-medium">
                         <span>Sisa Pinjaman:</span>
                         <span className="font-bold text-amber-700">{formatIDR(remaining)}</span>
                       </div>
@@ -921,13 +920,13 @@ export function LoanTracker({
                   const remaining = Math.max(0, payingLoan.totalAmount - totalPaid);
                   return (
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-slate-500">Pilihan Cepat:</Label>
+                      <Label className="text-xs text-muted-foreground">Pilihan Cepat:</Label>
                       <div className="flex flex-wrap gap-2">
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-xl text-xs font-medium"
+                          className="h-8 rounded-md text-xs font-medium"
                           onClick={() => setPayAmount(String(payingLoan.monthlyInstallment))}
                         >
                           1x Cicilan ({formatIDR(payingLoan.monthlyInstallment)})
@@ -937,7 +936,7 @@ export function LoanTracker({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-8 rounded-xl text-xs font-medium text-amber-800 border-amber-200 bg-amber-50/50 hover:bg-amber-100/50"
+                            className="h-8 rounded-md text-xs font-medium text-amber-800 border-amber-200 bg-amber-50/50 hover:bg-amber-100/50"
                             onClick={() => setPayAmount(String(remaining))}
                           >
                             Lunasi Sisa ({formatIDR(remaining)})
@@ -956,7 +955,7 @@ export function LoanTracker({
                     type="text"
                     inputMode="numeric"
                     placeholder="Contoh: 500.000"
-                    className="rounded-xl border-slate-300 font-semibold text-slate-900"
+                    className="rounded-md border-border font-semibold text-foreground"
                     value={formatThousands(payAmount)}
                     onChange={(e) => setPayAmount(parseThousands(e.target.value))}
                     required
@@ -969,16 +968,16 @@ export function LoanTracker({
                   <Input
                     id="pay-note"
                     placeholder="Contoh: Pembayaran cicilan ke-2 via transfer"
-                    className="rounded-xl border-slate-300"
+                    className="rounded-md border-border"
                     value={payNote}
                     onChange={(e) => setPayNote(e.target.value)}
                   />
                 </div>
               </div>
-              <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
+              <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
                 <Button
                   type="submit"
-                  className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                  className="rounded-md px-6 py-2.5 font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
                   disabled={submitting || !payAmount || Number(payAmount) <= 0}
                 >
                   {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}

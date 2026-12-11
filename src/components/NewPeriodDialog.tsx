@@ -191,7 +191,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl rounded-lg border border-border bg-card p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
         {/* noValidate: step mismatches on prefilled derived percentages must
             not silently block submission — we validate manually instead. */}
         <form id="new-period-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden">
@@ -218,10 +218,10 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                     setMonthYear(`${currentYear}-${m}`);
                   }}
                 >
-                  <SelectTrigger className="w-full rounded-xl border-slate-300 font-semibold shadow-xs">
+                  <SelectTrigger className="w-full rounded-md border-border font-semibold shadow-xs">
                     <SelectValue placeholder="Pilih Bulan" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-lg">
                     {[
                       { value: "01", label: "Januari" },
                       { value: "02", label: "Februari" },
@@ -251,10 +251,10 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                     setMonthYear(`${y}-${currentMonth}`);
                   }}
                 >
-                  <SelectTrigger className="w-full rounded-xl border-slate-300 font-semibold shadow-xs">
+                  <SelectTrigger className="w-full rounded-md border-border font-semibold shadow-xs">
                     <SelectValue placeholder="Pilih Tahun" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-lg">
                     {Array.from({ length: 7 }, (_, i) => {
                       const yr = String(new Date().getFullYear() - 1 + i);
                       return (
@@ -313,7 +313,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                     </Button>
                   </div>
                   {rows.map((item) => (
-                    <div key={item.id} className="flex flex-col gap-2 rounded-2xl border border-slate-200/60 bg-slate-50/50 p-2.5">
+                    <div key={item.id} className="flex flex-col gap-2 rounded-lg border border-slate-200/60 bg-slate-50/50 p-2.5">
                       <div className="flex items-center gap-2">
                         <Input
                           placeholder="Judul"
@@ -372,10 +372,10 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                               )
                             }
                           >
-                            <SelectTrigger className="w-16 rounded-xl border-slate-300 px-2 justify-between">
+                            <SelectTrigger className="w-16 rounded-md border-border px-2 justify-between">
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent className="rounded-2xl min-w-16">
+                            <SelectContent className="rounded-lg min-w-16">
                               <SelectItem value="PERCENTAGE">
                                 <span className="font-bold text-violet-700">%</span>
                               </SelectItem>
@@ -390,7 +390,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                           inputMode={section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
                           min={0}
                           step="any"
-                          className="w-32 rounded-xl"
+                          className="w-32 rounded-md"
                           value={section.type === "DEDUCTION" && item.deductionType === "PERCENTAGE" ? item.value : formatThousands(item.value)}
                           onChange={(event) =>
                             setIncomes((prev) =>
@@ -411,7 +411,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50"
+                          className="rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50"
                           onClick={() =>
                             setIncomes((prev) =>
                               prev.filter((row) => row.id !== item.id),
@@ -440,10 +440,10 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                               )
                             }
                           >
-                            <SelectTrigger className="h-8 text-xs rounded-xl border-slate-300">
+                            <SelectTrigger className="h-8 text-xs rounded-md border-border">
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent className="rounded-2xl">
+                            <SelectContent className="rounded-lg">
                               {draftIncomeItems.map((inc) => (
                                 <SelectItem key={inc.id} value={inc.id}>
                                   {inc.title || "Pemasukan Tanpa Judul"}
@@ -487,7 +487,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="rounded-xl text-xs text-slate-600 hover:text-slate-900"
+                      className="rounded-md text-xs text-slate-600 hover:text-slate-900"
                       onClick={() =>
                         // new rows rise to the top of their section
                         setAllocations((prev) => [
@@ -509,7 +509,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                     <div key={item.id} className="flex items-center gap-2">
                       <Input
                         placeholder="Judul"
-                        className="rounded-xl border-slate-300"
+                        className="rounded-md border-border"
                         value={item.title}
                         onChange={(event) =>
                           setAllocations((prev) =>
@@ -537,10 +537,10 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                           )
                         }
                       >
-                        <SelectTrigger className="w-16 rounded-xl border-slate-300 px-2 justify-between">
+                        <SelectTrigger className="w-16 rounded-md border-border px-2 justify-between">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="rounded-2xl min-w-16">
+                        <SelectContent className="rounded-lg min-w-16">
                           <SelectItem value="PERCENTAGE">
                             <span className="font-bold text-blue-700">%</span>
                           </SelectItem>
@@ -554,7 +554,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                         inputMode={item.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
                         min={0}
                         step="any"
-                        className="w-32 rounded-xl"
+                        className="w-32 rounded-md"
                         value={item.allocationType === "PERCENTAGE" ? item.value : formatThousands(item.value)}
                         onChange={(event) =>
                           setAllocations((prev) =>
@@ -575,7 +575,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50"
+                        className="rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50"
                         onClick={() =>
                           setAllocations((prev) =>
                             prev.filter((row) => row.id !== item.id),
@@ -593,8 +593,8 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
             {error && <p className="text-sm text-red-600">{error}</p>}
           </div>
         </form>
-        <DialogFooter className="p-5 px-6 pb-6 shrink-0 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-          <Button type="submit" form="new-period-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+        <DialogFooter className="p-5 px-6 pb-6 shrink-0 border-t border-border bg-muted/40 rounded-b-lg">
+          <Button type="submit" form="new-period-form" className="rounded-md px-6 py-2.5 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
             {submitting ? "Menyimpan..." : "Buat Periode"}
           </Button>
         </DialogFooter>

@@ -227,7 +227,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
         <TableRow key={allocation.id} className="group">
           <TableCell>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`font-medium ${isDone ? "text-slate-400 line-through" : ""}`}>
+              <span className={`font-medium ${isDone ? "text-muted-foreground line-through" : ""}`}>
                 {allocation.title}
               </span>
               {allocation.allocationType === "PERCENTAGE" ? (
@@ -235,13 +235,13 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                   {allocation.percentageValue}%
                 </Badge>
               ) : (
-                <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-slate-600 border-slate-300">
+                <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-muted-foreground border-border">
                   $
                 </Badge>
               )}
             </div>
           </TableCell>
-          <TableCell className={`text-right tabular-nums font-semibold ${isDone ? "text-slate-400 line-through" : ""}`}>
+          <TableCell className={`text-right tabular-nums font-semibold ${isDone ? "text-muted-foreground line-through" : ""}`}>
             {formatIDR(allocation.allocatedAmount)}
           </TableCell>
           {!isEditingSection ? (
@@ -318,14 +318,14 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
     <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
-          <CardTitle className="text-base font-bold text-slate-900">Alokasi Dana</CardTitle>
+          <CardTitle className="text-base font-bold text-foreground">Alokasi Dana</CardTitle>
           <div className="flex items-center gap-2 shrink-0">
             {isEditingSection ? (
               <>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs"
+                  className="h-8 rounded-md gap-1 text-xs"
                   onClick={() => setAddOpen(true)}
                 >
                   <Plus className="size-3.5" /> Tambah Alokasi
@@ -333,7 +333,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs text-slate-600 hover:text-slate-900"
+                  className="h-8 rounded-md gap-1 text-xs text-muted-foreground hover:text-foreground"
                   onClick={cancelEditing}
                   disabled={submitting}
                 >
@@ -341,7 +341,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 </Button>
                 <Button
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs disabled:opacity-50 disabled:pointer-events-none"
+                  className="h-8 rounded-md gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs disabled:opacity-50 disabled:pointer-events-none"
                   onClick={handleSaveSection}
                   disabled={submitting || !isDirty}
                 >
@@ -352,7 +352,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-slate-100"
                 title="Edit Section"
                 onClick={startEditing}
               >
@@ -361,7 +361,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
             )}
           </div>
         </div>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-muted-foreground">
           {isEditingSection
             ? "Mode edit aktif. Tambah, ubah, atau hapus alokasi lalu simpan."
             : "Bagi uang bulanan ke tabungan dan pengeluaran."}
@@ -381,7 +381,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
             const rows = group === "TABUNGAN" ? tabungan : pengeluaran;
             return (
               <TabsContent key={group} value={group}>
-                <p className="mb-3 text-[11px] text-slate-400">
+                <p className="mb-3 text-[11px] text-muted-foreground">
                   {group === "TABUNGAN"
                     ? "Disisihkan sebelum dihabiskan."
                     : "Kebutuhan bulan ini, setelah tabungan diamankan."}
@@ -398,7 +398,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                     {renderRows(rows)}
                     {rows.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={3} className="text-center text-sm text-slate-400">
+                        <TableCell colSpan={3} className="text-center text-sm text-muted-foreground">
                           Belum ada item {group.toLowerCase()}
                         </TableCell>
                       </TableRow>
@@ -411,11 +411,11 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
         </Tabs>
       </CardContent>
       <Dialog open={editingItem !== null} onOpenChange={(open) => !open && setEditingItem(null)}>
-        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
           <form onSubmit={handleSaveEditItem} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-              <DialogTitle className="text-xl font-bold text-slate-900">Edit Alokasi Dana</DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogTitle className="text-xl font-bold text-foreground">Edit Alokasi Dana</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
                 Ubah alokasi. Perubahan akan disimpan saat Anda menekan Simpan Section.
               </DialogDescription>
             </DialogHeader>
@@ -424,7 +424,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 <Label htmlFor="allocation-edit-title">Judul Item</Label>
                 <Input
                   id="allocation-edit-title"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={form.title}
                   onChange={(event) => setForm({ ...form, title: event.target.value })}
                   required
@@ -439,10 +439,10 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                       setForm({ ...form, group: value as GroupType })
                     }
                   >
-                    <SelectTrigger id="allocation-edit-group" className="rounded-xl border-slate-300">
+                    <SelectTrigger id="allocation-edit-group" className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="TABUNGAN">Tabungan</SelectItem>
                       <SelectItem value="PENGELUARAN">Pengeluaran</SelectItem>
                     </SelectContent>
@@ -456,10 +456,10 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                       setForm({ ...form, allocationType: value as AllocationType })
                     }
                   >
-                    <SelectTrigger id="allocation-edit-type" className="rounded-xl border-slate-300">
+                    <SelectTrigger id="allocation-edit-type" className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
                       <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                     </SelectContent>
@@ -476,7 +476,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                   inputMode={form.allocationType === "PERCENTAGE" ? "decimal" : "numeric"}
                   min={0}
                   step="any"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={form.allocationType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
                   onChange={(event) =>
                     setForm({
@@ -489,8 +489,8 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 />
               </div>
             </div>
-            <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-              <Button type="submit" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+            <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
+              <Button type="submit" className="rounded-md px-6 py-2.5 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                 Perbarui Alokasi
               </Button>
             </DialogFooter>
@@ -499,11 +499,11 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
       </Dialog>
       {/* Modal Add Allocation */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
           <form id="add-allocation-form" onSubmit={handleAddDraftSubmit} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-              <DialogTitle className="text-xl font-bold text-slate-900">Tambah Alokasi Dana</DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogTitle className="text-xl font-bold text-foreground">Tambah Alokasi Dana</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
                 Alokasi baru akan otomatis dikalkulasi ke dalam periode bulan ini.
               </DialogDescription>
             </DialogHeader>
@@ -516,10 +516,10 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                     setAddForm({ ...addForm, group: val as GroupType })
                   }
                 >
-                  <SelectTrigger className="rounded-xl border-slate-300">
+                  <SelectTrigger className="rounded-md border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="TABUNGAN">Tabungan</SelectItem>
                     <SelectItem value="PENGELUARAN">Pengeluaran</SelectItem>
                   </SelectContent>
@@ -531,7 +531,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 <Input
                   id="allocation-add-title"
                   placeholder="e.g. Tabungan Umroh, Listrik, Internet"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={addForm.title}
                   onChange={(e) =>
                     setAddForm({ ...addForm, title: e.target.value })
@@ -547,10 +547,10 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                     setAddForm({ ...addForm, allocationType: val as AllocationType })
                   }
                 >
-                  <SelectTrigger className="rounded-xl border-slate-300">
+                  <SelectTrigger className="rounded-md border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="PERCENTAGE">Persentase (%)</SelectItem>
                     <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                   </SelectContent>
@@ -568,7 +568,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                   min={0}
                   step="any"
                   placeholder={addForm.allocationType === "PERCENTAGE" ? "10" : "1.500.000"}
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={addForm.allocationType === "PERCENTAGE" ? addForm.value : formatThousands(addForm.value)}
                   onChange={(e) =>
                     setAddForm({
@@ -582,8 +582,8 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
               </div>
             </div>
           </form>
-          <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-            <Button type="submit" form="add-allocation-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+          <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
+            <Button type="submit" form="add-allocation-form" className="rounded-md px-6 py-2.5 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
               Tambah Alokasi
             </Button>
           </DialogFooter>

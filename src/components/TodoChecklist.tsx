@@ -105,8 +105,8 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-2">
-            <ListChecks className="size-4 text-slate-700" />
-            <CardTitle className="text-base font-bold text-slate-900">To-Do Awal Bulan</CardTitle>
+            <ListChecks className="size-4 text-foreground" />
+            <CardTitle className="text-base font-bold text-foreground">To-Do Awal Bulan</CardTitle>
             <span className="text-xs text-muted-foreground ml-1">
               ({doneCount}/{todos.length})
             </span>
@@ -117,7 +117,7 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs"
+                  className="h-8 rounded-md gap-1 text-xs"
                   onClick={() => setAddingNew(true)}
                 >
                   <Plus className="size-3.5" /> Tambah
@@ -125,7 +125,7 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 px-2.5 rounded-xl text-xs text-slate-600 hover:text-slate-900"
+                  className="h-8 px-2.5 rounded-md text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => {
                     setIsEditingSection(false);
                     setAddingNew(false);
@@ -138,7 +138,7 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
                 title="Kelola To-Do"
                 onClick={() => setIsEditingSection(true)}
               >
@@ -192,14 +192,14 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
         {todos.length === 0 && !addingNew && (
           <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center">
             <ListChecks className="mx-auto mb-2 size-7 text-slate-300" />
-            <p className="text-sm font-medium text-slate-500">Belum ada tugas untuk bulan ini</p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="text-sm font-medium text-muted-foreground">Belum ada tugas untuk bulan ini</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               Generate otomatis dari master template, atau tambah manual.
             </p>
             <Button
               type="button"
               size="sm"
-              className="mt-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+              className="mt-3 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground"
               disabled={seedSubmitting}
               onClick={async () => {
                 setSeedSubmitting(true);

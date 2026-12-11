@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/ui/stat-card";
 import {
   Dialog,
   DialogContent,
@@ -567,7 +568,7 @@ export function SimulationView({
   function renderDelta(valSim: number, valReal: number, isPositiveGood = true) {
     const diff = valSim - valReal;
     if (Math.abs(diff) < 1) {
-      return <span className="text-slate-400 text-xs">Sama</span>;
+      return <span className="text-muted-foreground text-xs">Sama</span>;
     }
     const isUp = diff > 0;
     const isGood = isPositiveGood ? isUp : !isUp;
@@ -594,12 +595,12 @@ export function SimulationView({
   return (
     <div className="space-y-6">
       {/* ── SCENARIO ACTION & SELECTOR BAR ── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white rounded-3xl p-4 sm:px-6 border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card rounded-lg p-4 sm:px-6 border border-border">
         <div className="flex items-center gap-2">
           <Badge variant="secondary" className="bg-violet-100 text-violet-700 font-bold px-2.5 py-1">
             {activeScenario.name}
           </Badge>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-muted-foreground">
             {activeScenario.description || "Skenario Simulasi"}
           </span>
         </div>
@@ -609,8 +610,8 @@ export function SimulationView({
             variant="outline"
             size="sm"
             onClick={() => setCompareMode(!compareMode)}
-            className={`rounded-xl gap-1.5 text-xs font-semibold border-slate-300 ${
-              compareMode ? "bg-violet-50 text-violet-700 border-violet-300" : ""
+            className={`rounded-md gap-1.5 text-xs font-semibold border-border ${
+              compareMode ? "bg-accent text-foreground border-primary/40" : ""
             }`}
           >
             <Sparkles className="size-3.5" />
@@ -621,7 +622,7 @@ export function SimulationView({
             variant="outline"
             size="sm"
             onClick={() => setCreateDialogOpen(true)}
-            className="rounded-xl gap-1.5 text-xs font-semibold border-slate-300"
+            className="rounded-md gap-1.5 text-xs font-semibold border-border"
           >
             <Plus className="size-3.5" /> Skenario Baru
           </Button>
@@ -629,7 +630,7 @@ export function SimulationView({
           <Button
             size="sm"
             onClick={handleExportToNewPeriod}
-            className="rounded-xl gap-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+            className="rounded-md gap-1.5 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             <ArrowRight className="size-3.5" /> Jadikan Bulan Baru
           </Button>
@@ -644,10 +645,10 @@ export function SimulationView({
             <div
               key={s.id}
               onClick={() => setActiveScenarioId(s.id)}
-              className={`group flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold border transition-all cursor-pointer select-none whitespace-nowrap ${
+              className={`group flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold border transition-all cursor-pointer select-none whitespace-nowrap ${
                 isActive
                   ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-                  : "bg-white text-slate-600 border-slate-200/90 hover:border-slate-300 hover:text-slate-900"
+                  : "bg-white text-muted-foreground border-slate-200/90 hover:border-border hover:text-foreground"
               }`}
             >
               <span>{s.name}</span>
@@ -659,7 +660,7 @@ export function SimulationView({
                     handleDeleteScenario(s.id);
                   }}
                   className={`size-4 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity ${
-                    isActive ? "hover:bg-slate-800 text-slate-400" : "hover:bg-slate-100 text-slate-400"
+                    isActive ? "hover:bg-slate-800 text-muted-foreground" : "hover:bg-slate-100 text-muted-foreground"
                   }`}
                   title="Hapus skenario"
                 >
@@ -673,25 +674,25 @@ export function SimulationView({
 
       {/* ── SIDE-BY-SIDE COMPARISON BANNER ── */}
       {compareMode && realSnapshotMetrics && (
-        <Card className="rounded-3xl border-violet-200 bg-gradient-to-br from-violet-50/70 to-white shadow-sm overflow-hidden">
+        <Card className="rounded-lg border-border bg-card overflow-hidden">
           <CardHeader className="p-5 pb-3 border-b border-violet-100/80">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-4 text-violet-600" />
-                <CardTitle className="text-sm font-bold text-slate-900">
+                <CardTitle className="text-sm font-bold text-foreground">
                   Perbandingan: Periode Aktif vs {activeScenario.name}
                 </CardTitle>
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-muted-foreground">
                 Delta selisih terhadap data bulan riil
               </span>
             </div>
           </CardHeader>
           <CardContent className="p-5">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div className="rounded-2xl bg-white border border-slate-100 p-3 shadow-2xs">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Pemasukan Kotor</p>
-                <p className="text-sm font-bold text-slate-800 mt-1 tabular-nums">
+              <div className="rounded-lg bg-card border border-border p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Pemasukan Kotor</p>
+                <p className="text-sm font-bold text-foreground mt-1 tabular-nums">
                   {formatIDR(simMetrics.gross)}
                 </p>
                 <div className="mt-1">
@@ -699,9 +700,9 @@ export function SimulationView({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-slate-100 p-3 shadow-2xs">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Total Potongan</p>
-                <p className="text-sm font-bold text-red-600 mt-1 tabular-nums">
+              <div className="rounded-lg bg-card border border-border p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Total Potongan</p>
+                <p className="text-sm font-bold text-destructive mt-1 tabular-nums">
                   {formatIDR(simMetrics.deductions)}
                 </p>
                 <div className="mt-1">
@@ -709,9 +710,9 @@ export function SimulationView({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-slate-100 p-3 shadow-2xs">
-                <p className="text-[10px] font-bold text-slate-400 uppercase">Pemasukan Bersih</p>
-                <p className="text-sm font-bold text-slate-900 mt-1 tabular-nums">
+              <div className="rounded-lg bg-card border border-border p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Pemasukan Bersih</p>
+                <p className="text-sm font-bold text-foreground mt-1 tabular-nums">
                   {formatIDR(simMetrics.net)}
                 </p>
                 <div className="mt-1">
@@ -719,9 +720,9 @@ export function SimulationView({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-slate-100 p-3 shadow-2xs">
-                <p className="text-[10px] font-bold text-emerald-600 uppercase">Tabungan</p>
-                <p className="text-sm font-bold text-emerald-700 mt-1 tabular-nums">
+              <div className="rounded-lg bg-card border border-border p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Tabungan</p>
+                <p className="text-sm font-bold text-primary mt-1 tabular-nums">
                   {formatIDR(simMetrics.tabungan)}
                 </p>
                 <div className="mt-1">
@@ -729,9 +730,9 @@ export function SimulationView({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-slate-100 p-3 shadow-2xs">
-                <p className="text-[10px] font-bold text-amber-600 uppercase">Pengeluaran</p>
-                <p className="text-sm font-bold text-amber-700 mt-1 tabular-nums">
+              <div className="rounded-lg bg-card border border-border p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Pengeluaran</p>
+                <p className="text-sm font-bold text-foreground mt-1 tabular-nums">
                   {formatIDR(simMetrics.pengeluaran)}
                 </p>
                 <div className="mt-1">
@@ -739,9 +740,9 @@ export function SimulationView({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white border border-slate-100 p-3 shadow-2xs">
-                <p className="text-[10px] font-bold text-indigo-600 uppercase">Free Cash</p>
-                <p className="text-sm font-bold text-indigo-700 mt-1 tabular-nums">
+              <div className="rounded-lg bg-card border border-border p-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Free Cash</p>
+                <p className="text-sm font-bold text-foreground mt-1 tabular-nums">
                   {formatIDR(simMetrics.unallocated)}
                 </p>
                 <div className="mt-1">
@@ -754,65 +755,50 @@ export function SimulationView({
       )}
 
       {/* ── METRIC STATS CARDS GRID ── */}
-      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Pemasukan</p>
-          <p className="text-lg font-extrabold text-slate-900 mt-1 tabular-nums">
-            {formatIDR(simMetrics.gross)}
-          </p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Basis A</p>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-[10px] font-bold text-red-500 uppercase tracking-wider">Potongan</p>
-          <p className="text-lg font-extrabold text-red-500 mt-1 tabular-nums">
-            {formatIDR(simMetrics.deductions)}
-          </p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Dipotong Awal</p>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pemasukan Bersih</p>
-          <p className="text-lg font-extrabold text-slate-900 mt-1 tabular-nums">
-            {formatIDR(simMetrics.net)}
-          </p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Basis B</p>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/80 bg-emerald-50/50 p-4 shadow-sm">
-          <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Tabungan</p>
-          <p className="text-lg font-extrabold text-emerald-700 mt-1 tabular-nums">
-            {formatIDR(simMetrics.tabungan)}
-          </p>
-          <p className="text-[10px] text-emerald-600/70 mt-0.5">Diamankan</p>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/80 bg-amber-50/50 p-4 shadow-sm">
-          <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Pengeluaran</p>
-          <p className="text-lg font-extrabold text-amber-700 mt-1 tabular-nums">
-            {formatIDR(simMetrics.pengeluaran)}
-          </p>
-          <p className="text-[10px] text-amber-600/70 mt-0.5">Budget Operasional</p>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/80 bg-indigo-50/50 p-4 shadow-sm">
-          <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Free Cash</p>
-          <p className="text-lg font-extrabold text-indigo-700 mt-1 tabular-nums">
-            {formatIDR(simMetrics.unallocated)}
-          </p>
-          <p className="text-[10px] text-indigo-600/70 mt-0.5">Sisa Belum Teralokasi</p>
-        </div>
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+        <StatCard
+          label="Total Pemasukan"
+          value={formatIDR(simMetrics.gross)}
+          sublabel="Basis A"
+        />
+        <StatCard
+          label="Potongan"
+          tone="destructive"
+          value={formatIDR(simMetrics.deductions)}
+          sublabel="Dipotong Awal"
+        />
+        <StatCard
+          label="Pemasukan Bersih"
+          value={formatIDR(simMetrics.net)}
+          sublabel="Basis B"
+        />
+        <StatCard
+          label="Tabungan"
+          tone="primary"
+          value={formatIDR(simMetrics.tabungan)}
+          sublabel="Diamankan"
+        />
+        <StatCard
+          label="Pengeluaran"
+          value={formatIDR(simMetrics.pengeluaran)}
+          sublabel="Budget Operasional"
+        />
+        <StatCard
+          label="Free Cash"
+          value={formatIDR(simMetrics.unallocated)}
+          sublabel="Sisa Belum Teralokasi"
+        />
       </div>
 
       {/* ── SIMULATION DATA EDITORS ── */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Section 1: Incomes & Deductions */}
-        <Card className="rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+        <Card className="rounded-lg border border-border bg-card">
           <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
             <div className="flex items-center justify-between gap-4 w-full">
               <div className="flex items-center gap-2">
                 <Wallet className="size-4 text-emerald-600" />
-                <CardTitle className="text-base font-bold text-slate-900">
+                <CardTitle className="text-base font-bold text-foreground">
                   Pemasukan &amp; Potongan
                 </CardTitle>
               </div>
@@ -820,19 +806,19 @@ export function SimulationView({
                 variant="outline"
                 size="sm"
                 onClick={openAddIncome}
-                className="h-8 rounded-xl gap-1 text-xs border-slate-300"
+                className="h-8 rounded-md gap-1 text-xs border-border"
               >
                 <Plus className="size-3.5" /> Tambah
               </Button>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-muted-foreground">
               Kalkulasi pemasukan kotor &amp; potongan langsung.
             </p>
           </CardHeader>
           <CardContent className="p-6 pt-3 space-y-4">
             {/* Table Incomes */}
             <div className="space-y-2">
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 Pemasukan
               </p>
               <Table>
@@ -840,14 +826,14 @@ export function SimulationView({
                   {simSnapshot.incomes
                     .filter((i) => i.type === "INCOME")
                     .map((item) => (
-                      <TableRow key={item.id} className="group hover:bg-slate-50">
+                      <TableRow key={item.id} className="group hover:bg-muted/50">
                         <TableCell className="w-8">
                           <ArrowDownCircle className="size-4 text-emerald-500" />
                         </TableCell>
-                        <TableCell className="font-medium text-slate-800 text-xs">
+                        <TableCell className="font-medium text-foreground text-xs">
                           {item.title}
                         </TableCell>
-                        <TableCell className="text-right tabular-nums font-bold text-xs text-slate-900">
+                        <TableCell className="text-right tabular-nums font-bold text-xs text-foreground">
                           {formatIDR(item.amount)}
                         </TableCell>
                         <TableCell className="w-16 text-right">
@@ -879,7 +865,7 @@ export function SimulationView({
                     ))}
                   {simSnapshot.incomes.filter((i) => i.type === "INCOME").length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-xs text-slate-400 py-3">
+                      <TableCell colSpan={4} className="text-center text-xs text-muted-foreground py-3">
                         Belum ada pemasukan
                       </TableCell>
                     </TableRow>
@@ -900,13 +886,13 @@ export function SimulationView({
                     .map((item) => {
                       const orig = activeScenario.incomes.find((x) => x.id === item.id);
                       return (
-                        <TableRow key={item.id} className="group hover:bg-slate-50">
+                        <TableRow key={item.id} className="group hover:bg-muted/50">
                           <TableCell className="w-8">
                             <ArrowUpCircle className="size-4 text-red-500" />
                           </TableCell>
                           <TableCell className="text-xs">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-medium text-slate-800">{item.title}</span>
+                              <span className="font-medium text-foreground">{item.title}</span>
                               {orig?.deductionType === "PERCENTAGE" && (
                                 <Badge variant="secondary" className="px-1 py-0 text-[10px] text-violet-700 bg-violet-100">
                                   {orig.value}%
@@ -942,7 +928,7 @@ export function SimulationView({
                     })}
                   {simSnapshot.incomes.filter((i) => i.type === "DEDUCTION").length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-xs text-slate-400 py-3">
+                      <TableCell colSpan={4} className="text-center text-xs text-muted-foreground py-3">
                         Tidak ada potongan
                       </TableCell>
                     </TableRow>
@@ -954,12 +940,12 @@ export function SimulationView({
         </Card>
 
         {/* Section 2: Tabungan & Pengeluaran */}
-        <Card className="rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+        <Card className="rounded-lg border border-border bg-card">
           <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
             <div className="flex items-center justify-between gap-4 w-full">
               <div className="flex items-center gap-2">
                 <PiggyBank className="size-4 text-violet-600" />
-                <CardTitle className="text-base font-bold text-slate-900">
+                <CardTitle className="text-base font-bold text-foreground">
                   Alokasi Dana
                 </CardTitle>
               </div>
@@ -967,12 +953,12 @@ export function SimulationView({
                 variant="outline"
                 size="sm"
                 onClick={openAddAllocation}
-                className="h-8 rounded-xl gap-1 text-xs border-slate-300"
+                className="h-8 rounded-md gap-1 text-xs border-border"
               >
                 <Plus className="size-3.5" /> Tambah
               </Button>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-muted-foreground">
               Distribusi uang ke pos tabungan &amp; pengeluaran.
             </p>
           </CardHeader>
@@ -1001,10 +987,10 @@ export function SimulationView({
                             (x) => x.id === item.id
                           );
                           return (
-                            <TableRow key={item.id} className="group hover:bg-slate-50">
+                            <TableRow key={item.id} className="group hover:bg-muted/50">
                               <TableCell className="text-xs">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-medium text-slate-800">
+                                  <span className="font-medium text-foreground">
                                     {item.title}
                                   </span>
                                   {orig?.allocationType === "PERCENTAGE" ? (
@@ -1012,13 +998,13 @@ export function SimulationView({
                                       {orig.value}%
                                     </Badge>
                                   ) : (
-                                    <Badge variant="outline" className="px-1 py-0 text-[10px] text-slate-600 border-slate-300">
+                                    <Badge variant="outline" className="px-1 py-0 text-[10px] text-muted-foreground border-border">
                                       $
                                     </Badge>
                                   )}
                                 </div>
                               </TableCell>
-                              <TableCell className="text-right tabular-nums font-bold text-xs text-slate-900">
+                              <TableCell className="text-right tabular-nums font-bold text-xs text-foreground">
                                 {formatIDR(item.allocatedAmount)}
                               </TableCell>
                               <TableCell className="w-16 text-right">
@@ -1046,7 +1032,7 @@ export function SimulationView({
                         })}
                         {groupItems.length === 0 && (
                           <TableRow>
-                            <TableCell colSpan={3} className="text-center text-xs text-slate-400 py-4">
+                            <TableCell colSpan={3} className="text-center text-xs text-muted-foreground py-4">
                               Belum ada item {group.toLowerCase()}
                             </TableCell>
                           </TableRow>
@@ -1063,13 +1049,13 @@ export function SimulationView({
 
       {/* ── MODAL: CREATE SCENARIO ── */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
+        <DialogContent className="sm:max-w-md rounded-lg">
           <form onSubmit={handleCreateScenario}>
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-slate-900">
+              <DialogTitle className="text-lg font-bold text-foreground">
                 Buat Skenario Simulasi Baru
               </DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogDescription className="text-xs text-muted-foreground">
                 Pilih sumber awal untuk mengisi skenario simulasi Anda.
               </DialogDescription>
             </DialogHeader>
@@ -1081,7 +1067,7 @@ export function SimulationView({
                   placeholder="e.g. Skenario Gaji Baru, Hemat 20%, dll."
                   value={newScenarioName}
                   onChange={(e) => setNewScenarioName(e.target.value)}
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   required
                 />
               </div>
@@ -1092,7 +1078,7 @@ export function SimulationView({
                   placeholder="e.g. Proyeksi setelah promosi jabatan"
                   value={newScenarioDesc}
                   onChange={(e) => setNewScenarioDesc(e.target.value)}
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                 />
               </div>
 
@@ -1101,30 +1087,30 @@ export function SimulationView({
                 <div className="grid grid-cols-2 gap-3">
                   <div
                     onClick={() => setCreateMode("latest")}
-                    className={`rounded-2xl p-3.5 border cursor-pointer transition-all ${
+                    className={`rounded-lg p-3.5 border cursor-pointer transition-all ${
                       createMode === "latest"
-                        ? "border-emerald-600 bg-emerald-50/50 text-emerald-950 ring-1 ring-emerald-600"
-                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                        ? "border-primary bg-accent text-foreground ring-1 ring-primary"
+                        : "border-border bg-card hover:bg-muted/50 text-foreground"
                     }`}
                   >
                     <Copy className="size-4 text-emerald-600 mb-1" />
                     <p className="text-xs font-bold">Salin Periode Terakhir</p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
                       Memakai komposisi bulan aktif saat ini.
                     </p>
                   </div>
 
                   <div
                     onClick={() => setCreateMode("blank")}
-                    className={`rounded-2xl p-3.5 border cursor-pointer transition-all ${
+                    className={`rounded-lg p-3.5 border cursor-pointer transition-all ${
                       createMode === "blank"
-                        ? "border-emerald-600 bg-emerald-50/50 text-emerald-950 ring-1 ring-emerald-600"
-                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                        ? "border-primary bg-accent text-foreground ring-1 ring-primary"
+                        : "border-border bg-card hover:bg-muted/50 text-foreground"
                     }`}
                   >
                     <FolderPlus className="size-4 text-violet-600 mb-1" />
                     <p className="text-xs font-bold">Form Kosong</p>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
                       Mulai dari nol dengan template dasar.
                     </p>
                   </div>
@@ -1133,7 +1119,7 @@ export function SimulationView({
             </div>
 
             <DialogFooter>
-              <Button type="submit" className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button type="submit" className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground">
                 Buat Skenario
               </Button>
             </DialogFooter>
@@ -1143,10 +1129,10 @@ export function SimulationView({
 
       {/* ── MODAL: ADD / EDIT INCOME ── */}
       <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
+        <DialogContent className="sm:max-w-md rounded-lg">
           <form onSubmit={handleSaveIncome}>
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-slate-900">
+              <DialogTitle className="text-lg font-bold text-foreground">
                 {editingIncome ? "Edit Item Pemasukan / Potongan" : "Tambah Item Pemasukan / Potongan"}
               </DialogTitle>
             </DialogHeader>
@@ -1158,7 +1144,7 @@ export function SimulationView({
                   value={incomeForm.title}
                   onChange={(e) => setIncomeForm({ ...incomeForm, title: e.target.value })}
                   placeholder="e.g. Gaji Pokok, BPJS, Pajak"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   required
                 />
               </div>
@@ -1172,10 +1158,10 @@ export function SimulationView({
                       setIncomeForm({ ...incomeForm, type: val as IncomeType })
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectTrigger className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="INCOME">Pemasukan (+)</SelectItem>
                       <SelectItem value="DEDUCTION">Potongan (-)</SelectItem>
                     </SelectContent>
@@ -1194,10 +1180,10 @@ export function SimulationView({
                         })
                       }
                     >
-                      <SelectTrigger className="rounded-xl border-slate-300">
+                      <SelectTrigger className="rounded-md border-border">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="rounded-2xl">
+                      <SelectContent className="rounded-lg">
                         <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                         <SelectItem value="PERCENTAGE">Persentase (%)</SelectItem>
                       </SelectContent>
@@ -1242,14 +1228,14 @@ export function SimulationView({
                       ? "5"
                       : "5.000.000"
                   }
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   required
                 />
               </div>
             </div>
 
             <DialogFooter>
-              <Button type="submit" className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button type="submit" className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground">
                 Simpan
               </Button>
             </DialogFooter>
@@ -1259,10 +1245,10 @@ export function SimulationView({
 
       {/* ── MODAL: ADD / EDIT ALLOCATION ── */}
       <Dialog open={allocationDialogOpen} onOpenChange={setAllocationDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl">
+        <DialogContent className="sm:max-w-md rounded-lg">
           <form onSubmit={handleSaveAllocation}>
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold text-slate-900">
+              <DialogTitle className="text-lg font-bold text-foreground">
                 {editingAllocation ? "Edit Alokasi Dana" : "Tambah Alokasi Dana"}
               </DialogTitle>
             </DialogHeader>
@@ -1276,7 +1262,7 @@ export function SimulationView({
                     setAllocationForm({ ...allocationForm, title: e.target.value })
                   }
                   placeholder="e.g. Tabungan Dana Darurat, Listrik, Hiburan"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   required
                 />
               </div>
@@ -1290,10 +1276,10 @@ export function SimulationView({
                       setAllocationForm({ ...allocationForm, group: val as GroupType })
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectTrigger className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="TABUNGAN">Tabungan</SelectItem>
                       <SelectItem value="PENGELUARAN">Pengeluaran</SelectItem>
                     </SelectContent>
@@ -1311,10 +1297,10 @@ export function SimulationView({
                       })
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectTrigger className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="PERCENTAGE">Persentase (%)</SelectItem>
                       <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                     </SelectContent>
@@ -1348,14 +1334,14 @@ export function SimulationView({
                   placeholder={
                     allocationForm.allocationType === "PERCENTAGE" ? "10" : "1.000.000"
                   }
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   required
                 />
               </div>
             </div>
 
             <DialogFooter>
-              <Button type="submit" className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button type="submit" className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground">
                 Simpan
               </Button>
             </DialogFooter>

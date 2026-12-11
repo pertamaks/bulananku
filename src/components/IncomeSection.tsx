@@ -310,7 +310,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
             {item.type === "DEDUCTION" && item.targetIncomeId && (() => {
               const target = incomeItems.find((i) => i.id === item.targetIncomeId);
               return target ? (
-                <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground dark:text-muted-foreground">
                   {target.title}
                 </span>
               ) : null;
@@ -361,7 +361,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
     <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
-          <CardTitle className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
             <Wallet className="size-4 text-emerald-600" /> Pemasukan &amp; Potongan
           </CardTitle>
           <div className="flex items-center gap-2 shrink-0">
@@ -370,7 +370,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs"
+                  className="h-8 rounded-md gap-1 text-xs"
                   onClick={() => setAddOpen(true)}
                 >
                   <Plus className="size-3.5" /> Tambah Item
@@ -378,7 +378,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs text-slate-600 hover:text-slate-900"
+                  className="h-8 rounded-md gap-1 text-xs text-muted-foreground hover:text-foreground"
                   onClick={cancelEditing}
                   disabled={submitting}
                 >
@@ -386,7 +386,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                 </Button>
                 <Button
                   size="sm"
-                  className="h-8 rounded-xl gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs disabled:opacity-50 disabled:pointer-events-none"
+                  className="h-8 rounded-md gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs disabled:opacity-50 disabled:pointer-events-none"
                   onClick={handleSaveSection}
                   disabled={submitting || !isDirty}
                 >
@@ -397,7 +397,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                className="size-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-slate-100"
                 title="Edit Section"
                 onClick={startEditing}
               >
@@ -406,7 +406,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
             )}
           </div>
         </div>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-muted-foreground">
           {isEditingSection
             ? "Mode edit aktif. Tambah, ubah, atau hapus item di bawah lalu simpan."
             : "Dari mana uang masuk — dan apa yang langsung dipotong."}
@@ -455,7 +455,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`font-medium ${isDone ? "text-slate-400 line-through" : ""}`}>
+                      <span className={`font-medium ${isDone ? "text-muted-foreground line-through" : ""}`}>
                         {item.title}
                       </span>
                       {item.deductionType === "PERCENTAGE" ? (
@@ -463,18 +463,18 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                           <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-violet-700 bg-violet-100">
                             {item.percentageValue}%
                           </Badge>
-                          <Badge variant="outline" className="text-[10px] text-slate-500 border-slate-200">
+                          <Badge variant="outline" className="text-[10px] text-muted-foreground border-slate-200">
                             {targetItem ? targetItem.title : "Semua Pemasukan"}
                           </Badge>
                         </div>
                       ) : (
-                        <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-slate-600 border-slate-300">
+                        <Badge variant="outline" className="px-1.5 py-0 text-[11px] font-semibold text-muted-foreground border-border">
                           $
                         </Badge>
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className={`text-right tabular-nums font-semibold ${isDone ? "text-slate-400 line-through" : ""}`}>
+                  <TableCell className={`text-right tabular-nums font-semibold ${isDone ? "text-muted-foreground line-through" : ""}`}>
                     {formatIDR(item.amount)}
                   </TableCell>
                   {!isEditingSection ? (
@@ -516,7 +516,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
             })}
             {deductionItems.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-slate-400">
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground">
                   Belum ada item potongan
                 </TableCell>
               </TableRow>
@@ -526,11 +526,11 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       </CardContent>
 
       <Dialog open={editingItem !== null} onOpenChange={(open) => !open && setEditingItem(null)}>
-        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
           <form onSubmit={handleSaveEditItem} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-              <DialogTitle className="text-xl font-bold text-slate-900">Edit Item</DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogTitle className="text-xl font-bold text-foreground">Edit Item</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
                 Ubah informasi item. Perubahan akan disimpan saat Anda menekan Simpan Section.
               </DialogDescription>
             </DialogHeader>
@@ -539,7 +539,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                 <Label htmlFor="income-edit-title">Judul Item</Label>
                 <Input
                   id="income-edit-title"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={form.title}
                   onChange={(event) => setForm({ ...form, title: event.target.value })}
                   required
@@ -553,10 +553,10 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                     setForm({ ...form, type: value as IncomeType })
                   }
                 >
-                  <SelectTrigger id="income-edit-type" className="rounded-xl border-slate-300">
+                  <SelectTrigger id="income-edit-type" className="rounded-md border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="INCOME">Pemasukan</SelectItem>
                     <SelectItem value="DEDUCTION">Potongan</SelectItem>
                   </SelectContent>
@@ -571,10 +571,10 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                       setForm({ ...form, deductionType: value as AllocationType })
                     }
                   >
-                    <SelectTrigger id="income-edit-deduction-type" className="rounded-xl border-slate-300">
+                    <SelectTrigger id="income-edit-deduction-type" className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
                       <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                     </SelectContent>
@@ -593,7 +593,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                   inputMode={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? "decimal" : "numeric"}
                   min={0}
                   step="any"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={form.type === "DEDUCTION" && form.deductionType === "PERCENTAGE" ? form.value : formatThousands(form.value)}
                   onChange={(event) =>
                     setForm({
@@ -614,10 +614,10 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                       setForm({ ...form, targetIncomeId: value })
                     }
                   >
-                    <SelectTrigger id="income-edit-target" className="rounded-xl border-slate-300">
+                    <SelectTrigger id="income-edit-target" className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="ALL">
                         Semua Pemasukan (Total Basis A)
                       </SelectItem>
@@ -631,8 +631,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                 </div>
               )}
             </div>
-            <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-              <Button type="submit" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+            <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
+              <Button type="submit" className="rounded-md px-6 py-2.5 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                 Perbarui Item
               </Button>
             </DialogFooter>
@@ -641,11 +641,11 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       </Dialog>
       {/* Modal Add Item */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl border border-slate-200/80 bg-white/95 p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 shadow-2xl backdrop-blur-xl overflow-hidden">
           <form id="add-income-form" onSubmit={handleAddDraftSubmit} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-              <DialogTitle className="text-xl font-bold text-slate-900">Tambah Pemasukan / Potongan</DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogTitle className="text-xl font-bold text-foreground">Tambah Pemasukan / Potongan</DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
                 Item baru akan otomatis dikalkulasi ke dalam periode bulan ini.
               </DialogDescription>
             </DialogHeader>
@@ -658,10 +658,10 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                     setAddForm({ ...addForm, type: val as IncomeType })
                   }
                 >
-                  <SelectTrigger className="rounded-xl border-slate-300">
+                  <SelectTrigger className="rounded-md border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
+                  <SelectContent className="rounded-lg">
                     <SelectItem value="INCOME">Pemasukan</SelectItem>
                     <SelectItem value="DEDUCTION">Potongan</SelectItem>
                   </SelectContent>
@@ -673,7 +673,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                 <Input
                   id="income-add-title"
                   placeholder="e.g. Gaji Pokok, Bonus, Zakat"
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={addForm.title}
                   onChange={(e) =>
                     setAddForm({ ...addForm, title: e.target.value })
@@ -690,10 +690,10 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                       setAddForm({ ...addForm, deductionType: val as AllocationType })
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectTrigger className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="PERCENTAGE">Persen (%)</SelectItem>
                       <SelectItem value="FIXED">Nominal Tetap ($)</SelectItem>
                     </SelectContent>
@@ -714,7 +714,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                   min={0}
                   step="any"
                   placeholder={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? "2.5" : "5.000.000"}
-                  className="rounded-xl border-slate-300"
+                  className="rounded-md border-border"
                   value={addForm.type === "DEDUCTION" && addForm.deductionType === "PERCENTAGE" ? addForm.value : formatThousands(addForm.value)}
                   onChange={(e) =>
                     setAddForm({
@@ -736,10 +736,10 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                       setAddForm({ ...addForm, targetIncomeId: val })
                     }
                   >
-                    <SelectTrigger className="rounded-xl border-slate-300">
+                    <SelectTrigger className="rounded-md border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="rounded-2xl">
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="ALL">Semua Pemasukan (Basis A)</SelectItem>
                       {incomeItems.map((inc) => (
                         <SelectItem key={inc.id} value={inc.id}>
@@ -752,8 +752,8 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
               )}
             </div>
           </form>
-          <DialogFooter className="p-5 px-6 pb-6 border-t border-slate-100/80 bg-slate-50/90 rounded-b-3xl">
-            <Button type="submit" form="add-income-form" className="rounded-xl px-6 py-2.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs" disabled={submitting}>
+          <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
+            <Button type="submit" form="add-income-form" className="rounded-md px-6 py-2.5 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
               Tambah Item
             </Button>
           </DialogFooter>
