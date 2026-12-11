@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/d1";
-import { getRequestContext } from "@cloudflare/next-on-pages";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import * as schema from "./schema";
 
 export type AppDb = ReturnType<typeof createDb>;
@@ -16,7 +16,7 @@ export function createDb(d1: D1Binding) {
  * Get Drizzle D1 client for the current request context.
  */
 export function getDb() {
-  const { env } = getRequestContext();
+  const { env } = getCloudflareContext();
   return createDb(env.DB as unknown as D1Binding);
 }
 
