@@ -6,7 +6,6 @@ import type { GroupType, AllocationType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * POST /api/allocations — add a new allocation item (Tabungan / Pengeluaran).

@@ -6,7 +6,6 @@ import type { IncomeType, AllocationType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * POST /api/incomes — add a new income/deduction item to a period.

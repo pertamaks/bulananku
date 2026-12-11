@@ -4,7 +4,6 @@ import { getDb } from "@/db";
 import { todoTemplate } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * PATCH /api/todo-template/[id]

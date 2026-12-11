@@ -4,7 +4,6 @@ import { getDb } from "@/db";
 import { monthlyPeriod, monthlyTodo, todoTemplate } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * POST /api/todos — Consolidated RPC endpoint for all todo operations

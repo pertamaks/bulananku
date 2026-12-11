@@ -6,7 +6,6 @@ import type { AllocationType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * PATCH /api/incomes/[id] — edit one income/deduction item.

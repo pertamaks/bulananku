@@ -4,7 +4,6 @@ import { getDb } from "@/db";
 import { monthlyPeriod, incomeItem, budgetAllocation, monthlyTodo } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * SRD 5.2: GET /api/periods/[monthYear]

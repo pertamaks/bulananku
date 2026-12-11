@@ -4,7 +4,6 @@ import { getDb } from "@/db";
 import { todoTemplate } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /** List the master to-do templates (used to seed new periods). */
 export async function GET() {

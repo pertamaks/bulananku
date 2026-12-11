@@ -5,7 +5,6 @@ import { internalLoan, loanPaymentHistory } from "@/db/schema";
 import { calculateLoanRemaining, deriveLoanStatus } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * PATCH /api/loans/[id]

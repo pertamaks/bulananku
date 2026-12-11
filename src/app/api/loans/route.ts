@@ -5,7 +5,6 @@ import { internalLoan } from "@/db/schema";
 import { deriveLoanStatus } from "@/lib/calculation";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /** List all kasbon with payment history. */
 export async function GET() {
