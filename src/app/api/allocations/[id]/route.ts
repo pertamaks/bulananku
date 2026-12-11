@@ -6,7 +6,6 @@ import type { AllocationType, GroupType } from "@/lib/types";
 import { recomputePeriod } from "@/lib/recompute";
 
 export const dynamic = "force-dynamic";
-export const runtime = "edge";
 
 /**
  * PATCH /api/allocations/[id] — edit one snapshotted allocation.
