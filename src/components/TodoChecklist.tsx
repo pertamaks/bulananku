@@ -178,7 +178,7 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 text-rose-500 hover:text-rose-600"
+                  className="size-7 text-muted-foreground hover:text-destructive"
                   aria-label="Hapus"
                   onClick={() => handleDelete(todo)}
                 >

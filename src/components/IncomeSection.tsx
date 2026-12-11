@@ -299,9 +299,9 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       <TableRow key={item.id} className="group">
         <TableCell>
           {item.type === "INCOME" ? (
-            <ArrowDownCircle className="size-4 text-emerald-500" />
+            <ArrowDownCircle className="size-4 text-primary" />
           ) : (
-            <ArrowUpCircle className="size-4 text-red-500" />
+            <ArrowUpCircle className="size-4 text-destructive" />
           )}
         </TableCell>
         <TableCell>
@@ -335,7 +335,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7 text-rose-500 hover:text-rose-600"
+                className="size-7 text-muted-foreground hover:text-destructive"
                 aria-label="Hapus"
                 onClick={() => handleDeleteDraftItem(item as DraftIncomeItem)}
               >
@@ -362,7 +362,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
           <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-            <Wallet className="size-4 text-emerald-600" /> Pemasukan &amp; Potongan
+            <Wallet className="size-4 text-primary" /> Pemasukan &amp; Potongan
           </CardTitle>
           <div className="flex items-center gap-2 shrink-0">
             {isEditingSection ? (
@@ -451,7 +451,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
               return (
                 <TableRow key={item.id} className="group">
                   <TableCell>
-                    <ArrowUpCircle className="size-4 text-red-500" />
+                    <ArrowUpCircle className="size-4 text-destructive" />
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-2">
@@ -460,7 +460,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                       </span>
                       {item.deductionType === "PERCENTAGE" ? (
                         <div className="flex items-center gap-1">
-                          <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-violet-700 bg-violet-100">
+                          <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-secondary-foreground bg-secondary">
                             {item.percentageValue}%
                           </Badge>
                           <Badge variant="outline" className="text-[10px] text-muted-foreground border-slate-200">
@@ -502,7 +502,7 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-7 text-rose-500 hover:text-rose-600"
+                          className="size-7 text-muted-foreground hover:text-destructive"
                           aria-label="Hapus"
                           onClick={() => handleDeleteDraftItem(item as DraftIncomeItem)}
                         >

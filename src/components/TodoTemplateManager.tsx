@@ -170,7 +170,7 @@ export function TodoTemplateManager({
                     aria-label="Hapus"
                     onClick={() => handleDelete(template)}
                   >
-                    <Trash2 className="size-3.5 text-red-500" />
+                    <Trash2 className="size-3.5 text-destructive" />
                   </Button>
                 </div>
               )}

@@ -231,7 +231,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 {allocation.title}
               </span>
               {allocation.allocationType === "PERCENTAGE" ? (
-                <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-blue-700 bg-blue-100">
+                <Badge variant="secondary" className="px-1.5 py-0 text-[11px] font-semibold text-secondary-foreground bg-secondary">
                   {allocation.percentageValue}%
                 </Badge>
               ) : (
@@ -269,7 +269,7 @@ export function AllocationTable({ allocations, onToggleIsDone, onSaveBatch }: Pr
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 text-rose-500 hover:text-rose-600"
+                  className="size-7 text-muted-foreground hover:text-destructive"
                   aria-label="Hapus"
                   onClick={() => handleDeleteDraftItem(allocation as DraftAllocationItem)}
                 >

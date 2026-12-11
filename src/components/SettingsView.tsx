@@ -78,7 +78,7 @@ export function SettingsView({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <ListChecks className="size-4 text-emerald-600" /> Master To-Do Awal Bulan
+                <ListChecks className="size-4 text-primary" /> Master To-Do Awal Bulan
               </CardTitle>
               <CardDescription>
                 Daftar tugas standar yang akan otomatis disalin ke setiap periode bulan baru.
@@ -136,7 +136,7 @@ export function SettingsView({
                           <button
                             type="button"
                             onClick={() => onToggleActive(t.id, !t.isActive)}
-                            className="text-muted-foreground hover:text-emerald-600"
+                            className="text-muted-foreground hover:text-primary"
                           >
                             <CheckCircle2
                               className={`size-5 ${
@@ -172,7 +172,7 @@ export function SettingsView({
                             className="size-7"
                             onClick={() => handleDelete(t)}
                           >
-                            <Trash2 className="size-3.5 text-red-500" />
+                            <Trash2 className="size-3.5 text-destructive" />
                           </Button>
                         </div>
                       </>
@@ -189,7 +189,7 @@ export function SettingsView({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="size-4 text-amber-500" /> Tentang Aplikasi
+                <Sparkles className="size-4 text-muted-foreground" /> Tentang Aplikasi
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
@@ -205,7 +205,7 @@ export function SettingsView({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <ShieldCheck className="size-4 text-emerald-600" /> Keamanan Snapshot
+                <ShieldCheck className="size-4 text-primary" /> Keamanan Snapshot
               </CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground leading-relaxed">

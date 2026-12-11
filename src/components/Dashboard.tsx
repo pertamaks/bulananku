@@ -647,7 +647,7 @@ export function Dashboard() {
               <>
                 {error && (
                   <Card className="border-red-200 bg-red-50">
-                    <CardContent className="py-4 text-sm text-red-600">
+                    <CardContent className="py-4 text-sm text-destructive">
                       {error}
                     </CardContent>
                   </Card>
@@ -744,7 +744,7 @@ export function Dashboard() {
                     </div>
 
                     <div className="grid gap-6 lg:grid-cols-3">
-                      <div className="space-y-6 lg:col-span-2">
+                      <div className="space-y-6 lg:col-span-2 min-w-0">
                         <IncomeSection
                           incomes={snapshot.incomes}
                           totalNetIncome={snapshot.totalNetIncome}

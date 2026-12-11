@@ -44,7 +44,7 @@ export function MonthSelector({
       <Button
         variant="outline"
         size="icon"
-        className="size-9 rounded-md border-border shadow-xs hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-all"
+        className="size-9 rounded-md border-border shadow-xs hover:bg-accent hover:text-foreground transition-all"
         onClick={onNewPeriod}
         aria-label="Buat periode baru"
         title="Buat Periode Baru"
@@ -64,7 +64,7 @@ export function MonthSelector({
             : "Hapus periode"
         }
       >
-        <Trash2 className="size-4 text-rose-500" />
+        <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
       </Button>
     </div>
   );

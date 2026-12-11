@@ -32,7 +32,7 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-3">
         <div className="flex items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-2">
-            <HandCoins className="size-4 text-amber-500" />
+            <HandCoins className="size-4 text-muted-foreground" />
             <CardTitle className="text-base font-bold text-foreground">
               Kasbon Tabungan
             </CardTitle>
@@ -41,7 +41,7 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
             variant="ghost"
             size="sm"
             onClick={onNavigate}
-            className="h-7 px-2.5 text-xs text-muted-foreground hover:text-emerald-700 gap-1 rounded-lg"
+            className="h-7 px-2.5 text-xs text-muted-foreground hover:text-primary gap-1 rounded-lg"
           >
             Lihat Detail
             <ArrowRight className="size-3" />
@@ -51,7 +51,7 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
 
       <CardContent className="px-6 pb-6 space-y-4">
         {/* Stat Cards */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
               Total Kasbon
@@ -115,7 +115,7 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
                         {loan.itemName}
                       </p>
                       {isOverTerm && (
-                        <AlertTriangle className="size-3 text-amber-500 shrink-0" />
+                        <AlertTriangle className="size-3 text-muted-foreground shrink-0" />
                       )}
                     </div>
                     <Progress value={progress} className="mt-1.5 h-1 bg-slate-200" />

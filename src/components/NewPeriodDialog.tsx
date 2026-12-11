@@ -377,7 +377,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                             </SelectTrigger>
                             <SelectContent className="rounded-lg min-w-16">
                               <SelectItem value="PERCENTAGE">
-                                <span className="font-bold text-violet-700">%</span>
+                                <span className="font-bold text-primary">%</span>
                               </SelectItem>
                               <SelectItem value="FIXED">
                                 <span className="font-bold text-slate-700">$</span>

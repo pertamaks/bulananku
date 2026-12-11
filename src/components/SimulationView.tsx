@@ -577,7 +577,7 @@ export function SimulationView({
     return (
       <div
         className={`flex items-center gap-1 text-xs font-semibold ${
-          isGood ? "text-emerald-600" : "text-rose-600"
+          isGood ? "text-primary" : "text-destructive"
         }`}
       >
         {isUp ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
@@ -597,7 +597,7 @@ export function SimulationView({
       {/* ── SCENARIO ACTION & SELECTOR BAR ── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card rounded-lg p-4 sm:px-6 border border-border">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="bg-violet-100 text-violet-700 font-bold px-2.5 py-1">
+          <Badge variant="secondary" className="font-medium px-2.5 py-0.5 rounded-sm">
             {activeScenario.name}
           </Badge>
           <span className="text-xs text-muted-foreground">
@@ -678,7 +678,7 @@ export function SimulationView({
           <CardHeader className="p-5 pb-3 border-b border-violet-100/80">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-violet-600" />
+                <Sparkles className="size-4 text-primary" />
                 <CardTitle className="text-sm font-bold text-foreground">
                   Perbandingan: Periode Aktif vs {activeScenario.name}
                 </CardTitle>
@@ -755,39 +755,48 @@ export function SimulationView({
       )}
 
       {/* ── METRIC STATS CARDS GRID ── */}
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-        <StatCard
-          label="Total Pemasukan"
-          value={formatIDR(simMetrics.gross)}
-          sublabel="Basis A"
-        />
-        <StatCard
-          label="Potongan"
-          tone="destructive"
-          value={formatIDR(simMetrics.deductions)}
-          sublabel="Dipotong Awal"
-        />
-        <StatCard
-          label="Pemasukan Bersih"
-          value={formatIDR(simMetrics.net)}
-          sublabel="Basis B"
-        />
-        <StatCard
-          label="Tabungan"
-          tone="primary"
-          value={formatIDR(simMetrics.tabungan)}
-          sublabel="Diamankan"
-        />
-        <StatCard
-          label="Pengeluaran"
-          value={formatIDR(simMetrics.pengeluaran)}
-          sublabel="Budget Operasional"
-        />
-        <StatCard
-          label="Free Cash"
-          value={formatIDR(simMetrics.unallocated)}
-          sublabel="Sisa Belum Teralokasi"
-        />
+      <div className="space-y-3">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
+          <StatCard
+            label="Total Pemasukan"
+            tag="Kotor"
+            value={formatIDR(simMetrics.gross)}
+            sublabel="Basis A"
+          />
+          <StatCard
+            label="Potongan"
+            tag="Deduction"
+            value={formatIDR(simMetrics.deductions)}
+            sublabel="Dipotong Awal"
+          />
+          <StatCard
+            label="Pemasukan Bersih"
+            tag="Net"
+            tone="primary"
+            value={formatIDR(simMetrics.net)}
+            sublabel="Basis B"
+          />
+        </div>
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
+          <StatCard
+            label="Tabungan"
+            tag="Alokasi"
+            value={formatIDR(simMetrics.tabungan)}
+            sublabel="Diamankan"
+          />
+          <StatCard
+            label="Pengeluaran"
+            tag="Rutin"
+            value={formatIDR(simMetrics.pengeluaran)}
+            sublabel="Budget Operasional"
+          />
+          <StatCard
+            label="Free Cash"
+            tag="Free Cash"
+            value={formatIDR(simMetrics.unallocated)}
+            sublabel="Sisa Belum Teralokasi"
+          />
+        </div>
       </div>
 
       {/* ── SIMULATION DATA EDITORS ── */}
@@ -797,7 +806,7 @@ export function SimulationView({
           <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
             <div className="flex items-center justify-between gap-4 w-full">
               <div className="flex items-center gap-2">
-                <Wallet className="size-4 text-emerald-600" />
+                <Wallet className="size-4 text-primary" />
                 <CardTitle className="text-base font-bold text-foreground">
                   Pemasukan &amp; Potongan
                 </CardTitle>
@@ -828,7 +837,7 @@ export function SimulationView({
                     .map((item) => (
                       <TableRow key={item.id} className="group hover:bg-muted/50">
                         <TableCell className="w-8">
-                          <ArrowDownCircle className="size-4 text-emerald-500" />
+                          <ArrowDownCircle className="size-4 text-primary" />
                         </TableCell>
                         <TableCell className="font-medium text-foreground text-xs">
                           {item.title}
@@ -854,7 +863,7 @@ export function SimulationView({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-6 text-rose-500 hover:text-rose-600"
+                              className="size-6 text-muted-foreground hover:text-destructive"
                               onClick={() => item.id && handleDeleteIncome(item.id)}
                             >
                               <Trash2 className="size-3" />
@@ -876,7 +885,7 @@ export function SimulationView({
 
             {/* Table Deductions */}
             <div className="space-y-2 pt-2 border-t border-slate-100">
-              <p className="text-xs font-bold text-red-500 uppercase tracking-wider">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                 Potongan
               </p>
               <Table>
@@ -888,19 +897,19 @@ export function SimulationView({
                       return (
                         <TableRow key={item.id} className="group hover:bg-muted/50">
                           <TableCell className="w-8">
-                            <ArrowUpCircle className="size-4 text-red-500" />
+                            <ArrowUpCircle className="size-4 text-destructive" />
                           </TableCell>
                           <TableCell className="text-xs">
                             <div className="flex items-center gap-1.5">
                               <span className="font-medium text-foreground">{item.title}</span>
                               {orig?.deductionType === "PERCENTAGE" && (
-                                <Badge variant="secondary" className="px-1 py-0 text-[10px] text-violet-700 bg-violet-100">
+                                <Badge variant="secondary" className="px-1 py-0 text-[10px] text-secondary-foreground bg-secondary">
                                   {orig.value}%
                                 </Badge>
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="text-right tabular-nums font-bold text-xs text-red-500">
+                          <TableCell className="text-right tabular-nums font-bold text-xs text-foreground">
                             {formatIDR(item.amount)}
                           </TableCell>
                           <TableCell className="w-16 text-right">
@@ -916,7 +925,7 @@ export function SimulationView({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-6 text-rose-500 hover:text-rose-600"
+                                className="size-6 text-muted-foreground hover:text-destructive"
                                 onClick={() => item.id && handleDeleteIncome(item.id)}
                               >
                                 <Trash2 className="size-3" />
@@ -944,7 +953,7 @@ export function SimulationView({
           <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
             <div className="flex items-center justify-between gap-4 w-full">
               <div className="flex items-center gap-2">
-                <PiggyBank className="size-4 text-violet-600" />
+                <PiggyBank className="size-4 text-primary" />
                 <CardTitle className="text-base font-bold text-foreground">
                   Alokasi Dana
                 </CardTitle>
@@ -994,7 +1003,7 @@ export function SimulationView({
                                     {item.title}
                                   </span>
                                   {orig?.allocationType === "PERCENTAGE" ? (
-                                    <Badge variant="secondary" className="px-1 py-0 text-[10px] text-blue-700 bg-blue-100">
+                                    <Badge variant="secondary" className="px-1 py-0 text-[10px] text-secondary-foreground bg-secondary">
                                       {orig.value}%
                                     </Badge>
                                   ) : (
@@ -1020,7 +1029,7 @@ export function SimulationView({
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="size-6 text-rose-500 hover:text-rose-600"
+                                    className="size-6 text-muted-foreground hover:text-destructive"
                                     onClick={() => item.id && handleDeleteAllocation(item.id)}
                                   >
                                     <Trash2 className="size-3" />
@@ -1093,7 +1102,7 @@ export function SimulationView({
                         : "border-border bg-card hover:bg-muted/50 text-foreground"
                     }`}
                   >
-                    <Copy className="size-4 text-emerald-600 mb-1" />
+                    <Copy className="size-4 text-primary mb-1" />
                     <p className="text-xs font-bold">Salin Periode Terakhir</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
                       Memakai komposisi bulan aktif saat ini.
@@ -1108,7 +1117,7 @@ export function SimulationView({
                         : "border-border bg-card hover:bg-muted/50 text-foreground"
                     }`}
                   >
-                    <FolderPlus className="size-4 text-violet-600 mb-1" />
+                    <FolderPlus className="size-4 text-primary mb-1" />
                     <p className="text-xs font-bold">Form Kosong</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
                       Mulai dari nol dengan template dasar.

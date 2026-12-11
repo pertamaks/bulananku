@@ -262,7 +262,7 @@ export function LoanTracker({
             <p className="text-xs text-muted-foreground mt-0.5">
               dari {loan.sourceName} •{" "}
               {loan.status === "LUNAS" ? (
-                <span className="font-medium text-emerald-600">Lunas ({formatIDR(loan.totalAmount)})</span>
+                <span className="font-medium text-primary">Lunas ({formatIDR(loan.totalAmount)})</span>
               ) : (
                 <span className="font-medium text-foreground">
                   {formatIDR(totalPaid)}/{formatIDR(loan.totalAmount)}{" "}
@@ -276,8 +276,8 @@ export function LoanTracker({
               variant={loan.status === "LUNAS" ? "default" : "secondary"}
               className={`rounded-lg text-[10px] px-2 py-0.5 font-bold ${
                 loan.status === "LUNAS"
-                  ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-50"
-                  : "bg-amber-50 text-amber-700 hover:bg-amber-50"
+                  ? "bg-primary/10 text-primary hover:bg-primary/10"
+                  : "bg-secondary text-secondary-foreground hover:bg-secondary"
               }`}
             >
               {loan.status === "LUNAS" ? "Lunas" : "Belum Lunas"}
@@ -296,11 +296,11 @@ export function LoanTracker({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7 rounded-lg text-muted-foreground hover:text-rose-600"
+                  className="size-7 rounded-lg text-muted-foreground hover:text-destructive"
                   aria-label="Hapus"
                   onClick={() => handleDelete(loan)}
                 >
-                  <Trash2 className="size-3.5 text-rose-500" />
+                  <Trash2 className="size-3.5 text-muted-foreground" />
                 </Button>
               </>
             )}
@@ -318,11 +318,11 @@ export function LoanTracker({
                 const isOverTerm = paidCount > loan.termMonths;
                 return (
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    <span className={`font-medium ${isOverTerm ? "text-amber-600" : "text-foreground"}`}>
+                    <span className={`font-medium ${isOverTerm ? "text-foreground" : "text-foreground"}`}>
                       {paidCount}/{loan.termMonths} cicilan
                     </span>
                     {isOverTerm && (
-                      <span className="ml-1 text-amber-500 text-[10px]">⚠ melebihi tenor</span>
+                      <span className="ml-1 text-muted-foreground text-[10px]">⚠ melebihi tenor</span>
                     )}
                     {" "}• {formatIDR(loan.monthlyInstallment)}/bln
                   </p>
@@ -407,7 +407,7 @@ export function LoanTracker({
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
         <div className="flex items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-2">
-            <HandCoins className="size-4 text-amber-500" />
+            <HandCoins className="size-4 text-muted-foreground" />
             <CardTitle className="text-base font-bold text-foreground">Kasbon Tabungan</CardTitle>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -803,7 +803,7 @@ export function LoanTracker({
               {editing && (editing.payments || []).length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-slate-100">
                   <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                    <History className="size-3.5 text-amber-500" /> Riwayat Pembayaran ({(editing.payments || []).length} kali terbayar)
+                    <History className="size-3.5 text-muted-foreground" /> Riwayat Pembayaran ({(editing.payments || []).length} kali terbayar)
                   </Label>
                   <p className="text-[11px] text-muted-foreground">
                     Untuk mengubah status terbayar, Anda dapat menghapus salah satu log pembayaran di bawah:
@@ -838,7 +838,7 @@ export function LoanTracker({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="size-6 text-muted-foreground hover:text-rose-600 rounded-md"
+                              className="size-6 text-muted-foreground hover:text-destructive rounded-md"
                               title="Hapus / batalkan pembayaran ini"
                               onClick={() => {
                                 if (window.confirm(`Hapus catatan pembayaran cicilan #${p.installmentNumber}?`)) {
@@ -855,7 +855,7 @@ export function LoanTracker({
                                 }
                               }}
                             >
-                              <Trash2 className="size-3 text-rose-400 hover:text-rose-600" />
+                              <Trash2 className="size-3 text-muted-foreground hover:text-destructive" />
                             </Button>
                           )}
                         </div>
@@ -901,7 +901,7 @@ export function LoanTracker({
                       </div>
                       <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Sudah Terbayar:</span>
-                        <span className="font-semibold text-emerald-600">{formatIDR(totalPaid)}</span>
+                        <span className="font-semibold text-primary">{formatIDR(totalPaid)}</span>
                       </div>
                       <div className="flex justify-between text-xs text-muted-foreground border-t border-slate-200/60 pt-1.5 font-medium">
                         <span>Sisa Pinjaman:</span>
