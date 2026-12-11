@@ -1,39 +1,44 @@
-# Panduan Deploy (Cloudflare Pages & D1)
+# Panduan Deploy (Cloudflare Workers & D1)
 
-Panduan singkat untuk men-deploy **bulananku** ke Cloudflare Pages dengan database Cloudflare D1.
+Panduan untuk men-deploy **bulananku** ke **Cloudflare Workers** menggunakan `@opennextjs/cloudflare` dan database **Cloudflare D1**.
 
-## 1. Persiapan Database D1 (Remote)
+## Opsi 1: 1-Click Deploy (Direkomendasikan)
 
-Pastikan database D1 sudah dibuat di akun Cloudflare dan terhubung di `wrangler.jsonc` / `wrangler.toml`.
+Klik tombol di bawah untuk langsung men-deploy ke akun Cloudflare kamu sendiri (Cloudflare akan otomatis meng-fork repo, membuat database D1 baru, dan mengisi `database_id` di [wrangler.jsonc](file:///e:/Github/bulananku/wrangler.jsonc)):
 
-Jalankan migrasi skema ke database remote:
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/pertamaks/bulananku)
+
+---
+
+## Opsi 2: Deploy Manual via Cloudflare Dashboard / CLI
+
+### 1. Prasyarat (Sekali di Awal)
+
+#### a. Database D1 (Remote)
+Pastikan database D1 sudah dibuat di akun Cloudflare dan terhubung di [wrangler.jsonc](file:///e:/Github/bulananku/wrangler.jsonc).
+
+Jalankan migrasi skema ke database remote dari terminal lokal:
 
 ```bash
 npm run db:migrate:remote
 ```
 
-## 2. Konfigurasi Build di Cloudflare Pages
+#### b. Permission API Token (untuk Build & Deploy)
+Pastikan API token (`CLOUDFLARE_API_TOKEN` / Build token) di **https://dash.cloudflare.com/profile/api-tokens** memiliki permission di **Account policy → Developer Platform**:
+- **Workers Scripts** → **Edit / Write**
+- **D1** → **Edit / Write** *(jika menjalankan migrasi DB otomatis saat build)*
 
-Di dashboard Cloudflare Pages (**Settings → Build & deployments**), gunakan pengaturan berikut:
+### 2. Konfigurasi Build di Cloudflare Workers
 
-- **Framework preset**: `Next.js` (atau `None`)
+Di dashboard Cloudflare (**Workers & Pages → Settings → Build**), gunakan pengaturan berikut:
+
 - **Build command**:
   ```bash
-  npm run pages:build
+  npx opennextjs-cloudflare build
   ```
-- **Build output directory**:
-  ```text
-  .vercel/output/static
-  ```
-- **Deploy command** (jika memakai custom deploy command):
+- **Deploy command**:
   ```bash
-  npx wrangler pages deploy .vercel/output/static
+  npx wrangler deploy
   ```
 
-> **Catatan**: Jangan gunakan `npm run build` + `npx wrangler deploy` untuk project Cloudflare Pages, karena `npm run build` hanya menghasilkan `.next` dan `wrangler deploy` ditujukan untuk Cloudflare Workers.
-
-## 3. Binding & Environment
-
-Di dashboard Cloudflare Pages (**Settings → Functions → D1 database bindings**):
-- Tambahkan binding D1 ke database `bulananku-db` sesuai nama binding yang dipakai di project.
-- Pastikan `nodejs_compat` compatibility flag aktif di **Settings → Functions → Compatibility flags** jika diperlukan oleh Next.js runtime.
+*(Jika ingin migrasi DB otomatis setiap kali deploy, gunakan Build command: `npx wrangler d1 migrations apply monthly-db --remote && npx opennextjs-cloudflare build`)*

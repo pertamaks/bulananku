@@ -5,16 +5,12 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
-	"pages_build_output_dir": ".vercel/output/static",
+	"main": ".open-next/worker.js",
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
 	"observability": {
 		"enabled": true
-	},
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "monthly-db",
-			"database_id": "efcffe57-a408-4548-8736-33d78a195c11",
-			"migrations_dir": "drizzle/migrations"
-		}
-	]
+	}
 }
