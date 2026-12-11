@@ -1,8 +1,10 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "bulananku",
+	"name": "monthly",
 	"compatibility_date": "2026-08-20",
-	"compatibility_flags": ["nodejs_compat"],
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
 	"pages_build_output_dir": ".vercel/output/static",
 	"observability": {
 		"enabled": true
@@ -10,8 +12,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "bulananku-db",
-			"database_id": "c603bbc0-fa96-41ad-aeec-345f30c22f57",
+			"database_name": "monthly-db",
+			"database_id": "efcffe57-a408-4548-8736-33d78a195c11",
 			"migrations_dir": "drizzle/migrations"
 		}
 	]

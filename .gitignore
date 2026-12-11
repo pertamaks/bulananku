@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+backup.sql
+seed_data.sql
+/SRD
 
 # next.js
 /.next/

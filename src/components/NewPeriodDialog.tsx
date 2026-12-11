@@ -196,8 +196,8 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
             not silently block submission — we validate manually instead. */}
         <form id="new-period-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden">
           <DialogHeader className="p-6 pb-2 shrink-0 border-b border-slate-100">
-            <DialogTitle className="text-xl font-bold text-slate-900">Buat Periode Baru</DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogTitle className="text-xl font-bold text-foreground">Buat Periode Baru</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
               Nilai awal disalin dari {previous ? `periode ${previous.monthYear}` : "template kosong"}.
               To-Do Awal Bulan otomatis dibuat dari daftar template yang sudah
               diatur. Semua perhitungan di-snapshot untuk bulan ini dan tidak
@@ -208,7 +208,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
           {/* Scrollable Inner Body with Inner Edge Fade Blur */}
           <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-6 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-slate-700">Pilih Bulan &amp; Tahun Periode</Label>
+              <Label className="text-xs font-semibold text-foreground">Pilih Bulan &amp; Tahun Periode</Label>
               <div className="grid grid-cols-2 gap-3">
                 {/* Month Dropdown */}
                 <Select
@@ -287,8 +287,8 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                 <section key={section.type} className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label className="text-xs font-semibold text-slate-700">{section.label}</Label>
-                      <p className="text-[11px] text-slate-400">{section.desc}</p>
+                      <Label className="text-xs font-semibold text-foreground">{section.label}</Label>
+                      <p className="text-[11px] text-muted-foreground">{section.desc}</p>
                     </div>
                     <Button
                       type="button"
@@ -313,7 +313,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                     </Button>
                   </div>
                   {rows.map((item) => (
-                    <div key={item.id} className="flex flex-col gap-2 rounded-lg border border-slate-200/60 bg-slate-50/50 p-2.5">
+                    <div key={item.id} className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-2.5">
                       <div className="flex items-center gap-2">
                         <Input
                           placeholder="Judul"
@@ -335,7 +335,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                             className={`p-1.5 rounded-lg transition-all cursor-pointer shrink-0 ${
                               item.targetIncomeId && item.targetIncomeId !== "ALL"
                                 ? "text-emerald-600 hover:text-emerald-700 bg-emerald-50/80"
-                                : "text-slate-400 hover:text-slate-600 hover:bg-slate-100/60"
+                                : "text-muted-foreground hover:text-muted-foreground hover:bg-slate-100/60"
                             }`}
                             onClick={() =>
                               setIncomes((prev) =>
@@ -380,7 +380,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                                 <span className="font-bold text-primary">%</span>
                               </SelectItem>
                               <SelectItem value="FIXED">
-                                <span className="font-bold text-slate-700">$</span>
+                                <span className="font-bold text-foreground">$</span>
                               </SelectItem>
                             </SelectContent>
                           </Select>
@@ -411,7 +411,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50"
+                          className="rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                           onClick={() =>
                             setIncomes((prev) =>
                               prev.filter((row) => row.id !== item.id),
@@ -423,7 +423,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                       </div>
                       {section.type === "DEDUCTION" && item.targetIncomeId && item.targetIncomeId !== "ALL" && (
                         <div className="flex items-center gap-2 text-xs pt-1.5 border-t border-slate-200/50">
-                          <span className="text-slate-500 font-medium shrink-0">Sumber Pemasukan:</span>
+                          <span className="text-muted-foreground font-medium shrink-0">Sumber Pemasukan:</span>
                           <Select
                             value={
                               draftIncomeItems.some((inc) => inc.id === item.targetIncomeId)
@@ -480,14 +480,14 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                 <section key={section.group} className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label className="text-xs font-semibold text-slate-700">{section.label}</Label>
-                      <p className="text-[11px] text-slate-400">{section.desc}</p>
+                      <Label className="text-xs font-semibold text-foreground">{section.label}</Label>
+                      <p className="text-[11px] text-muted-foreground">{section.desc}</p>
                     </div>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="rounded-md text-xs text-slate-600 hover:text-slate-900"
+                      className="rounded-md text-xs text-muted-foreground hover:text-foreground"
                       onClick={() =>
                         // new rows rise to the top of their section
                         setAllocations((prev) => [
@@ -545,7 +545,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                             <span className="font-bold text-blue-700">%</span>
                           </SelectItem>
                           <SelectItem value="FIXED">
-                            <span className="font-bold text-slate-700">$</span>
+                            <span className="font-bold text-foreground">$</span>
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -575,7 +575,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-50"
+                        className="rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                         onClick={() =>
                           setAllocations((prev) =>
                             prev.filter((row) => row.id !== item.id),
