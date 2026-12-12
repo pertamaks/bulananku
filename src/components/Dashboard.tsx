@@ -18,14 +18,31 @@ import { formatIDR, formatMonthYear } from "@/lib/calculation";
 import type { NewPeriodPayload, PeriodSnapshot, PeriodSummary } from "@/lib/types";
 import type { InternalLoan, TodoTemplate } from "@/lib/types";
 
+import { Coffee, MessageSquare } from "lucide-react";
 import { AppSidebar } from "@/components/AppSidebar";
+import { ContactDeveloperDialog } from "@/components/ContactDeveloperDialog";
+import { InstallGuideView } from "@/components/InstallGuideView";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { SettingsView } from "@/components/SettingsView";
 import { SimulationView } from "@/components/SimulationView";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useLanguage } from "@/lib/i18n";
 
 export function Dashboard() {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"dashboard" | "kasbon" | "simulation" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "kasbon" | "simulation" | "settings" | "install">("dashboard");
+  const [isDemoHost, setIsDemoHost] = useState(false);
+
+  useEffect(() => {
+    const host = window.location.hostname;
+    setIsDemoHost(
+      host === "bulananku.pertamaks.workers.dev" ||
+        host === "localhost" ||
+        host === "127.0.0.1"
+    );
+  }, []);
   const [periods, setPeriods] = useState<PeriodSummary[]>([]);
   const [currentMonthYear, setCurrentMonthYear] = useState(
     searchParams.get("month") ?? "",
@@ -36,6 +53,7 @@ export function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [newPeriodOpen, setNewPeriodOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [templates, setTemplates] = useState<TodoTemplate[]>([]);
   const [loans, setLoans] = useState<InternalLoan[]>([]);
 
@@ -499,6 +517,7 @@ export function Dashboard() {
       <AppSidebar
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        showInstallGuide={isDemoHost}
         latestMonthYear={latestMonthYear}
         latestMonthYearName={latestMonthYearName}
         isViewingLatest={isViewingLatest}
@@ -517,24 +536,42 @@ export function Dashboard() {
             <svg xmlns="http://www.w3.org/2000/svg" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V22H4V12" /><path d="M22 7H2v5h20V7z" /><path d="M12 22V7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" /></svg>
           </div>
           <span className="font-semibold text-sm tracking-tight text-foreground">Bulananku</span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5">
             {activeMonthName && (
-              <span className="text-xs font-medium text-muted-foreground">{activeMonthName}</span>
+              <span className="text-xs font-medium text-muted-foreground mr-1">{activeMonthName}</span>
             )}
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              title="Contact Developer"
+              className="flex size-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+            >
+              <MessageSquare className="size-3.5" />
+            </button>
+            <a
+              href="https://ko-fi.com/pertamaks"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Support on Ko-fi"
+              className="flex size-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <Coffee className="size-3.5" />
+            </a>
+            <LanguageToggle compact />
             <ThemeToggle compact />
           </div>
         </div>
 
         {/* Fixed Top Bar Header */}
-        <header className="sticky top-0 z-30 flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border bg-background/95 px-4 py-3.5 backdrop-blur-sm md:px-8">
+        <header className="sticky top-0 z-30 flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-border bg-background/95 px-4 py-3.5 backdrop-blur-sm md:h-16 md:py-0 md:px-8">
           {activeTab === "dashboard" ? (
             <>
               <div>
                 <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                  Ringkasan Bulanan
+                  {isEn ? "Monthly Summary" : "Ringkasan Bulanan"}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  Kelola dan pantau arus keuangan keluarga
+                  {isEn ? "Manage and track your household cash flow" : "Kelola dan pantau arus keuangan keluarga"}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -550,29 +587,38 @@ export function Dashboard() {
           ) : activeTab === "kasbon" ? (
             <div>
               <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                Kasbon Tabungan
+                {isEn ? "Savings Loans" : "Kasbon Tabungan"}
               </h1>
               <p className="text-xs text-muted-foreground">
-                Kelola pinjaman dari tabungan keluarga
+                {isEn ? "Manage internal loans from family savings" : "Kelola pinjaman dari tabungan keluarga"}
               </p>
             </div>
           ) : activeTab === "simulation" ? (
             <div>
               <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                Simulasi Keuangan
+                {isEn ? "Financial Simulation" : "Simulasi Keuangan"}
               </h1>
               <p className="text-xs text-muted-foreground">
-                Eksperimen skenario alokasi dana
+                {isEn ? "Experiment with budget allocation scenarios" : "Eksperimen skenario alokasi dana"}
+              </p>
+            </div>
+          ) : activeTab === "install" ? (
+            <div>
+              <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                Install Guide
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                {isEn ? "Deploy Bulananku to your own Cloudflare account" : "Deploy Bulananku ke akun Cloudflare kamu sendiri"}
               </p>
             </div>
           ) : (
             <>
               <div>
                 <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
-                  Pengaturan
+                  {isEn ? "Settings" : "Pengaturan"}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  Kelola template to-do awal bulan dan preferensi
+                  {isEn ? "Manage monthly to-do templates and preferences" : "Kelola template to-do awal bulan dan preferensi"}
                 </p>
               </div>
             </>
@@ -582,7 +628,9 @@ export function Dashboard() {
         {/* Scrollable Dashboard Body with Inner Edge Fade Blur Mask */}
         <main className="flex-1 overflow-y-auto no-scrollbar p-4 md:p-8 pt-4 pb-20 md:pb-8 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
           <div className="space-y-6">
-            {activeTab === "settings" ? (
+            {activeTab === "install" ? (
+              <InstallGuideView />
+            ) : activeTab === "settings" ? (
               <SettingsView
                 templates={templates}
                 onAdd={addTemplate}
@@ -663,10 +711,10 @@ export function Dashboard() {
                   <Card className="border-dashed">
                     <CardContent className="flex flex-col items-center gap-4 py-16">
                       <p className="text-muted-foreground">
-                        Belum ada periode. Mulai dengan membuat bulan pertama.
+                        {isEn ? "No periods yet. Start by creating your first month." : "Belum ada periode. Mulai dengan membuat bulan pertama."}
                       </p>
                       <Button onClick={openNewPeriod}>
-                        Buat Periode Pertama
+                        {isEn ? "Create First Period" : "Buat Periode Pertama"}
                       </Button>
                     </CardContent>
                   </Card>
@@ -677,46 +725,46 @@ export function Dashboard() {
                       {/* Row 1: Total Pemasukan | Total Potongan | Pemasukan Bersih */}
                       <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
                         <StatCard
-                          label="Total Pemasukan"
-                          tag="Kotor"
+                          label={isEn ? "Total Income" : "Total Pemasukan"}
+                          tag={isEn ? "Gross" : "Kotor"}
                           value={formatIDR(totalGrossIncome)}
-                          sublabel="Semua Item"
+                          sublabel={isEn ? "All Items" : "Semua Item"}
                         />
                         <StatCard
-                          label="Total Potongan"
+                          label={isEn ? "Total Deductions" : "Total Potongan"}
                           tag="Deduction"
                           tone="destructive"
                           value={formatIDR(totalDeductions)}
-                          sublabel="Dipotong dari Pemasukan"
+                          sublabel={isEn ? "Deducted from Income" : "Dipotong dari Pemasukan"}
                         />
                         <StatCard
-                          label="Pemasukan Bersih"
+                          label={isEn ? "Net Income" : "Pemasukan Bersih"}
                           tag="Net"
                           tone="primary"
                           value={formatIDR(snapshot.totalNetIncome)}
-                          sublabel="Pasca Potongan"
+                          sublabel={isEn ? "After Deductions" : "Pasca Potongan"}
                         />
                       </div>
 
                       {/* Row 2: Total Tabungan | Total Pengeluaran | Sisa Uang */}
                       <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
                         <StatCard
-                          label="Total Tabungan"
-                          tag="Alokasi"
+                          label={isEn ? "Total Savings" : "Total Tabungan"}
+                          tag={isEn ? "Allocation" : "Alokasi"}
                           value={formatIDR(tabunganTotal)}
-                          sublabel="Grup Tabungan"
+                          sublabel={isEn ? "Savings Group" : "Grup Tabungan"}
                         />
                         <StatCard
-                          label="Total Pengeluaran"
-                          tag="Rutin"
+                          label={isEn ? "Total Expenses" : "Total Pengeluaran"}
+                          tag={isEn ? "Routine" : "Rutin"}
                           value={formatIDR(pengeluaranTotal)}
-                          sublabel="Grup Pos Pengeluaran Bulanan"
+                          sublabel={isEn ? "Monthly Expense Group" : "Grup Pos Pengeluaran Bulanan"}
                         />
                         <StatCard
-                          label="Sisa Uang"
+                          label={isEn ? "Remaining Cash" : "Sisa Uang"}
                           tag="Free Cash"
                           value={formatIDR(unallocated)}
-                          sublabel="Belum Teralokasi"
+                          sublabel={isEn ? "Unallocated" : "Belum Teralokasi"}
                         />
                       </div>
                     </div>
@@ -733,7 +781,9 @@ export function Dashboard() {
                           {isBalanced ? "✓" : "!"}
                         </span>
                         <p className="font-medium text-xs">
-                          {isBalanced ? "Status Kesetaraan: Sesuai (Balanced)" : "Status Kesetaraan: Tidak Seimbang"}
+                          {isBalanced
+                            ? (isEn ? "Balance Status: Balanced" : "Status Kesetaraan: Sesuai (Balanced)")
+                            : (isEn ? "Balance Status: Unbalanced" : "Status Kesetaraan: Tidak Seimbang")}
                         </p>
                       </div>
                       <div className="rounded-sm bg-secondary px-2.5 py-1 font-mono text-[11px] tabular-nums text-secondary-foreground">
@@ -805,6 +855,7 @@ export function Dashboard() {
             onDelete={deleteTemplate}
           />
         )}
+        <ContactDeveloperDialog open={contactOpen} onOpenChange={setContactOpen} />
       </div>
     </div>
   );

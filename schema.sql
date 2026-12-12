@@ -1,4 +1,3 @@
--- CreateTable
 CREATE TABLE "MonthlyPeriod" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "monthYear" TEXT NOT NULL,
@@ -7,7 +6,6 @@ CREATE TABLE "MonthlyPeriod" (
     "updatedAt" DATETIME NOT NULL
 );
 
--- CreateTable
 CREATE TABLE "IncomeItem" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "periodId" TEXT NOT NULL,
@@ -17,10 +15,10 @@ CREATE TABLE "IncomeItem" (
     "deductionType" TEXT NOT NULL DEFAULT 'FIXED',
     "percentageValue" REAL,
     "targetIncomeId" TEXT,
+    "isDone" BOOLEAN NOT NULL DEFAULT false,
     CONSTRAINT "IncomeItem_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "MonthlyPeriod" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "BudgetAllocation" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "periodId" TEXT NOT NULL,
@@ -29,10 +27,10 @@ CREATE TABLE "BudgetAllocation" (
     "allocationType" TEXT NOT NULL,
     "percentageValue" REAL,
     "allocatedAmount" REAL NOT NULL DEFAULT 0,
+    "isDone" BOOLEAN NOT NULL DEFAULT false,
     CONSTRAINT "BudgetAllocation_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "MonthlyPeriod" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "InternalLoan" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "sourceName" TEXT NOT NULL,
@@ -45,7 +43,16 @@ CREATE TABLE "InternalLoan" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- CreateTable
+CREATE TABLE "LoanPaymentHistory" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "loanId" TEXT NOT NULL,
+    "amount" REAL NOT NULL,
+    "paymentMonth" TEXT,
+    "note" TEXT,
+    "paidAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "LoanPaymentHistory_loanId_fkey" FOREIGN KEY ("loanId") REFERENCES "InternalLoan" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
 CREATE TABLE "MonthlyTodo" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "periodId" TEXT NOT NULL,
@@ -54,7 +61,6 @@ CREATE TABLE "MonthlyTodo" (
     CONSTRAINT "MonthlyTodo_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "MonthlyPeriod" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "TodoTemplate" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "taskName" TEXT NOT NULL,
@@ -62,6 +68,4 @@ CREATE TABLE "TodoTemplate" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- CreateIndex
 CREATE UNIQUE INDEX "MonthlyPeriod_monthYear_key" ON "MonthlyPeriod"("monthYear");
-

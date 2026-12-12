@@ -58,6 +58,7 @@ import {
   formatThousands,
   parseThousands,
 } from "@/lib/calculation";
+import { useLanguage } from "@/lib/i18n";
 import type {
   AllocationType,
   DraftAllocation,
@@ -82,6 +83,8 @@ export function SimulationView({
   latestSnapshot,
   onApplyToNewPeriod,
 }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [scenarios, setScenarios] = useState<SimulationScenario[]>([]);
   const [activeScenarioId, setActiveScenarioId] = useState<string>("");
   const [isLoaded, setIsLoaded] = useState(false);
@@ -615,7 +618,7 @@ export function SimulationView({
             }`}
           >
             <Sparkles className="size-3.5" />
-            {compareMode ? "Tutup Perbandingan" : "Bandingkan dgn Riil"}
+            {compareMode ? (isEn ? "Close Comparison" : "Tutup Perbandingan") : (isEn ? "Compare w/ Real" : "Bandingkan dgn Riil")}
           </Button>
 
           <Button
@@ -624,7 +627,7 @@ export function SimulationView({
             onClick={() => setCreateDialogOpen(true)}
             className="rounded-md gap-1.5 text-xs font-semibold border-border"
           >
-            <Plus className="size-3.5" /> Skenario Baru
+            <Plus className="size-3.5" /> {isEn ? "New Scenario" : "Skenario Baru"}
           </Button>
 
           <Button
@@ -632,7 +635,7 @@ export function SimulationView({
             onClick={handleExportToNewPeriod}
             className="rounded-md gap-1.5 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
           >
-            <ArrowRight className="size-3.5" /> Jadikan Bulan Baru
+            <ArrowRight className="size-3.5" /> {isEn ? "Apply to New Month" : "Jadikan Bulan Baru"}
           </Button>
         </div>
       </div>
@@ -645,10 +648,10 @@ export function SimulationView({
             <div
               key={s.id}
               onClick={() => setActiveScenarioId(s.id)}
-              className={`group flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold border transition-all cursor-pointer select-none whitespace-nowrap ${
+              className={`group flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer select-none whitespace-nowrap ${
                 isActive
-                  ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-                  : "bg-white text-muted-foreground border-slate-200/90 hover:border-border hover:text-foreground"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground"
               }`}
             >
               <span>{s.name}</span>
@@ -660,9 +663,9 @@ export function SimulationView({
                     handleDeleteScenario(s.id);
                   }}
                   className={`size-4 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity ${
-                    isActive ? "hover:bg-slate-800 text-muted-foreground" : "hover:bg-slate-100 text-muted-foreground"
+                    isActive ? "hover:bg-primary-foreground/20 text-primary-foreground" : "hover:bg-muted text-muted-foreground"
                   }`}
-                  title="Hapus skenario"
+                  title={isEn ? "Delete scenario" : "Hapus skenario"}
                 >
                   <X className="size-3" />
                 </button>
@@ -758,43 +761,43 @@ export function SimulationView({
       <div className="space-y-3">
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
           <StatCard
-            label="Total Pemasukan"
-            tag="Kotor"
+            label={isEn ? "Total Income" : "Total Pemasukan"}
+            tag={isEn ? "Gross" : "Kotor"}
             value={formatIDR(simMetrics.gross)}
-            sublabel="Basis A"
+            sublabel={isEn ? "Base A" : "Basis A"}
           />
           <StatCard
-            label="Potongan"
+            label={isEn ? "Deductions" : "Potongan"}
             tag="Deduction"
             value={formatIDR(simMetrics.deductions)}
-            sublabel="Dipotong Awal"
+            sublabel={isEn ? "Deducted Upfront" : "Dipotong Awal"}
           />
           <StatCard
-            label="Pemasukan Bersih"
+            label={isEn ? "Net Income" : "Pemasukan Bersih"}
             tag="Net"
             tone="primary"
             value={formatIDR(simMetrics.net)}
-            sublabel="Basis B"
+            sublabel={isEn ? "Base B" : "Basis B"}
           />
         </div>
         <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
           <StatCard
-            label="Tabungan"
-            tag="Alokasi"
+            label={isEn ? "Savings" : "Tabungan"}
+            tag={isEn ? "Allocation" : "Alokasi"}
             value={formatIDR(simMetrics.tabungan)}
-            sublabel="Diamankan"
+            sublabel={isEn ? "Secured" : "Diamankan"}
           />
           <StatCard
-            label="Pengeluaran"
-            tag="Rutin"
+            label={isEn ? "Expenses" : "Pengeluaran"}
+            tag={isEn ? "Routine" : "Rutin"}
             value={formatIDR(simMetrics.pengeluaran)}
-            sublabel="Budget Operasional"
+            sublabel={isEn ? "Operational Budget" : "Budget Operasional"}
           />
           <StatCard
             label="Free Cash"
             tag="Free Cash"
             value={formatIDR(simMetrics.unallocated)}
-            sublabel="Sisa Belum Teralokasi"
+            sublabel={isEn ? "Unallocated" : "Sisa Belum Teralokasi"}
           />
         </div>
       </div>
@@ -808,7 +811,7 @@ export function SimulationView({
               <div className="flex items-center gap-2">
                 <Wallet className="size-4 text-primary" />
                 <CardTitle className="text-base font-bold text-foreground">
-                  Pemasukan &amp; Potongan
+                  {isEn ? "Income & Deductions" : "Pemasukan & Potongan"}
                 </CardTitle>
               </div>
               <Button
@@ -817,18 +820,18 @@ export function SimulationView({
                 onClick={openAddIncome}
                 className="h-8 rounded-md gap-1 text-xs border-border"
               >
-                <Plus className="size-3.5" /> Tambah
+                <Plus className="size-3.5" /> {isEn ? "Add" : "Tambah"}
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Kalkulasi pemasukan kotor &amp; potongan langsung.
+              {isEn ? "Gross income & direct deductions calculation." : "Kalkulasi pemasukan kotor & potongan langsung."}
             </p>
           </CardHeader>
           <CardContent className="p-6 pt-3 space-y-4">
             {/* Table Incomes */}
             <div className="space-y-2">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                Pemasukan
+                {isEn ? "Income" : "Pemasukan"}
               </p>
               <Table>
                 <TableBody>
@@ -886,7 +889,7 @@ export function SimulationView({
             {/* Table Deductions */}
             <div className="space-y-2 pt-2 border-t border-slate-100">
               <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                Potongan
+                {isEn ? "Deductions" : "Potongan"}
               </p>
               <Table>
                 <TableBody>
@@ -938,7 +941,7 @@ export function SimulationView({
                   {simSnapshot.incomes.filter((i) => i.type === "DEDUCTION").length === 0 && (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center text-xs text-muted-foreground py-3">
-                        Tidak ada potongan
+                        {isEn ? "No deductions" : "Tidak ada potongan"}
                       </TableCell>
                     </TableRow>
                   )}
@@ -955,7 +958,7 @@ export function SimulationView({
               <div className="flex items-center gap-2">
                 <PiggyBank className="size-4 text-primary" />
                 <CardTitle className="text-base font-bold text-foreground">
-                  Alokasi Dana
+                  {isEn ? "Fund Allocation" : "Alokasi Dana"}
                 </CardTitle>
               </div>
               <Button
@@ -964,21 +967,21 @@ export function SimulationView({
                 onClick={openAddAllocation}
                 className="h-8 rounded-md gap-1 text-xs border-border"
               >
-                <Plus className="size-3.5" /> Tambah
+                <Plus className="size-3.5" /> {isEn ? "Add" : "Tambah"}
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Distribusi uang ke pos tabungan &amp; pengeluaran.
+              {isEn ? "Distribute funds into savings & expense buckets." : "Distribusi uang ke pos tabungan & pengeluaran."}
             </p>
           </CardHeader>
           <CardContent className="p-6 pt-3">
             <Tabs defaultValue="TABUNGAN">
               <TabsList className="mb-4">
                 <TabsTrigger value="TABUNGAN" className="text-xs">
-                  <PiggyBank className="size-3.5 mr-1" /> Tabungan
+                  <PiggyBank className="size-3.5 mr-1" /> {isEn ? "Savings" : "Tabungan"}
                 </TabsTrigger>
                 <TabsTrigger value="PENGELUARAN" className="text-xs">
-                  <ReceiptText className="size-3.5 mr-1" /> Pengeluaran
+                  <ReceiptText className="size-3.5 mr-1" /> {isEn ? "Expenses" : "Pengeluaran"}
                 </TabsTrigger>
               </TabsList>
 
@@ -1062,16 +1065,16 @@ export function SimulationView({
           <form onSubmit={handleCreateScenario}>
             <DialogHeader>
               <DialogTitle className="text-lg font-bold text-foreground">
-                Buat Skenario Simulasi Baru
+                {isEn ? "Create New Simulation Scenario" : "Buat Skenario Simulasi Baru"}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Pilih sumber awal untuk mengisi skenario simulasi Anda.
+                {isEn ? "Choose an initial source for your simulation scenario." : "Pilih sumber awal untuk mengisi skenario simulasi Anda."}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Nama Skenario</Label>
+                <Label>{isEn ? "Scenario Name" : "Nama Skenario"}</Label>
                 <Input
                   placeholder="e.g. Skenario Gaji Baru, Hemat 20%, dll."
                   value={newScenarioName}
@@ -1082,7 +1085,7 @@ export function SimulationView({
               </div>
 
               <div className="space-y-2">
-                <Label>Deskripsi / Catatan (Opsional)</Label>
+                <Label>{isEn ? "Description / Notes (Optional)" : "Deskripsi / Catatan (Opsional)"}</Label>
                 <Input
                   placeholder="e.g. Proyeksi setelah promosi jabatan"
                   value={newScenarioDesc}
@@ -1092,7 +1095,7 @@ export function SimulationView({
               </div>
 
               <div className="space-y-2">
-                <Label>Sumber Awal Data</Label>
+                <Label>{isEn ? "Initial Data Source" : "Sumber Awal Data"}</Label>
                 <div className="grid grid-cols-2 gap-3">
                   <div
                     onClick={() => setCreateMode("latest")}
@@ -1103,9 +1106,9 @@ export function SimulationView({
                     }`}
                   >
                     <Copy className="size-4 text-primary mb-1" />
-                    <p className="text-xs font-bold">Salin Periode Terakhir</p>
+                    <p className="text-xs font-bold">{isEn ? "Copy Latest Period" : "Salin Periode Terakhir"}</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
-                      Memakai komposisi bulan aktif saat ini.
+                      {isEn ? "Uses the current active month's composition." : "Memakai komposisi bulan aktif saat ini."}
                     </p>
                   </div>
 
@@ -1118,9 +1121,9 @@ export function SimulationView({
                     }`}
                   >
                     <FolderPlus className="size-4 text-primary mb-1" />
-                    <p className="text-xs font-bold">Form Kosong</p>
+                    <p className="text-xs font-bold">{isEn ? "Blank Form" : "Form Kosong"}</p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
-                      Mulai dari nol dengan template dasar.
+                      {isEn ? "Start from scratch with a basic template." : "Mulai dari nol dengan template dasar."}
                     </p>
                   </div>
                 </div>
@@ -1129,7 +1132,7 @@ export function SimulationView({
 
             <DialogFooter>
               <Button type="submit" className="rounded-md bg-primary hover:bg-primary/90 text-primary-foreground">
-                Buat Skenario
+                {isEn ? "Create Scenario" : "Buat Skenario"}
               </Button>
             </DialogFooter>
           </form>

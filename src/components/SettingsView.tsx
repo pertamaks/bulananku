@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { useLanguage } from "@/lib/i18n";
 import type { TodoTemplate } from "@/lib/types";
 
 type Props = {
@@ -24,6 +25,8 @@ export function SettingsView({
   onToggleActive,
   onDelete,
 }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [newTitle, setNewTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -78,21 +81,23 @@ export function SettingsView({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <ListChecks className="size-4 text-primary" /> Master To-Do Awal Bulan
+                <ListChecks className="size-4 text-primary" /> {isEn ? "Monthly To-Do Master" : "Master To-Do Awal Bulan"}
               </CardTitle>
               <CardDescription>
-                Daftar tugas standar yang akan otomatis disalin ke setiap periode bulan baru.
+                {isEn
+                  ? "Standard task list that is automatically copied into every new monthly period."
+                  : "Daftar tugas standar yang akan otomatis disalin ke setiap periode bulan baru."}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <form onSubmit={handleAdd} className="flex gap-2">
                 <Input
-                  placeholder="Tambah tugas baru (e.g. Transfer Malang, Kartu Belanja)..."
+                  placeholder={isEn ? "Add new task (e.g. Pay bills, Credit card)..." : "Tambah tugas baru (e.g. Transfer Malang, Kartu Belanja)..."}
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                 />
                 <Button type="submit" disabled={submitting || !newTitle.trim()}>
-                  <Plus className="size-4" /> Tambah
+                  <Plus className="size-4" /> {isEn ? "Add" : "Tambah"}
                 </Button>
               </form>
 
@@ -101,7 +106,7 @@ export function SettingsView({
               <div className="space-y-2">
                 {templates.length === 0 && (
                   <p className="py-6 text-center text-sm text-muted-foreground">
-                    Belum ada template tugas awal bulan.
+                    {isEn ? "No monthly to-do templates yet." : "Belum ada template tugas awal bulan."}
                   </p>
                 )}
                 {templates.map((t) => (
@@ -189,15 +194,20 @@ export function SettingsView({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="size-4 text-muted-foreground" /> Tentang Aplikasi
+                <Sparkles className="size-4 text-muted-foreground" /> {isEn ? "About App" : "Tentang Aplikasi"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
               <p>
-                <strong className="text-foreground">bulananku</strong> dirancang untuk pengelolaan anggaran rumah tangga berbasis snapshot mandiri per bulan.
+                <strong className="text-foreground">bulananku</strong>{" "}
+                {isEn
+                  ? "is designed for monthly standalone snapshot-based household budgeting."
+                  : "dirancang untuk pengelolaan anggaran rumah tangga berbasis snapshot mandiri per bulan."}
               </p>
               <p>
-                Perubahan pada pengaturan master di halaman ini akan berlaku untuk periode baru yang akan datang.
+                {isEn
+                  ? "Changes to master settings on this page will apply to upcoming new periods."
+                  : "Perubahan pada pengaturan master di halaman ini akan berlaku untuk periode baru yang akan datang."}
               </p>
             </CardContent>
           </Card>
@@ -205,11 +215,13 @@ export function SettingsView({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <ShieldCheck className="size-4 text-primary" /> Keamanan Snapshot
+                <ShieldCheck className="size-4 text-primary" /> {isEn ? "Snapshot Safety" : "Keamanan Snapshot"}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground leading-relaxed">
-              Data historis bulan sebelumnya tidak akan terpengaruh jika Anda mengubah atau menghapus template master todo.
+              {isEn
+                ? "Historical data from previous months will not be affected if you modify or delete master to-do templates."
+                : "Data historis bulan sebelumnya tidak akan terpengaruh jika Anda mengubah atau menghapus template master todo."}
             </CardContent>
           </Card>
         </div>

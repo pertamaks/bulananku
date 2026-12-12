@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BanknoteArrowDown, Plus, Trash2 } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -52,6 +53,8 @@ const newId = () => crypto.randomUUID();
  * the previous month's snapshot and active internal loans at mount time.
  */
 export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCreate }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [monthYear, setMonthYear] = useState(() =>
     nextMonthYear(previous?.monthYear),
   );
@@ -94,13 +97,13 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
     for (const loan of unpaidLoans) {
       const nextMonthNumber = loan.paidMonths + 1;
       const loanTitle = `Kasbon: ${loan.itemName} (${loan.sourceName}) [${nextMonthNumber}/${loan.termMonths}]`;
-      
+
       // Check if an item with similar loan name already exists in previous deductions
       const alreadyExists = result.some(
         (item) =>
           item.type === "DEDUCTION" &&
           (item.title.trim().toLowerCase() === loanTitle.trim().toLowerCase() ||
-           item.title.trim().toLowerCase().startsWith(`kasbon: ${loan.itemName.trim().toLowerCase()}`)),
+            item.title.trim().toLowerCase().startsWith(`kasbon: ${loan.itemName.trim().toLowerCase()}`)),
       );
 
       if (!alreadyExists) {
@@ -137,7 +140,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
     event.preventDefault();
     setError(null);
     if (!monthYear) {
-      setError("Pilih bulan terlebih dahulu");
+      setError(isEn ? "Please select month first" : "Pilih bulan terlebih dahulu");
       return;
     }
     setSubmitting(true);
@@ -181,7 +184,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
       });
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat periode");
+      setError(err instanceof Error ? err.message : isEn ? "Failed to create period" : "Gagal membuat periode");
     } finally {
       setSubmitting(false);
     }
@@ -195,20 +198,23 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
         {/* noValidate: step mismatches on prefilled derived percentages must
             not silently block submission — we validate manually instead. */}
         <form id="new-period-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 overflow-hidden">
-          <DialogHeader className="p-6 pb-2 shrink-0 border-b border-slate-100">
-            <DialogTitle className="text-xl font-bold text-foreground">Buat Periode Baru</DialogTitle>
+          <DialogHeader className="p-6 pb-2 shrink-0 border-b border-border">
+            <DialogTitle className="text-xl font-bold text-foreground">
+              {isEn ? "Create New Period" : "Buat Periode Baru"}
+            </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Nilai awal disalin dari {previous ? `periode ${previous.monthYear}` : "template kosong"}.
-              To-Do Awal Bulan otomatis dibuat dari daftar template yang sudah
-              diatur. Semua perhitungan di-snapshot untuk bulan ini dan tidak
-              mengubah data historis.
+              {isEn
+                ? `Initial values copied from ${previous ? `period ${previous.monthYear}` : "an empty template"}. Monthly To-Do is auto-generated from your templates. All calculations are snapshotted for this month without altering historical data.`
+                : `Nilai awal disalin dari ${previous ? `periode ${previous.monthYear}` : "template kosong"}. To-Do Awal Bulan otomatis dibuat dari daftar template yang sudah diatur. Semua perhitungan di-snapshot untuk bulan ini dan tidak mengubah data historis.`}
             </DialogDescription>
           </DialogHeader>
 
           {/* Scrollable Inner Body with Inner Edge Fade Blur */}
           <div className="flex-1 overflow-y-auto no-scrollbar p-6 space-y-6 [mask-image:linear-gradient(to_bottom,transparent_0%,black_16px,black_calc(100%-16px),transparent_100%)]">
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-foreground">Pilih Bulan &amp; Tahun Periode</Label>
+              <Label className="text-xs font-semibold text-foreground">
+                {isEn ? "Select Month & Year" : "Pilih Bulan & Tahun Periode"}
+              </Label>
               <div className="grid grid-cols-2 gap-3">
                 {/* Month Dropdown */}
                 <Select
@@ -219,22 +225,22 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                   }}
                 >
                   <SelectTrigger className="w-full rounded-md border-border font-semibold shadow-xs">
-                    <SelectValue placeholder="Pilih Bulan" />
+                    <SelectValue placeholder={isEn ? "Select Month" : "Pilih Bulan"} />
                   </SelectTrigger>
                   <SelectContent className="rounded-lg">
                     {[
-                      { value: "01", label: "Januari" },
-                      { value: "02", label: "Februari" },
-                      { value: "03", label: "Maret" },
-                      { value: "04", label: "April" },
-                      { value: "05", label: "Mei" },
-                      { value: "06", label: "Juni" },
-                      { value: "07", label: "Juli" },
-                      { value: "08", label: "Agustus" },
-                      { value: "09", label: "September" },
-                      { value: "10", label: "Oktober" },
-                      { value: "11", label: "November" },
-                      { value: "12", label: "Desember" },
+                      { value: "01", label: isEn ? "January" : "Januari" },
+                      { value: "02", label: isEn ? "February" : "Februari" },
+                      { value: "03", label: isEn ? "March" : "Maret" },
+                      { value: "04", label: isEn ? "April" : "April" },
+                      { value: "05", label: isEn ? "May" : "Mei" },
+                      { value: "06", label: isEn ? "June" : "Juni" },
+                      { value: "07", label: isEn ? "July" : "Juli" },
+                      { value: "08", label: isEn ? "August" : "Agustus" },
+                      { value: "09", label: isEn ? "September" : "September" },
+                      { value: "10", label: isEn ? "October" : "Oktober" },
+                      { value: "11", label: isEn ? "November" : "November" },
+                      { value: "12", label: isEn ? "December" : "Desember" },
                     ].map((m) => (
                       <SelectItem key={m.value} value={m.value}>
                         {m.label}
@@ -252,7 +258,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                   }}
                 >
                   <SelectTrigger className="w-full rounded-md border-border font-semibold shadow-xs">
-                    <SelectValue placeholder="Pilih Tahun" />
+                    <SelectValue placeholder={isEn ? "Select Year" : "Pilih Tahun"} />
                   </SelectTrigger>
                   <SelectContent className="rounded-lg">
                     {Array.from({ length: 7 }, (_, i) => {
@@ -272,13 +278,13 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
               [
                 {
                   type: "INCOME",
-                  label: "Pemasukan",
-                  desc: "Dari mana uang masuk.",
+                  label: isEn ? "Income" : "Pemasukan",
+                  desc: isEn ? "Where money comes in." : "Dari mana uang masuk.",
                 },
                 {
                   type: "DEDUCTION",
-                  label: "Potongan",
-                  desc: "Apa yang langsung dipotong dari pemasukan.",
+                  label: isEn ? "Deductions" : "Potongan",
+                  desc: isEn ? "Directly deducted from income." : "Apa yang langsung dipotong dari pemasukan.",
                 },
               ] as const
             ).map((section) => {
@@ -309,14 +315,14 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                         ])
                       }
                     >
-                      <Plus /> Tambah
+                      <Plus /> {isEn ? "Add" : 'Tambah'}
                     </Button>
                   </div>
                   {rows.map((item) => (
                     <div key={item.id} className="flex flex-col gap-2 rounded-lg border border-border bg-muted/40 p-2.5">
                       <div className="flex items-center gap-2">
                         <Input
-                          placeholder="Judul"
+                          placeholder={isEn ? "Title" : "Judul"}
                           value={item.title}
                           onChange={(event) =>
                             setIncomes((prev) =>
@@ -332,11 +338,10 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                           <button
                             type="button"
                             title="Pilih sumber potongan"
-                            className={`p-1.5 rounded-lg transition-all cursor-pointer shrink-0 ${
-                              item.targetIncomeId && item.targetIncomeId !== "ALL"
-                                ? "text-emerald-600 hover:text-emerald-700 bg-emerald-50/80"
-                                : "text-muted-foreground hover:text-muted-foreground hover:bg-slate-100/60"
-                            }`}
+                            className={`p-1.5 rounded-lg transition-all cursor-pointer shrink-0 ${item.targetIncomeId && item.targetIncomeId !== "ALL"
+                              ? "text-emerald-600 hover:text-emerald-700 bg-emerald-50/80"
+                              : "text-muted-foreground hover:text-muted-foreground hover:bg-slate-100/60"
+                              }`}
                             onClick={() =>
                               setIncomes((prev) =>
                                 prev.map((row) => {
@@ -397,11 +402,11 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                               prev.map((row) =>
                                 row.id === item.id
                                   ? {
-                                      ...row,
-                                      value: section.type === "DEDUCTION" && row.deductionType === "PERCENTAGE"
-                                        ? event.target.value
-                                        : parseThousands(event.target.value),
-                                    }
+                                    ...row,
+                                    value: section.type === "DEDUCTION" && row.deductionType === "PERCENTAGE"
+                                      ? event.target.value
+                                      : parseThousands(event.target.value),
+                                  }
                                   : row,
                               ),
                             )
@@ -423,7 +428,9 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                       </div>
                       {section.type === "DEDUCTION" && item.targetIncomeId && item.targetIncomeId !== "ALL" && (
                         <div className="flex items-center gap-2 text-xs pt-1.5 border-t border-slate-200/50">
-                          <span className="text-muted-foreground font-medium shrink-0">Sumber Pemasukan:</span>
+                          <span className="text-muted-foreground font-medium shrink-0">
+                            {isEn ? "Income Source:" : "Sumber Pemasukan:"}
+                          </span>
                           <Select
                             value={
                               draftIncomeItems.some((inc) => inc.id === item.targetIncomeId)
@@ -463,13 +470,13 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
               [
                 {
                   group: "TABUNGAN",
-                  label: "Alokasi Tabungan",
-                  desc: "Alokasi diambil dari pemasukan bersih (setelah potongan)",
+                  label: isEn ? "Saving Allocation" : "Alokasi Tabungan",
+                  desc: isEn ? "Allocation is taken from net income (After Deduction)" : "Alokasi diambil dari pemasukan bersih (setelah potongan)",
                 },
                 {
                   group: "PENGELUARAN",
-                  label: "Alokasi Pengeluaran",
-                  desc: "Alokasi setelah tabungan diamankan",
+                  label: isEn ? "Expense Allocation" : "Alokasi Pengeluaran",
+                  desc: isEn ? "Allocation after savings are secured" : "Alokasi setelah tabungan diamankan",
                 },
               ] as const
             ).map((section) => {
@@ -502,13 +509,13 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                         ])
                       }
                     >
-                      <Plus className="size-3.5" /> Tambah
+                      <Plus className="size-3.5" /> {isEn ? "Add" : "Tambah"}
                     </Button>
                   </div>
                   {rows.map((item) => (
                     <div key={item.id} className="flex items-center gap-2">
                       <Input
-                        placeholder="Judul"
+                        placeholder={isEn ? "Title" : "Judul"}
                         className="rounded-md border-border"
                         value={item.title}
                         onChange={(event) =>
@@ -561,11 +568,11 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
                             prev.map((row) =>
                               row.id === item.id
                                 ? {
-                                    ...row,
-                                    value: row.allocationType === "PERCENTAGE"
-                                      ? event.target.value
-                                      : parseThousands(event.target.value),
-                                  }
+                                  ...row,
+                                  value: row.allocationType === "PERCENTAGE"
+                                    ? event.target.value
+                                    : parseThousands(event.target.value),
+                                }
                                 : row,
                             ),
                           )
@@ -595,7 +602,7 @@ export function NewPeriodDialog({ onOpenChange, previous, activeLoans = [], onCr
         </form>
         <DialogFooter className="p-5 px-6 pb-6 shrink-0 border-t border-border bg-muted/40 rounded-b-lg">
           <Button type="submit" form="new-period-form" className="rounded-md px-6 py-2.5 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
-            {submitting ? "Menyimpan..." : "Buat Periode"}
+            {submitting ? (isEn ? "Saving..." : "Menyimpan...") : (isEn ? "Create Period" : "Buat Periode")}
           </Button>
         </DialogFooter>
       </DialogContent>

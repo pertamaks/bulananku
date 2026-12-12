@@ -1,12 +1,16 @@
 "use client";
 
-import { Calculator, HandCoins, LayoutDashboard, Settings, Wallet } from "lucide-react";
+import { Calculator, Coffee, HandCoins, LayoutDashboard, MessageSquare, Rocket, Settings, Wallet } from "lucide-react";
 import { useState } from "react";
+import { ContactDeveloperDialog } from "@/components/ContactDeveloperDialog";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useLanguage } from "@/lib/i18n";
 
 type Props = {
-  activeTab: "dashboard" | "kasbon" | "simulation" | "settings";
-  onTabChange: (tab: "dashboard" | "kasbon" | "simulation" | "settings") => void;
+  activeTab: "dashboard" | "kasbon" | "simulation" | "settings" | "install";
+  onTabChange: (tab: "dashboard" | "kasbon" | "simulation" | "settings" | "install") => void;
+  showInstallGuide?: boolean;
   latestMonthYear?: string;
   latestMonthYearName?: string;
   isViewingLatest?: boolean;
@@ -16,33 +20,46 @@ type Props = {
 export function AppSidebar({
   activeTab,
   onTabChange,
+  showInstallGuide = false,
   latestMonthYearName,
   isViewingLatest = true,
   onSelectLatestPeriod,
 }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
 
   const navItems = [
     {
       id: "dashboard" as const,
-      label: "Beranda",
+      label: isEn ? "Home" : "Beranda",
       icon: LayoutDashboard,
     },
     {
       id: "kasbon" as const,
-      label: "Kasbon",
+      label: isEn ? "Loans" : "Kasbon",
       icon: HandCoins,
     },
     {
       id: "simulation" as const,
-      label: "Simulasi",
+      label: isEn ? "Simulation" : "Simulasi",
       icon: Calculator,
     },
     {
       id: "settings" as const,
-      label: "Pengaturan",
+      label: isEn ? "Settings" : "Pengaturan",
       icon: Settings,
     },
+    ...(showInstallGuide
+      ? [
+        {
+          id: "install" as const,
+          label: "Install Guide",
+          icon: Rocket,
+        },
+      ]
+      : []),
   ];
 
   return (
@@ -67,7 +84,7 @@ export function AppSidebar({
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold tracking-tight text-foreground">Bulananku</h2>
                 <p className="text-[11px] text-muted-foreground truncate">
-                  Keuangan Rumah Tangga
+                  {isEn ? "Household Finance" : "Keuangan Rumah Tangga"}
                 </p>
               </div>
             )}
@@ -103,8 +120,32 @@ export function AppSidebar({
           })}
         </nav>
 
-        {/* Footer / Theme Toggle & Active Period Badge */}
+        {/* Footer / Support, Contact, Theme Toggle & Active Period Badge */}
         <div className="p-2.5 border-t border-sidebar-border space-y-2">
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              title={isCollapsed ? isEn ? "Contact Developer" : "Hubungi Pengembang" : undefined}
+              className={`flex w-full items-center gap-2 rounded-md border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer ${isCollapsed ? "size-7 justify-center p-0 mx-auto" : "px-2.5 py-1.5"
+                }`}
+            >
+              <MessageSquare className="size-3.5 shrink-0" />
+              {!isCollapsed && <span>{isEn ? "Contact Developer" : "Hubungi Pengembang"}</span>}
+            </button>
+            <a
+              href="https://ko-fi.com/pertamaks"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={isCollapsed ? isEn ? "Support on Ko-fi" : "Traktir di Ko-fi" : undefined}
+              className={`flex w-full items-center gap-2 rounded-md border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${isCollapsed ? "size-7 justify-center p-0 mx-auto" : "px-2.5 py-1.5"
+                }`}
+            >
+              <Coffee className="size-3.5 shrink-0" />
+              {!isCollapsed && <span>{isEn ? "Support on Ko-fi" : "Traktir di Ko-fi"}</span>}
+            </a>
+          </div>
+          <LanguageToggle compact={isCollapsed} />
           <ThemeToggle compact={isCollapsed} />
           {latestMonthYearName && (
             <button
@@ -115,17 +156,16 @@ export function AppSidebar({
                   ? `Kembali ke periode aktif: ${latestMonthYearName}`
                   : `Periode Aktif: ${latestMonthYearName}`
               }
-              className={`w-full text-left rounded-md p-2.5 text-xs border transition-colors cursor-pointer ${
-                !isViewingLatest
-                  ? "bg-accent border-primary/30 hover:border-primary/50 text-foreground"
-                  : "bg-card border-border hover:bg-accent/50 text-foreground"
-              } ${isCollapsed ? "text-center px-1" : ""}`}
+              className={`w-full text-left rounded-md p-2.5 text-xs border transition-colors cursor-pointer ${!isViewingLatest
+                ? "bg-accent border-primary/30 hover:border-primary/50 text-foreground"
+                : "bg-card border-border hover:bg-accent/50 text-foreground"
+                } ${isCollapsed ? "text-center px-1" : ""}`}
             >
               {!isCollapsed ? (
                 <>
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-muted-foreground text-[10px] uppercase font-medium tracking-wider">
-                      Periode Aktif
+                      {isEn ? "Active Period" : "Periode Aktif"}
                     </span>
                     {!isViewingLatest && (
                       <span className="inline-block size-1.5 rounded-full bg-primary" title="Klik untuk kembali" />
@@ -136,9 +176,10 @@ export function AppSidebar({
                   </p>
                   {!isViewingLatest && (
                     <p className="text-[11px] text-primary mt-1 font-medium">
-                      Buka periode ini &rarr;
+                      {isEn ? "Open this period" : "Buka periode ini"} &rarr;
                     </p>
                   )}
+                  <ContactDeveloperDialog open={contactOpen} onOpenChange={setContactOpen} />
                 </>
               ) : (
                 <div className="flex flex-col items-center">
@@ -176,6 +217,7 @@ export function AppSidebar({
           );
         })}
       </nav>
+      <ContactDeveloperDialog open={contactOpen} onOpenChange={setContactOpen} />
     </>
   );
 }

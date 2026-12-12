@@ -190,8 +190,8 @@ export function TodoChecklist({ todos, onToggle, onRename, onDelete, onAdd, onSe
         ))}
 
         {todos.length === 0 && !addingNew && (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center">
-            <ListChecks className="mx-auto mb-2 size-7 text-slate-300" />
+          <div className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-5 text-center">
+            <ListChecks className="mx-auto mb-2 size-7 text-muted-foreground/60" />
             <p className="text-sm font-medium text-muted-foreground">Belum ada tugas untuk bulan ini</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Generate otomatis dari master template, atau tambah manual.

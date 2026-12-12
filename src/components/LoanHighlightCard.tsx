@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { formatIDR } from "@/lib/calculation";
+import { useLanguage } from "@/lib/i18n";
 import type { InternalLoan } from "@/lib/types";
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
 };
 
 export function LoanHighlightCard({ loans, onNavigate }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const activeLoans = loans.filter((l) => l.status !== "LUNAS");
 
   const totalEver = loans.reduce((s, l) => s + l.totalAmount, 0);
@@ -34,7 +37,7 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
           <div className="flex items-center gap-2">
             <HandCoins className="size-4 text-muted-foreground" />
             <CardTitle className="text-base font-bold text-foreground">
-              Kasbon Tabungan
+              {isEn ? "Savings Loans" : "Kasbon Tabungan"}
             </CardTitle>
           </div>
           <Button
@@ -43,7 +46,7 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
             onClick={onNavigate}
             className="h-7 px-2.5 text-xs text-muted-foreground hover:text-primary gap-1 rounded-lg"
           >
-            Lihat Detail
+            {isEn ? "View Details" : "Lihat Detail"}
             <ArrowRight className="size-3" />
           </Button>
         </div>
@@ -54,35 +57,35 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-              Total Kasbon
+              {isEn ? "Total Loans" : "Total Kasbon"}
             </p>
             <p className="text-sm font-bold text-foreground tabular-nums mt-0.5">
               {formatIDR(totalEver)}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
-              {loans.length} transaksi
+              {loans.length} {isEn ? "transactions" : "transaksi"}
             </p>
           </div>
           <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-              Sudah Dibayar
+              {isEn ? "Paid" : "Sudah Dibayar"}
             </p>
             <p className="text-sm font-bold text-primary tabular-nums mt-0.5">
               {formatIDR(totalPaid)}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
-              {loans.filter((l) => l.status === "LUNAS").length} lunas
+              {loans.filter((l) => l.status === "LUNAS").length} {isEn ? "settled" : "lunas"}
             </p>
           </div>
           <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-              Sisa Hutang
+              {isEn ? "Remaining" : "Sisa Hutang"}
             </p>
             <p className="text-sm font-bold text-foreground tabular-nums mt-0.5">
               {formatIDR(totalRemaining)}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
-              {activeLoans.length} aktif
+              {activeLoans.length} {isEn ? "active" : "aktif"}
             </p>
           </div>
         </div>

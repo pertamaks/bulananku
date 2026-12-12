@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatMonthYear } from "@/lib/calculation";
+import { useLanguage } from "@/lib/i18n";
 import type { PeriodSummary } from "@/lib/types";
 
 type Props = {
@@ -27,11 +28,13 @@ export function MonthSelector({
   onNewPeriod,
   onDeletePeriod,
 }: Props) {
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   return (
     <div className="flex items-center gap-2">
       <Select value={currentMonthYear} onValueChange={onSelect}>
-        <SelectTrigger className="w-[210px] rounded-md border-border shadow-xs font-semibold" aria-label="Pilih bulan">
-          <SelectValue placeholder="Pilih bulan" />
+        <SelectTrigger className="w-[210px] rounded-md border-border shadow-xs font-semibold" aria-label={isEn ? "Select month" : "Pilih bulan"}>
+          <SelectValue placeholder={isEn ? "Select month" : "Pilih bulan"} />
         </SelectTrigger>
         <SelectContent className="rounded-lg">
           {periods.map((period) => (
@@ -46,8 +49,8 @@ export function MonthSelector({
         size="icon"
         className="size-9 rounded-md border-border shadow-xs hover:bg-accent hover:text-foreground transition-all"
         onClick={onNewPeriod}
-        aria-label="Buat periode baru"
-        title="Buat Periode Baru"
+        aria-label={isEn ? "Create new period" : "Buat periode baru"}
+        title={isEn ? "Create New Period" : "Buat Periode Baru"}
       >
         <Plus className="size-4" />
       </Button>
@@ -57,11 +60,11 @@ export function MonthSelector({
         className="size-9 rounded-md border-border shadow-xs hover:bg-rose-50 hover:border-rose-300 transition-all disabled:opacity-40"
         onClick={onDeletePeriod}
         disabled={!currentMonthYear}
-        aria-label="Hapus periode ini"
+        aria-label={isEn ? "Delete this period" : "Hapus periode ini"}
         title={
           currentMonthYear
-            ? `Hapus periode ${formatMonthYear(currentMonthYear)}`
-            : "Hapus periode"
+            ? `${isEn ? "Delete period" : "Hapus periode"} ${formatMonthYear(currentMonthYear)}`
+            : isEn ? "Delete period" : "Hapus periode"
         }
       >
         <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, HandCoins, History, Pencil, Plus, Trash2 } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,6 +79,8 @@ export function LoanTracker({
   onDeleteLoan,
 }: Props) {
   const [isEditingSection, setIsEditingSection] = useState(false);
+  const { locale } = useLanguage();
+  const isEn = locale === "en";
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
@@ -262,7 +265,9 @@ export function LoanTracker({
             <p className="text-xs text-muted-foreground mt-0.5">
               dari {loan.sourceName} •{" "}
               {loan.status === "LUNAS" ? (
-                <span className="font-medium text-primary">Lunas ({formatIDR(loan.totalAmount)})</span>
+                <span className="font-medium text-primary">
+                  {isEn ? "Settled" : "Lunas"} ({formatIDR(loan.totalAmount)})
+                </span>
               ) : (
                 <span className="font-medium text-foreground">
                   {formatIDR(totalPaid)}/{formatIDR(loan.totalAmount)}{" "}
@@ -280,7 +285,7 @@ export function LoanTracker({
                   : "bg-secondary text-secondary-foreground hover:bg-secondary"
               }`}
             >
-              {loan.status === "LUNAS" ? "Lunas" : "Belum Lunas"}
+              {loan.status === "LUNAS" ? (isEn ? "Settled" : "Lunas") : (isEn ? "Unpaid" : "Belum Lunas")}
             </Badge>
             {isEditingSection && (
               <>
@@ -351,7 +356,7 @@ export function LoanTracker({
               className="h-7 text-xs"
               onClick={() => openPayModal(loan)}
             >
-              Bayar Kasbon
+              {isEn ? "Pay Loan" : "Bayar Kasbon"}
             </Button>
           )}
         </div>
@@ -408,7 +413,9 @@ export function LoanTracker({
         <div className="flex items-center justify-between gap-4 w-full">
           <div className="flex items-center gap-2">
             <HandCoins className="size-4 text-muted-foreground" />
-            <CardTitle className="text-base font-bold text-foreground">Kasbon Tabungan</CardTitle>
+            <CardTitle className="text-base font-bold text-foreground">
+              {isEn ? "Savings Loans" : "Kasbon Tabungan"}
+            </CardTitle>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {isEditingSection ? (
@@ -425,7 +432,7 @@ export function LoanTracker({
                     setOpen(true);
                   }}
                 >
-                  <Plus className="size-3.5" /> Tambah
+                  <Plus className="size-3.5" /> {isEn ? "Add" : "Tambah"}
                 </Button>
                 <Button
                   variant="ghost"
@@ -433,7 +440,7 @@ export function LoanTracker({
                   className="h-8 px-2.5 rounded-md text-xs text-muted-foreground hover:text-foreground"
                   onClick={() => setIsEditingSection(false)}
                 >
-                  Selesai
+                  {isEn ? "Done" : "Selesai"}
                 </Button>
               </>
             ) : (
@@ -453,14 +460,16 @@ export function LoanTracker({
           <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
             <form id="add-loan-form" onSubmit={handleSubmit} noValidate className="flex flex-col flex-1">
               <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-                <DialogTitle className="text-xl font-bold text-foreground">Tambah Kasbon</DialogTitle>
+                <DialogTitle className="text-xl font-bold text-foreground">
+                {isEn ? "Add Loan" : "Tambah Kasbon"}
+              </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
-                  Catat pinjaman internal dari pos tabungan sendiri.
+                  {isEn ? "Record an internal loan from your own savings bucket." : "Catat pinjaman internal dari pos tabungan sendiri."}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 p-6 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="loan-source">Sumber Tabungan</Label>
+                  <Label htmlFor="loan-source">{isEn ? "Savings Source" : "Sumber Tabungan"}</Label>
                   {sourceSuggestions.length > 0 ? (
                     <div className="space-y-2">
                       <Select
@@ -515,7 +524,7 @@ export function LoanTracker({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="loan-item">Nama Item</Label>
+                  <Label htmlFor="loan-item">{isEn ? "Item Name" : "Nama Item"}</Label>
                   <Input
                     id="loan-item"
                     placeholder="e.g., iPhone, Skuter"
@@ -528,7 +537,7 @@ export function LoanTracker({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="loan-total">Total Pinjaman</Label>
+                  <Label htmlFor="loan-total">{isEn ? "Total Loan" : "Total Pinjaman"}</Label>
                   <Input
                     id="loan-total"
                     type="text"
@@ -554,7 +563,7 @@ export function LoanTracker({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="loan-term">Tenor (bulan)</Label>
+                    <Label htmlFor="loan-term">{isEn ? "Term (months)" : "Tenor (bulan)"}</Label>
                     <Input
                       id="loan-term"
                       type="number"
@@ -578,7 +587,7 @@ export function LoanTracker({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="loan-installment">Cicilan per Bulan</Label>
+                    <Label htmlFor="loan-installment">{isEn ? "Monthly Installment" : "Cicilan per Bulan"}</Label>
                     <Input
                       id="loan-installment"
                       type="text"
@@ -606,7 +615,7 @@ export function LoanTracker({
             </form>
             <DialogFooter className="p-5 px-6 pb-6 border-t border-border bg-muted/40 rounded-b-lg">
               <Button type="submit" form="add-loan-form" className="rounded-md px-6 py-2.5 font-medium bg-primary hover:bg-primary/90 text-primary-foreground" disabled={submitting}>
-                Simpan Kasbon
+                {isEn ? "Save Loan" : "Simpan Kasbon"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -615,7 +624,7 @@ export function LoanTracker({
       <CardContent className="space-y-4">
         {unpaid.length === 0 && (
           <p className="text-center text-sm text-muted-foreground">
-            Tidak ada kasbon berjalan
+            {isEn ? "No active loans" : "Tidak ada kasbon berjalan"}
           </p>
         )}
         {unpaid.map(renderLoan)}
@@ -645,7 +654,7 @@ export function LoanTracker({
         )}
         {loans.length === 0 && (
           <p className="text-center text-sm text-muted-foreground">
-            Belum ada kasbon
+            {isEn ? "No loans yet" : "Belum ada kasbon"}
           </p>
         )}
       </CardContent>
@@ -654,14 +663,16 @@ export function LoanTracker({
         <DialogContent className="sm:max-w-md rounded-lg border border-border bg-card p-0 overflow-hidden">
           <form id="edit-loan-form" onSubmit={handleEditSave} noValidate className="flex flex-col flex-1">
             <DialogHeader className="p-6 pb-2 border-b border-slate-100">
-              <DialogTitle className="text-xl font-bold text-foreground">Edit Kasbon</DialogTitle>
+              <DialogTitle className="text-xl font-bold text-foreground">
+                {isEn ? "Edit Loan" : "Edit Kasbon"}
+              </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
                 Status lunas dihitung ulang otomatis dari tenor dan bulan terbayar.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 p-6 py-4">
               <div className="space-y-2">
-                <Label htmlFor="loan-edit-source">Sumber Tabungan</Label>
+                <Label htmlFor="loan-edit-source">{isEn ? "Savings Source" : "Sumber Tabungan"}</Label>
                 {sourceSuggestions.length > 0 ? (
                   <div className="space-y-2">
                     <Select
@@ -716,7 +727,7 @@ export function LoanTracker({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="loan-edit-item">Nama Item</Label>
+                <Label htmlFor="loan-edit-item">{isEn ? "Item Name" : "Nama Item"}</Label>
                 <Input
                   id="loan-edit-item"
                   className="rounded-md border-border"
@@ -728,7 +739,7 @@ export function LoanTracker({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="loan-edit-total">Total Pinjaman</Label>
+                <Label htmlFor="loan-edit-total">{isEn ? "Total Loan" : "Total Pinjaman"}</Label>
                 <Input
                   id="loan-edit-total"
                   type="text"
@@ -753,7 +764,7 @@ export function LoanTracker({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="loan-edit-term">Tenor (bulan)</Label>
+                  <Label htmlFor="loan-edit-term">{isEn ? "Term (months)" : "Tenor (bulan)"}</Label>
                   <Input
                     id="loan-edit-term"
                     type="number"
@@ -776,7 +787,7 @@ export function LoanTracker({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="loan-edit-installment">Cicilan per Bulan</Label>
+                  <Label htmlFor="loan-edit-installment">{isEn ? "Monthly Installment" : "Cicilan per Bulan"}</Label>
                   <Input
                     id="loan-edit-installment"
                     type="text"
@@ -896,7 +907,7 @@ export function LoanTracker({
                   return (
                     <div className="rounded-lg bg-muted/40 p-3.5 border border-border space-y-2">
                       <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>Total Pinjaman:</span>
+                        <span>{isEn ? "Total Loan" : "Total Pinjaman"}:</span>
                         <span className="font-semibold text-foreground">{formatIDR(payingLoan.totalAmount)}</span>
                       </div>
                       <div className="flex justify-between text-xs text-muted-foreground">
@@ -980,7 +991,7 @@ export function LoanTracker({
                   className="rounded-md px-6 py-2.5 font-medium bg-primary hover:bg-primary/90 text-primary-foreground"
                   disabled={submitting || !payAmount || Number(payAmount) <= 0}
                 >
-                  {submitting ? "Memproses..." : "Konfirmasi Pembayaran"}
+                  {submitting ? (isEn ? "Processing..." : "Memproses...") : (isEn ? "Confirm Payment" : "Konfirmasi Pembayaran")}
                 </Button>
               </DialogFooter>
             </form>
