@@ -265,6 +265,7 @@ export function AppSidebar({
           return (
             <button
               key={item.id}
+              data-tour={`nav-${item.id}`}
               type="button"
               onClick={() => onTabChange(item.id)}
               className={`flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors ${isActive ? "text-primary" : "text-muted-foreground"

@@ -96,13 +96,26 @@ const TOUR_STEPS: TourStep[] = [
       "Routine start-of-month tasks (e.g. pay electricity, transfer savings). You can manage task templates in Settings so they automatically appear whenever you create a new period.",
   },
   {
+    id: "loan-highlight",
+    target: "loan-highlight",
+    icon: HandCoins,
+    badgeId: "Menu Dashboard",
+    badgeEn: "Dashboard Menu",
+    titleId: "6. Ringkasan Kasbon Aktif",
+    titleEn: "6. Active Loans Summary",
+    descId:
+      "Menampilkan ringkasan sisa kasbon tabungan yang masih berjalan langsung di Dashboard. Klik untuk membuka halaman detail Kasbon.",
+    descEn:
+      "Shows a quick summary of your active savings loans right on the Dashboard. Click to open the full Loans page.",
+  },
+  {
     id: "kasbon",
     target: "nav-kasbon",
     icon: HandCoins,
     badgeId: "Menu Kasbon",
     badgeEn: "Loans Menu",
-    titleId: "6. Kasbon Tabungan",
-    titleEn: "6. Savings Loans (Kasbon)",
+    titleId: "7. Kasbon Tabungan",
+    titleEn: "7. Savings Loans (Kasbon)",
     descId:
       "Catat pinjaman internal dari pos tabungan Anda sendiri lengkap dengan tenor cicilan. Setiap pembayaran cicilan akan memperbarui sisa hutang, riwayat bayar, dan otomatis tercatat ke pengeluaran periode aktif.",
     descEn:
@@ -114,8 +127,8 @@ const TOUR_STEPS: TourStep[] = [
     icon: Calculator,
     badgeId: "Menu Simulasi",
     badgeEn: "Simulation Menu",
-    titleId: "7. Simulasi Keuangan",
-    titleEn: "7. Financial Simulation",
+    titleId: "8. Simulasi Keuangan",
+    titleEn: "8. Financial Simulation",
     descId:
       "Uji skenario perubahan gaji, potongan, atau target tabungan tanpa mengubah data periode asli. Skenario simulasi tersimpan lokal di browser Anda.",
     descEn:
@@ -127,8 +140,8 @@ const TOUR_STEPS: TourStep[] = [
     icon: Settings,
     badgeId: "Menu Pengaturan",
     badgeEn: "Settings Menu",
-    titleId: "8. Pengaturan & Install Sendiri",
-    titleEn: "8. Settings & Self-Host",
+    titleId: "9. Pengaturan & Install Sendiri",
+    titleEn: "9. Settings & Self-Host",
     descId:
       "Kelola template To-Do Awal Bulan di menu Pengaturan. Ingin data tersimpan di database Cloudflare pribadi Anda? Buka menu Install Guide untuk panduan deploy gratis dalam 5 menit.",
     descEn:
@@ -156,8 +169,17 @@ export function CoachmarkTour({
       return;
     }
 
+    const getVisibleTarget = () => {
+      const candidates = document.querySelectorAll(`[data-tour="${step.target}"]`);
+      for (const el of candidates) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return el;
+      }
+      return null;
+    };
+
     const updateRect = () => {
-      const el = document.querySelector(`[data-tour="${step.target}"]`);
+      const el = getVisibleTarget();
       if (!el) {
         setRect(null);
         return;
@@ -165,7 +187,7 @@ export function CoachmarkTour({
       setRect(el.getBoundingClientRect());
     };
 
-    const el = document.querySelector(`[data-tour="${step.target}"]`);
+    const el = getVisibleTarget();
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       const timer = setTimeout(updateRect, 250);
@@ -193,6 +215,10 @@ export function CoachmarkTour({
   }
 
   const pad = 8;
+  const placeOnTop =
+    rect &&
+    typeof window !== "undefined" &&
+    rect.top + rect.height / 2 > window.innerHeight / 2;
 
   return (
     <div className="fixed inset-0 z-50 pointer-events-auto">
@@ -213,7 +239,11 @@ export function CoachmarkTour({
       )}
 
       {/* Coachmark Card */}
-      <div className="fixed inset-x-0 bottom-4 sm:bottom-6 z-50 flex justify-center px-4 pointer-events-none">
+      <div
+        className={`fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none transition-all duration-300 ${
+          placeOnTop ? "top-4 sm:top-6" : "bottom-20 sm:bottom-6"
+        }`}
+      >
         <div className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2">
         {/* Progress bar */}
         <div className="h-1 w-full bg-secondary">

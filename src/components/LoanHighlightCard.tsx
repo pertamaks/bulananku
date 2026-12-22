@@ -55,33 +55,33 @@ export function LoanHighlightCard({ loans, onNavigate }: Props) {
       <CardContent className="px-6 pb-6 space-y-4">
         {/* Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
+          <div className="min-w-0 rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
               {isEn ? "Total Loans" : "Total Kasbon"}
             </p>
-            <p className="text-sm font-bold text-foreground tabular-nums mt-0.5">
+            <p className="text-xs sm:text-sm font-bold text-foreground tabular-nums mt-0.5 break-words">
               {formatIDR(totalEver)}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {loans.length} {isEn ? "transactions" : "transaksi"}
             </p>
           </div>
-          <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
+          <div className="min-w-0 rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
               {isEn ? "Paid" : "Sudah Dibayar"}
             </p>
-            <p className="text-sm font-bold text-primary tabular-nums mt-0.5">
+            <p className="text-xs sm:text-sm font-bold text-primary tabular-nums mt-0.5 break-words">
               {formatIDR(totalPaid)}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">
               {loans.filter((l) => l.status === "LUNAS").length} {isEn ? "settled" : "lunas"}
             </p>
           </div>
-          <div className="rounded-lg bg-muted/40 border border-border px-3 py-2.5">
+          <div className="min-w-0 rounded-lg bg-muted/40 border border-border px-3 py-2.5">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
               {isEn ? "Remaining" : "Sisa Hutang"}
             </p>
-            <p className="text-sm font-bold text-foreground tabular-nums mt-0.5">
+            <p className="text-xs sm:text-sm font-bold text-foreground tabular-nums mt-0.5 break-words">
               {formatIDR(totalRemaining)}
             </p>
             <p className="text-[10px] text-muted-foreground mt-0.5">

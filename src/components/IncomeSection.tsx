@@ -365,11 +365,11 @@ export function IncomeSection({ incomes, totalNetIncome, onToggleIsDone, onSaveB
   return (
     <Card className={isEditingSection ? "ring-2 ring-emerald-500/20 border-emerald-500/30" : ""}>
       <CardHeader className="flex flex-col gap-1.5 p-6 pb-2">
-        <div className="flex items-center justify-between gap-4 w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
           <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
             <Wallet className="size-4 text-primary" /> {isEn ? "Income & Deductions" : "Pemasukan & Potongan"}
           </CardTitle>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
             {isEditingSection ? (
               <>
                 <Button

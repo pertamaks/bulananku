@@ -712,11 +712,12 @@ export function Dashboard() {
                   {isEn ? "Manage and track your household cash flow" : "Kelola dan pantau arus keuangan keluarga"}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 {isDemoMode && (
                   <Button
                     variant="outline"
                     size="sm"
+                    className="h-9 text-xs shrink-0"
                     onClick={() => {
                       resetDemoStore();
                       demoStorage.getPeriods().then((data) => {
@@ -730,10 +731,13 @@ export function Dashboard() {
                       loadTemplates();
                     }}
                   >
-                    {isEn ? "Reset Demo Data" : "Reset Data Contoh"}
+                    <span className="sm:hidden">Reset</span>
+                    <span className="hidden sm:inline">
+                      {isEn ? "Reset Demo Data" : "Reset Data Contoh"}
+                    </span>
                   </Button>
                 )}
-                <div data-tour="month-selector">
+                <div data-tour="month-selector" className="min-w-0">
                   <MonthSelector
                     periods={periods}
                     currentMonthYear={activeMonthYear}
@@ -977,20 +981,24 @@ export function Dashboard() {
                           />
                         </div>
                       </div>
-                      <div className="space-y-6" data-tour="todo-checklist">
-                        <TodoChecklist
-                          todos={snapshot.todos}
-                          onToggle={toggleTodo}
-                          onRename={renameTodo}
-                          onDelete={deleteTodo}
-                          onAdd={addTodo}
-                          onSeedFromTemplates={seedTodosFromTemplates}
-                          hasActiveTemplates={templates.some((t) => t.isActive)}
-                        />
-                        <LoanHighlightCard
-                          loans={loans}
-                          onNavigate={() => setActiveTab("kasbon")}
-                        />
+                      <div className="space-y-6">
+                        <div data-tour="todo-checklist">
+                          <TodoChecklist
+                            todos={snapshot.todos}
+                            onToggle={toggleTodo}
+                            onRename={renameTodo}
+                            onDelete={deleteTodo}
+                            onAdd={addTodo}
+                            onSeedFromTemplates={seedTodosFromTemplates}
+                            hasActiveTemplates={templates.some((t) => t.isActive)}
+                          />
+                        </div>
+                        <div data-tour="loan-highlight">
+                          <LoanHighlightCard
+                            loans={loans}
+                            onNavigate={() => setActiveTab("kasbon")}
+                          />
+                        </div>
                       </div>
                     </div>
                   </>
